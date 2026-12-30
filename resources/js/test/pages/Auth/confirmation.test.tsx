@@ -6,7 +6,7 @@ import PasswordUpdated from '@/pages/Auth/PasswordUpdated';
 import VerifyEmail from '@/pages/Auth/VerifyEmail';
 import VerifyNotice from '@/pages/Auth/VerifyNotice';
 import { renderPage, sentBody, stubFetch, stubPointer } from '../../support/app';
-import { shared } from '../../support/inertia';
+import { setLayoutProps, shared } from '../../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
@@ -80,6 +80,8 @@ describe('VerifyEmail', () => {
         expect(screen.getByRole('status')).toHaveTextContent('E-mail confirmado');
         expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
         expect(sentBody(fetch)).toEqual({ token: 't0ken' });
+        // The scene beside the card follows, without a visit.
+        expect(setLayoutProps).toHaveBeenCalledWith({ scene: 'confirmed' });
     });
 
     it.each([

@@ -53,7 +53,7 @@ Do not test the framework itself.
 
 Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. A new domain package goes in the coverage script's list.
 
-`npm run test:e2e` starts the application and its worker on the database of `E2E_DATABASE_URL`, `compass_e2e` by default, and **empties it**. It needs `psql` (or its path in `PSQL`) and `npx playwright install chromium firefox webkit`. It covers the journeys, fails on serious accessibility violations and Content Security Policy breaches, and compares the login with `docs/design/login-reference.html`.
+`npm run test:e2e` starts the application and its worker on the database of `E2E_DATABASE_URL`, `compass_e2e` by default, and **empties it**. It needs `psql` (or its path in `PSQL`) and `npx playwright install chromium firefox webkit`. It covers the journeys, fails on serious accessibility violations and Content Security Policy breaches, and checks that the authentication screens do not overflow sideways.
 
 Run every check relevant to your change before handing off. If one cannot run, say so and why.
 

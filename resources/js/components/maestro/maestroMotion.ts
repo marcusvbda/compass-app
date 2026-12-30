@@ -4,9 +4,92 @@
  */
 import { canvas, eyes } from '@/components/maestro/maestroRig';
 
-export type Energy = 'idle' | 'conducting';
+/** How the character holds itself. Angles are degrees, added to the movement. */
+export interface Expression {
+    /** How wide the conducting is, and how fast. 1 is the prototype's. */
+    energy: number;
+    tempo: number;
+    /** How far the eyes stay closed: 0 open, 1 closed. */
+    lid: number;
+    /** The same, for the eye on the right alone. */
+    wink: number;
+    /** Where the eyes rest (x, y), and how much (w), while there is no pointer to follow. */
+    lookX: number;
+    lookY: number;
+    lookW: number;
+    tilt: number;
+    rightArm: number;
+    baton: number;
+    leftArm: number;
+}
 
-const energies: Record<Energy, number> = { idle: 0.3, conducting: 1 };
+const conducting: Expression = {
+    energy: 1,
+    tempo: 1,
+    lid: 0,
+    wink: 0,
+    lookX: 0,
+    lookY: 0,
+    lookW: 0,
+    tilt: 0,
+    rightArm: 0,
+    baton: 0,
+    leftArm: 0,
+};
+
+const expression = (changes: Partial<Expression>): Expression => ({ ...conducting, ...changes });
+
+export const moods = {
+    conducting,
+    /** Glad to start: faster, wider, looking at the form. */
+    eager: expression({ energy: 1.35, tempo: 1.35, lookX: 0.9, lookW: 1, tilt: -5, leftArm: -28 }),
+    /** Head to one side, eyes up, baton down. */
+    pensive: expression({
+        energy: 0.25,
+        tempo: 0.7,
+        lid: 0.2,
+        lookX: -0.55,
+        lookY: -0.9,
+        lookW: 1,
+        tilt: -9,
+        rightArm: 14,
+        baton: 32,
+    }),
+    /** Still and watching the form. */
+    attentive: expression({ energy: 0.35, lookX: 1, lookY: 0.1, lookW: 1, tilt: 6, baton: 12 }),
+    /** Eyes shut while a password is typed. */
+    discreet: expression({ energy: 0.2, tempo: 0.6, lid: 1, tilt: -7, rightArm: 22, baton: 40, leftArm: 8 }),
+    /** Baton and hand up, bouncing. */
+    cheerful: expression({ energy: 1.7, tempo: 1.6, lookY: -0.6, lookW: 1, rightArm: -16, baton: -10, leftArm: -42 }),
+    /** One eye shut, baton up: it is on its way. */
+    winking: expression({ energy: 0.5, wink: 1, lookX: 0.8, lookW: 1, tilt: 9, baton: -12 }),
+    /** Heavy eyelids, eyes down, baton dropped. */
+    downcast: expression({
+        energy: 0.15,
+        tempo: 0.5,
+        lid: 0.18,
+        lookY: 1,
+        lookW: 1,
+        tilt: 10,
+        rightArm: 22,
+        baton: 34,
+        leftArm: 14,
+    }),
+} satisfies Record<string, Expression>;
+
+export type Mood = keyof typeof moods;
+
+/** The expression `dt` seconds later, on its way to another. */
+export function easeExpression(from: Expression, to: Expression, dt: number): Expression {
+    const step = 1 - Math.exp(-dt * 6);
+    const next = { ...from };
+
+    for (const key of Object.keys(to) as (keyof Expression)[]) {
+        next[key] = from[key] + (to[key] - from[key]) * step;
+    }
+
+    return next;
+}
 
 export interface Point {
     x: number;
@@ -94,7 +177,7 @@ export function pupilOffsets(gaze: Point, weight: number) {
 }
 
 interface PoseOptions {
-    energy: Energy;
+    expression?: Expression;
     /** Whether the character is still arriving. */
     entering: boolean;
     /** Reduced motion: one pose, eyes forward. */
@@ -110,7 +193,7 @@ const turn = (degrees: number) => `rotate(${degrees.toFixed(3)}deg)`;
 const swing = (beat: number) => 0.72 * Math.sin(beat) + 0.34 * Math.sin(2 * beat + 0.7);
 
 /** The styles of every part at the given state. */
-export function computePose(state: MotionState, { energy, entering, still }: PoseOptions) {
+export function computePose(state: MotionState, { expression = conducting, entering, still }: PoseOptions) {
     const t = still ? 0 : state.time;
 
     // A damped spring from 1 to 0, evaluated directly so it plays exactly once.
@@ -122,15 +205,25 @@ export function computePose(state: MotionState, { energy, entering, still }: Pos
     }
 
     const live = still ? 0 : entering ? Math.min(1, Math.max(0, (t - 0.45) / 0.9)) : 1;
-    const strength = energies[energy] * live;
-    const beat = (t * 2 * Math.PI) / 2.3; // one two-beat bar every 2.3 s
+    const strength = expression.energy * live;
+    const beat = ((t * 2 * Math.PI) / 2.3) * expression.tempo; // one two-beat bar every 2.3 s
     const bob = Math.sin(beat - 0.5) * strength;
     const breath = Math.sin(t * 1.9) * live;
     const lean = still ? { x: 0, y: 0 } : state.lean;
     const weight = still ? 0 : state.gaze.w;
 
-    const rigTurn = -9 * enter + 1.1 * Math.sin(beat * 0.5) * strength + 3.6 * lean.x;
-    const offsets = pupilOffsets(state.gaze, weight);
+    const rigTurn = -9 * enter + 1.1 * Math.sin(beat * 0.5) * strength + 3.6 * lean.x + expression.tilt;
+    // The eyes rest where the expression puts them, until there is a pointer to follow.
+    const look = expression.lookW * (1 - weight);
+    const together = look + weight;
+    const gaze = together
+        ? {
+              x: (expression.lookX * look + state.gaze.x * weight) / together,
+              y: (expression.lookY * look + state.gaze.y * weight) / together,
+          }
+        : state.gaze;
+    const offsets = pupilOffsets(gaze, Math.min(1, together));
+    const lid = Math.max(expression.lid, still ? 0 : state.lid);
 
     return {
         opacity: String(opacity),
@@ -138,15 +231,15 @@ export function computePose(state: MotionState, { energy, entering, still }: Pos
         torso: `${move(20 * lean.x, 13 * lean.y)} scale(${(1 - 0.006 * breath).toFixed(4)},${(1 + 0.011 * breath + 0.006 * bob).toFixed(4)})`,
         shadow: `${move((-330 * enter) / 0.59, 0)} scale(${(1 - 0.05 * bob - 0.3 * Math.abs(enter)).toFixed(4)})`,
         // The forearm leads and the baton follows: that lag is what reads as conducting.
-        rightArm: turn(swing(beat) * 10 * strength),
-        baton: turn(swing(beat - 0.55) * 13 * strength),
+        rightArm: turn(swing(beat) * 10 * strength + expression.rightArm),
+        baton: turn(swing(beat - 0.55) * 13 * strength + expression.baton),
         tipOpacity: (0.62 + 0.38 * Math.abs(Math.cos(beat - 0.4)) * strength).toFixed(3),
-        leftArm: turn(4.5 * Math.sin(beat - 0.9) * strength),
+        leftArm: turn(4.5 * Math.sin(beat - 0.9) * strength + expression.leftArm),
         leftFoot: turn(1.6 * Math.sin(beat - 1.3) * strength),
         rightFoot: turn(-1.6 * Math.sin(beat - 1.1) * strength),
         eyes: eyes.map(({ rest, size }, index) => ({
             pupil: `translate(${(((offsets[index][0] - rest[0]) / size[0]) * 100).toFixed(2)}%,${(((offsets[index][1] - rest[1]) / size[1]) * 100).toFixed(2)}%)`,
-            lid: `translateY(${(((still ? 0 : state.lid) - 1) * 100).toFixed(2)}%)`,
+            lid: `translateY(${((Math.max(lid, index * expression.wink) - 1) * 100).toFixed(2)}%)`,
         })),
     };
 }

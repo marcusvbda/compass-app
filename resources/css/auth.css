@@ -1,12 +1,15 @@
 /*
  * The authentication composition, ported from docs/design/login-reference.html.
+ * The artwork scales with the viewport, while text and controls keep smaller,
+ * steadier sizes than the reference has.
  * Unlayered on purpose: inside .auth it overrides the components' defaults, so
- * the pixel scale stays here and never reaches the rest of the application.
+ * this scale stays here and never reaches the rest of the application.
  */
 .auth {
     /* 1 design unit = 1px of the 2048x1152 reference. */
     --u: clamp(0.576px, min(100vw / 2048, 100vh / 1152), 1.4px);
     --k: var(--u);
+    --headline: clamp(30px, calc(42 * var(--u)), 44px);
     display: grid;
     place-items: center;
     min-height: 100vh;
@@ -27,7 +30,10 @@
     position: relative;
     width: calc(2048 * var(--u));
     min-height: calc(1152 * var(--u));
-    padding: calc(163 * var(--u)) 0 calc(40 * var(--u));
+    padding: calc(40 * var(--u)) 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .auth-backdrop {
@@ -64,7 +70,7 @@
     position: absolute;
     left: calc(104 * var(--u));
     top: calc(43 * var(--u));
-    font-size: calc(70 * var(--u));
+    font-size: clamp(42px, calc(60 * var(--u)), 64px);
 }
 
 .auth-headline,
@@ -75,10 +81,10 @@
 
 .auth-headline {
     left: calc(103 * var(--u));
-    top: calc(226 * var(--u));
+    top: calc(262 * var(--u));
     font-weight: 530;
-    font-size: calc(88 * var(--u));
-    line-height: calc(91 * var(--u));
+    font-size: var(--headline);
+    line-height: 1.2;
     letter-spacing: -0.032em;
     white-space: pre;
     background: radial-gradient(circle at 57% 92%, var(--art-headline-warm), var(--art-headline) 40%);
@@ -102,9 +108,9 @@
 
 .auth-lede {
     left: calc(104 * var(--u));
-    top: calc(423 * var(--u));
-    font-size: calc(29.8 * var(--u));
-    line-height: calc(40 * var(--u));
+    top: calc(262 * var(--u) + var(--headline) * 2.4 + 12px);
+    font-size: clamp(15px, calc(21 * var(--u)), 20px);
+    line-height: 1.55;
     letter-spacing: -0.008em;
     white-space: pre-line;
     color: var(--color-muted);
@@ -122,14 +128,13 @@
 /* Card. In the flow, so that its height counts. */
 .auth-card {
     position: relative;
-    left: calc(1174 * var(--u));
-    width: calc(609 * var(--u));
+    left: calc(1478.5 * var(--u) - 190px);
+    width: 380px;
 }
 
 .auth-card .ui-card {
-    min-height: calc(816 * var(--u));
-    padding: calc(56 * var(--u)) calc(50 * var(--u)) calc(40 * var(--u));
-    border-radius: calc(27 * var(--u));
+    padding: 32px;
+    border-radius: 18px;
 }
 
 .auth-card .ui-card::before {
@@ -145,8 +150,8 @@
     position: absolute;
     left: 18%;
     right: 18%;
-    top: calc(-34 * var(--u));
-    height: calc(34 * var(--u));
+    top: -24px;
+    height: 24px;
     pointer-events: none;
     background: radial-gradient(
         ellipse 50% 100% at 50% 100%,
@@ -156,60 +161,59 @@
 }
 
 .auth-card .ui-card-eyebrow {
-    gap: calc(13 * var(--u));
-    height: calc(39 * var(--u));
-    min-height: 24px;
-    padding-inline: calc(14 * var(--u));
-    border-radius: calc(10 * var(--u));
-    font-size: max(10.5px, calc(17.2 * var(--u)));
+    gap: 8px;
+    height: 28px;
+    padding-inline: 10px;
+    border-radius: 8px;
+    font-size: 11px;
     letter-spacing: 0.055em;
 }
 
 .auth-card .ui-card-title {
-    margin-top: calc(17 * var(--u));
-    font-size: calc(52 * var(--u));
-    line-height: 1.12;
+    margin-top: 14px;
+    font-size: 22px;
+    line-height: 1.3;
     letter-spacing: -0.011em;
 }
 
 .auth-card .ui-card-description {
-    margin-top: calc(12 * var(--u));
-    font-size: max(13px, calc(23.2 * var(--u)));
-    line-height: calc(31 * var(--u));
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .auth-card .ui-field {
-    margin-top: calc(36.5 * var(--u));
+    margin-top: 20px;
 }
 
 .auth-card .ui-field + .ui-field {
-    margin-top: calc(29 * var(--u));
+    margin-top: 14px;
 }
 
 .auth-card .ui-field-label {
-    margin-bottom: calc(11 * var(--u));
-    font-size: max(13px, calc(22.5 * var(--u)));
-    line-height: calc(29 * var(--u));
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 .auth-card .ui-input {
-    height: max(40px, calc(65 * var(--u)));
-    padding-inline: calc(20 * var(--u));
-    border-radius: calc(14 * var(--u));
-    font-size: max(14px, calc(24 * var(--u)));
+    height: 40px;
+    padding-inline: 12px;
+    border-radius: 10px;
+    font-size: 14px;
 }
 
 .auth-card .ui-input[data-trailing] {
-    padding-right: calc(76 * var(--u));
+    padding-right: 44px;
 }
 
 .auth-card .ui-reveal {
-    right: calc(8 * var(--u));
-    width: max(38px, calc(54 * var(--u)));
+    right: 2px;
+    width: 40px;
 }
 
 .auth-card .ui-reveal svg {
-    width: max(17px, calc(29 * var(--u)));
+    width: 17px;
     height: auto;
 }
 
@@ -218,48 +222,48 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-top: calc(29 * var(--u));
-    min-height: calc(30 * var(--u));
-    font-size: max(12px, calc(18.4 * var(--u)));
+    margin-top: 12px;
+    min-height: 32px;
+    font-size: 13px;
     line-height: 1.3;
     white-space: nowrap;
 }
 
 .auth-card .ui-checkbox {
-    gap: calc(13 * var(--u));
-    min-height: calc(30 * var(--u));
+    gap: 8px;
+    min-height: 32px;
 }
 
 .auth-card .ui-checkbox-box {
-    width: max(16px, calc(24 * var(--u)));
-    height: max(16px, calc(24 * var(--u)));
-    border-radius: calc(6 * var(--u));
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
 }
 
 .auth-card .auth-submit {
     width: 100%;
-    height: max(44px, calc(65 * var(--u)));
-    margin-top: calc(31 * var(--u));
-    border-radius: calc(15 * var(--u));
-    font-size: max(15px, calc(26 * var(--u)));
+    height: 42px;
+    margin-top: 18px;
+    border-radius: 10px;
+    font-size: 14px;
 }
 
 .auth-card .auth-submit .ui-button-trailing {
-    right: calc(28 * var(--u));
+    right: 16px;
 }
 
 .auth-card .auth-submit .ui-button-trailing svg {
-    width: max(18px, calc(28 * var(--u)));
+    width: 17px;
     height: auto;
 }
 
 .auth-alternative {
     display: flex;
     align-items: center;
-    gap: calc(16 * var(--u));
-    margin-top: calc(34 * var(--u));
-    font-size: max(12px, calc(19.2 * var(--u)));
-    line-height: calc(32 * var(--u));
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 1.5;
     white-space: nowrap;
     color: var(--color-muted);
 }
@@ -276,9 +280,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: calc(12 * var(--u));
-    margin-top: calc(31 * var(--u));
-    font-size: max(11.5px, calc(17 * var(--u)));
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 12px;
     line-height: 1.5;
     text-align: center;
     color: var(--color-subtle);
@@ -311,6 +315,7 @@
     .auth {
         --u: 0.72px;
         --k: clamp(0.56px, 0.19vw, 0.86px);
+        --headline: clamp(22px, 6vw, 30px);
         display: block;
     }
 
@@ -320,12 +325,11 @@
     }
 
     .auth-stage {
-        display: flex;
-        flex-direction: column;
+        justify-content: flex-start;
         width: min(100%, 560px);
         min-height: 0;
         margin: 0 auto;
-        padding: 20px 20px 12px;
+        padding: 24px 20px 16px;
         overflow: clip;
     }
 
@@ -339,18 +343,23 @@
         top: auto;
     }
 
+    /* One column, so the brand lines up with the card. */
+    .auth-logo,
+    .auth-headline,
+    .auth-card {
+        align-self: center;
+        width: min(100%, 400px);
+    }
+
     /* As in the reference, the scene sits under the card. */
     .auth-logo {
         order: 0;
-        align-self: flex-start;
-        font-size: 29px;
+        font-size: 44px;
     }
 
     .auth-headline {
         order: 1;
-        margin-top: 16px;
-        font-size: clamp(21px, 6.5vw, 36px);
-        line-height: 1.12;
+        margin-top: 14px;
         white-space: normal;
     }
 
@@ -369,93 +378,30 @@
     .auth-card {
         order: 2;
         z-index: 1;
-        width: 100%;
-        margin-top: 16px;
+        margin-top: 18px;
     }
 
     .auth-card .ui-card {
-        min-height: 0;
-        padding: 24px 20px 22px;
-        border-radius: 20px;
+        padding: 24px 20px;
     }
 
-    .auth-card .ui-card-title {
-        margin-top: 12px;
-        font-size: 29px;
-    }
-
-    .auth-card .ui-card-description {
-        margin-top: 4px;
-        font-size: 15px;
-        line-height: 1.4;
-    }
-
-    .auth-card .ui-field {
-        margin-top: 20px;
-    }
-
-    .auth-card .ui-field + .ui-field {
-        margin-top: 16px;
-    }
-
-    .auth-card .ui-field-label {
-        margin-bottom: 7px;
-        font-size: 14.5px;
-        line-height: 1.3;
-    }
-
+    /* 16px keeps phones from zooming into a focused field. */
     .auth-card .ui-input {
-        height: 48px;
-        padding-inline: 14px;
-        border-radius: 11px;
+        height: 46px;
         font-size: 16px;
     }
 
     .auth-card .ui-input[data-trailing] {
-        padding-right: 52px;
+        padding-right: 50px;
     }
 
     .auth-card .ui-reveal {
-        right: 2px;
         width: 46px;
     }
 
-    .auth-card .ui-reveal svg {
-        width: 21px;
-    }
-
-    .auth-options {
-        flex-wrap: wrap;
-        margin-top: 14px;
-        min-height: 32px;
-        font-size: 14px;
-    }
-
-    .auth-card .ui-checkbox {
-        gap: 9px;
-    }
-
-    .auth-card .ui-checkbox-box {
-        width: 19px;
-        height: 19px;
-    }
-
     .auth-card .auth-submit {
-        height: 50px;
-        margin-top: 14px;
-        border-radius: 12px;
-        font-size: 17px;
-    }
-
-    .auth-alternative {
-        gap: 12px;
-        margin-top: 20px;
-        font-size: 14px;
-    }
-
-    .auth-note {
-        margin-top: 14px;
-        font-size: 12.5px;
+        height: 46px;
+        font-size: 15px;
     }
 }
 
@@ -465,12 +411,8 @@
         display: none;
     }
 
-    .auth-stage {
-        padding-bottom: 24px;
-    }
-
     .auth-card {
-        margin-top: 20px;
+        margin-top: 24px;
     }
 }
 
@@ -479,6 +421,11 @@
     .auth-card .ui-checkbox {
         min-height: 44px;
     }
+
+    .auth-card .ui-input {
+        height: 46px;
+        font-size: 16px;
+    }
 }
 
 @media (max-width: 389px) {
@@ -486,22 +433,10 @@
         padding: 20px 16px;
     }
 
-    .auth-card .ui-card-title {
-        font-size: 25px;
-    }
-
-    .auth-card .ui-card-description {
-        font-size: 14px;
-    }
-
     .auth-options,
     .auth-alternative {
         gap: 8px;
         font-size: 12.5px;
         white-space: normal;
-    }
-
-    .auth-note {
-        font-size: 11.5px;
     }
 }

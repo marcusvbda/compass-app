@@ -133,6 +133,44 @@
         "passwordUpdated": {
             "title": "Senha atualizada",
             "description": "Encerramos as sessões abertas. Entre com a nova senha."
+        },
+        "scenes": {
+            "register": {
+                "headline": "Comece no\nseu ritmo",
+                "lede": "Sua conta é o primeiro passo\npara organizar o trabalho."
+            },
+            "forgot": {
+                "headline": "Acontece.\nVamos resolver",
+                "lede": "Em poucos passos você volta\npara o que estava fazendo."
+            },
+            "sent": {
+                "headline": "Agora é com\nsua caixa de entrada",
+                "lede": "Abra a mensagem e siga o link.\nVale olhar o spam também."
+            },
+            "reset": {
+                "headline": "Pode digitar,\nnão estou olhando",
+                "lede": "Prefira uma senha que você\nnão usa em outro lugar."
+            },
+            "updated": {
+                "headline": "Tudo certo,\nde volta ao ritmo",
+                "lede": "A senha antiga\nnão funciona mais."
+            },
+            "waiting": {
+                "headline": "Falta só\num passo",
+                "lede": "A confirmação garante que\no endereço é mesmo seu."
+            },
+            "confirm": {
+                "headline": "Um clique\ne está feito",
+                "lede": "Depois disso, é só entrar\ncom a sua senha."
+            },
+            "confirmed": {
+                "headline": "Agora sim,\nvamos começar",
+                "lede": "Entre e acompanhe o trabalho\ndesde o primeiro dia."
+            },
+            "expired": {
+                "headline": "Esse link\npassou do tempo",
+                "lede": "Nada se perdeu.\nÉ só pedir outro."
+            }
         }
     },
     "request": {

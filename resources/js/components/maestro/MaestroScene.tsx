@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
+import type { Mood } from '@/components/maestro/maestroMotion';
 import { paintThreads, threadsSize } from '@/components/maestro/paintThreads';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
@@ -21,7 +22,7 @@ function Threads() {
 }
 
 /** The character with its light, rings, and floor. */
-export function MaestroScene() {
+export function MaestroScene({ mood }: { mood?: Mood }) {
     // Phones hide the scene, so they do not download it either.
     const visible = useMediaQuery('(min-width: 768px)');
 
@@ -49,7 +50,7 @@ export function MaestroScene() {
                 </g>
             </svg>
             <div className="maestro-floor" />
-            <MaestroCharacter />
+            <MaestroCharacter mood={mood} />
         </div>
     );
 }
