@@ -1,4 +1,4 @@
-import { defaultAccent } from '@/lib/accent';
+import { defaultAccent, defaultEyeColor } from '@/lib/accent';
 
 const orange = { id: 'orange', value: defaultAccent } as const;
 const green = { id: 'green', value: '#17b765' } as const;
@@ -15,4 +15,12 @@ export const maestroColors = [
     green,
     blue,
     purple,
+] as const;
+
+export const eyeColors = [
+    { id: 'brown', value: defaultEyeColor },
+    { id: 'honey', value: '#b07a1f' },
+    green,
+    blue,
+    { id: 'gray', value: '#7d8894' },
 ] as const;

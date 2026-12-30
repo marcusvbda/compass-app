@@ -9,7 +9,6 @@ import {
     type Mood,
     moods,
     type Pose,
-    winkSeconds,
 } from '@/components/maestro/maestroMotion';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
@@ -79,8 +78,6 @@ export function useMaestroMotion(
             baton,
         }),
     );
-    // A wink marks the moment the character turns playful.
-    const winked = useRef(mood);
 
     useEffect(() => {
         const element = root.current;
@@ -88,11 +85,6 @@ export function useMaestroMotion(
         if (!element || still) {
             return;
         }
-
-        if (mood === 'playful' && winked.current !== mood) {
-            state.current.wink = winkSeconds;
-        }
-        winked.current = mood;
 
         const write = poseWriter(element);
 

@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { limits, maestroSchema, workspaceSchema } from '@/features/onboarding/schemas';
 
 const workspace = { name: 'Agência', color: '#ff7a1a', about: '' };
-const maestro = { name: 'Tom', shape: 'ball', color: '#ff7a1a', tone: 'light', own: null } as const;
+const maestro = {
+    name: 'Tom',
+    shape: 'ball',
+    color: '#ff7a1a',
+    eyeColor: '#7a3b1e',
+    tone: 'light',
+    own: null,
+} as const;
 
 /** The first message of each field, as the screen shows it. */
 function errors(result: { error?: { issues: { path: PropertyKey[]; message: string }[] } }) {

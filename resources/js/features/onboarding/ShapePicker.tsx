@@ -28,7 +28,7 @@ type ShapePickerProps = Pick<ComponentProps<'div'>, 'aria-labelledby' | 'aria-de
 
 export function ShapePicker({ values, onChange, onUpload, ...aria }: ShapePickerProps) {
     const { t } = useTranslation();
-    const { own, color } = values;
+    const { own, color, eyeColor } = values;
 
     return (
         <>
@@ -47,14 +47,22 @@ export function ShapePicker({ values, onChange, onUpload, ...aria }: ShapePicker
                             className={tile}
                         >
                             <span aria-hidden className="onboarding-shape-art">
-                                <MaestroCharacter still baton={false} shape={shape} color={color} />
+                                <MaestroCharacter still baton={false} shape={shape} color={color} eyeColor={eyeColor} />
                             </span>
                             <Tick />
                         </RadioGroup.Item>
                     ))}
                     {own && (
                         <RadioGroup.Item value="own" aria-label={t('onboarding.maestro.shapes.own')} className={tile}>
-                            <img src={customShapeUrl(own.markup, color)} alt="" className="size-3/4 object-contain" />
+                            <span aria-hidden className="onboarding-shape-art">
+                                <MaestroCharacter
+                                    still
+                                    baton={false}
+                                    color={color}
+                                    eyeColor={eyeColor}
+                                    own={{ source: customShapeUrl(own.markup, color), eyes: own.eyes }}
+                                />
+                            </span>
                             <Tick />
                         </RadioGroup.Item>
                     )}

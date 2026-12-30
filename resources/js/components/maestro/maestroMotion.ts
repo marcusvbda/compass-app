@@ -68,16 +68,9 @@ export const moods = {
         baton: 34,
         leftArm: 14,
     }),
-    // The tones of voice of the onboarding. They have no baton.
-    /** Heavy eyelids, little movement. */
-    serious: expression({ energy: 0.18, tempo: 0.6, lid: 0.3, leftArm: -6, rightArm: 6 }),
-    light: expression({ energy: 0.8, leftArm: 8, rightArm: -8 }),
-    /** Both hands up, bouncing, with a wink. */
-    playful: expression({ energy: 1.7, tempo: 1.6, leftArm: 46, rightArm: -46 }),
+    /** At ease, facing front, without a baton. */
+    relaxed: expression({ energy: 0.8, leftArm: 8, rightArm: -8 }),
 } satisfies Record<string, Expression>;
-
-/** How long a wink takes, in seconds. */
-export const winkSeconds = 0.55;
 
 export type Mood = keyof typeof moods;
 
@@ -111,8 +104,6 @@ export interface MotionState {
     nextBlinkAt: number;
     /** Seconds into the current blink, or null between blinks. */
     blink: number | null;
-    /** Seconds left of a wink of the right eye. */
-    wink: number;
 }
 
 export function initialState(): MotionState {
@@ -124,7 +115,6 @@ export function initialState(): MotionState {
         lid: 0,
         nextBlinkAt: 1.8,
         blink: null,
-        wink: 0,
     };
 }
 
@@ -170,7 +160,6 @@ export function advance(
         gaze: { ...gaze, x, y, w },
         lean: { x: lean.x + (x * w - lean.x) * ease(4), y: lean.y + (y * w - lean.y) * ease(4) },
         ...blink({ ...state, time }, dt, random),
-        wink: Math.max(0, state.wink - dt),
     };
 }
 
@@ -245,9 +234,6 @@ export function computePose(
         : state.gaze;
     const offsets = pupilOffsets(gaze, Math.min(1, together));
     const lid = Math.max(expression.lid, still ? 0 : state.lid);
-    // Closes fast and opens fast, staying shut in the middle.
-    const wink =
-        !still && state.wink ? Math.max(0, Math.min(1, state.wink / 0.1, (winkSeconds - state.wink) / 0.08)) : 0;
 
     return {
         opacity: String(opacity),
@@ -263,8 +249,7 @@ export function computePose(
         rightFoot: turn(-1.6 * Math.sin(beat - 1.1) * strength),
         eyes: eyes.map(({ rest, size }, index) => ({
             pupil: `translate(${(((offsets[index][0] - rest[0]) / size[0]) * 100).toFixed(2)}%,${(((offsets[index][1] - rest[1]) / size[1]) * 100).toFixed(2)}%)`,
-            // The wink is the right eye's.
-            lid: `translateY(${((Math.max(lid, index === 1 ? wink : 0) - 1) * 100).toFixed(2)}%)`,
+            lid: `translateY(${((lid - 1) * 100).toFixed(2)}%)`,
         })),
     };
 }

@@ -30,7 +30,7 @@ import {
     shapes,
 } from '@/components/maestro/maestroRig';
 import { useMaestroMotion } from '@/components/maestro/useMaestroMotion';
-import { defaultAccent } from '@/lib/accent';
+import { defaultAccent, defaultEyeColor } from '@/lib/accent';
 import { cn } from '@/lib/cn';
 
 const whole: Box = [0, 0, canvas.width, canvas.height];
@@ -68,7 +68,7 @@ function piece(source: string, box: Box, { color, scale }: Paint, smooth = false
             color={color}
             width={Math.round(box[2] * scale)}
             height={Math.round(box[3] * scale)}
-            smooth={smooth}
+            surface={smooth ? 'smooth' : 'piece'}
         />
     );
 }
@@ -107,18 +107,23 @@ interface EyeProps {
     pose: { pupil: string; lid: string };
     /** The lid is the body's color; the eye itself keeps its own. */
     paint: Paint;
+    /** A color in place of the iris's brown. */
+    iris: string | undefined;
 }
 
-function Eye({ white, whiteBox, pupil, pupilBox, mask, maskBox, lid, lidBox, pose, paint }: EyeProps) {
+function Eye({ white, whiteBox, pupil, pupilBox, mask, maskBox, lid, lidBox, pose, paint, iris }: EyeProps) {
     return (
         <>
             <img src={white} alt="" draggable={false} style={place(whiteBox)} />
-            <img
-                src={pupil}
-                alt=""
-                draggable={false}
-                data-part="pupil"
+            {/* Small enough to repaint at the artwork's own size. */}
+            <Layer
+                source={pupil}
+                part="pupil"
                 style={{ ...place(pupilBox), transform: pose.pupil }}
+                color={iris}
+                width={pupilBox[2]}
+                height={pupilBox[3]}
+                surface="iris"
             />
             {/* The mask keeps the closing lid inside the eye's shape. */}
             <div className="maestro-lid" style={{ ...place(maskBox), maskImage: `url(${mask})` }}>
@@ -147,6 +152,8 @@ interface MaestroCharacterProps {
     shape?: BuiltInShape;
     /** A `#rrggbb` color in place of the orange. */
     color?: string;
+    /** A `#rrggbb` color in place of the eyes' brown. */
+    eyeColor?: string;
     /** The sign-in's three-quarter view with the baton. Without it the character faces front. */
     baton?: boolean;
     /** One frozen pose at a small size, for a choice between shapes. */
@@ -160,6 +167,7 @@ export function MaestroCharacter({
     mood = 'conducting',
     shape = 'ball',
     color,
+    eyeColor,
     baton: withBaton = true,
     still = false,
     own,
@@ -169,18 +177,20 @@ export function MaestroCharacter({
     // The artwork is drawn in the theme's orange, which needs no repainting.
     const tint = color && color.toLowerCase() !== defaultAccent ? color.toLowerCase() : undefined;
     const paint: Paint = { color: tint, scale: still ? detail.miniature : detail.full };
+    const iris = eyeColor && eyeColor.toLowerCase() !== defaultEyeColor ? eyeColor.toLowerCase() : undefined;
     const pose = useMaestroMotion(root, mood, {
         baton: withBaton,
         still,
-        parts: `${own ? 'own' : shape}:${tint ? 'tinted' : 'original'}`,
+        parts: `${own ? 'own' : shape}:${tint ? 'tinted' : 'original'}:${iris ? 'tinted' : 'original'}`,
     });
     const form = shapes[shape];
     // The ball's artwork has the eyes' rims painted where the sign-in puts them. The front view
     // moves the eyes, so it takes the body without them.
     const bodySource = !withBaton && shape === 'ball' ? bodyFront : bodies[shape];
     // The sign-in keeps its eyes where the artwork drew them.
-    const placement: EyePlacement = own ? own.eyes : withBaton ? { x: 0, y: 0, scale: 1 } : form.eyes;
-    const level = (offset: readonly [number, number]) => (withBaton ? undefined : shift(offset));
+    const placement: EyePlacement = own ? own.eyes : withBaton ? { x: 0, y: 0, scale: 1, spread: 0 } : form.eyes;
+    const level = ([x, y]: readonly [number, number], side: -1 | 1) =>
+        withBaton ? undefined : shift([x + (side * placement.spread) / 2, y]);
 
     return (
         <div
@@ -248,7 +258,7 @@ export function MaestroCharacter({
                         </Joint>
                     )}
                     <Joint transform={shift([placement.x, placement.y], placement.scale)} anchor={front.center}>
-                        <Joint transform={level(front.left)}>
+                        <Joint part="leftEye" transform={level(front.left, -1)}>
                             <Eye
                                 white={eyeLeft}
                                 whiteBox={boxes.eyeLeft}
@@ -260,9 +270,10 @@ export function MaestroCharacter({
                                 lidBox={boxes.eyelidLeft}
                                 pose={pose.eyes[0]}
                                 paint={paint}
+                                iris={iris}
                             />
                         </Joint>
-                        <Joint transform={level(front.right)}>
+                        <Joint part="rightEye" transform={level(front.right, 1)}>
                             <Eye
                                 white={eyeRight}
                                 whiteBox={boxes.eyeRight}
@@ -274,6 +285,7 @@ export function MaestroCharacter({
                                 lidBox={boxes.eyelidRight}
                                 pose={pose.eyes[1]}
                                 paint={paint}
+                                iris={iris}
                             />
                         </Joint>
                     </Joint>

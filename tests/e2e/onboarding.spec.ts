@@ -59,7 +59,8 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
     await expect(continueButton(page)).toBeDisabled();
     await maestroName(page).fill('Nina');
     await page.getByRole('radio', { name: 'Quadrado' }).click();
-    await page.getByRole('radio', { name: 'Verde' }).click();
+    await page.getByRole('radiogroup', { name: 'Cor do maestro' }).getByRole('radio', { name: 'Verde' }).click();
+    await page.getByRole('radiogroup', { name: 'Cor dos olhos' }).getByRole('radio', { name: 'Azul' }).click();
     await page.getByRole('radio', { name: 'Brincalhão' }).click();
     await checkAccessibility(page);
 

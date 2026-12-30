@@ -56,9 +56,10 @@ export function OnboardingStage({ step, accent, maestro, name, line }: Onboardin
             >
                 <MaestroCharacter
                     baton={false}
-                    mood={step === 'workspace' ? 'attentive' : maestro.tone}
+                    mood={step === 'workspace' ? 'attentive' : 'relaxed'}
                     shape={maestro.shape === 'own' ? 'ball' : maestro.shape}
                     color={maestro.color}
+                    eyeColor={maestro.eyeColor}
                     own={own ? { source: customShapeUrl(own.markup, maestro.color), eyes: own.eyes } : undefined}
                 />
             </m.div>

@@ -19,7 +19,7 @@ import {
 } from '@/features/onboarding/schemas';
 import { useWizardSteps } from '@/features/onboarding/useWizardSteps';
 import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';
-import { defaultAccent, useAccent } from '@/lib/accent';
+import { defaultAccent, defaultEyeColor, useAccent } from '@/lib/accent';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
@@ -46,6 +46,7 @@ export default function Onboarding() {
             name: t('onboarding.maestro.defaultName'),
             shape: 'ball',
             color: defaultAccent,
+            eyeColor: defaultEyeColor,
             tone: 'light',
             own: null,
         } as MaestroValues,
