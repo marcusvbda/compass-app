@@ -6,3 +6,25 @@
 
 # Local planning documents
 /docs/plans/
+
+# Build output and dependencies
+/app
+/app.exe
+/bootstrap/ssr
+/node_modules
+/public/build
+/public/hot
+/coverage
+/test-results
+/playwright-report
+
+# Runtime files and editors
+*.log
+/storage/framework/air
+/storage/framework/air-queue
+.env.backup
+/.idea
+/.vscode
+/.zed
+/.cursor/
+/.codex
