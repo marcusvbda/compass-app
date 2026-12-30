@@ -16,12 +16,29 @@ cp .env.example .env
 laravel key:generate
 npm ci
 laravel migrate
+laravel db:seed
 npm run dev
 ```
+
+Fill the `SEED_*` values in `.env` before `laravel db:seed`. It creates a workspace with an owner and an operator, changes nothing when run again, and refuses to run unless `APP_ENV` is `local` or `testing`.
+
+Without a local PostgreSQL, `docker compose up -d --wait` starts one on port 5433.
 
 The application answers at http://localhost:8000. `laravel migrate` offers to create the database named in `DATABASE_URL`.
 
 With `MAIL_MAILER=log`, emails are written to the application log and none is sent.
+
+## Database
+
+| Task | Command |
+| --- | --- |
+| Apply migrations | `laravel migrate` |
+| Seed | `laravel db:seed` |
+| Rebuild a local database, **deleting all its data** | `laravel migrate:fresh --seed` |
+
+Back up with `pg_dump -Fc -f compass.dump "$DATABASE_URL"`. Restore into an empty database with `pg_restore --exit-on-error --no-owner -d <url> compass.dump`. A backup counts only once it has been restored. The production schedule depends on where the application is deployed, which is not decided yet.
+
+`/up` answers while the process runs. `/ready` also checks the database.
 
 ## Checks
 

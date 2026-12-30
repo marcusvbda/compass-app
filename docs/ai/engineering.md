@@ -94,6 +94,8 @@ Define a small interface, next to its consumer, only at a boundary that needs a 
 ### Multi-tenancy
 
 - Every operational table carries `workspace_id`, or the tenant identifier the project defines, as `NOT NULL` with a foreign key.
+- Identity tables are the only exception, because they exist before any tenant: users, confirmation tokens, and sessions. A table holding anything a tenant owns is not an identity table.
+- An audit trail records the tenant as a nullable column without a foreign key, so identity events fit and records outlive their subject.
 - Lead indexes with the tenant column when queries filter by it, and include it in every unique constraint whose uniqueness is per tenant.
 - Prevent cross-tenant references in the schema: give the parent a unique key on `(workspace_id, id)` and reference both columns from the child.
 - Filter by tenant in every operational query, including lookups by ID, route model binding, and `Exists` or `Unique` validation rules. The framework has no automatic tenant scope, so nothing adds the filter for you.

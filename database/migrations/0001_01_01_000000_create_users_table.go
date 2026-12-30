@@ -9,11 +9,15 @@ import (
 func createUsersTable(ctx context.Context) error {
 	return schema.Create(ctx, "users", func(table *schema.Blueprint) {
 		table.ID()
-		table.String("name")
-		table.String("email").Unique()
-		table.Timestamp("email_verified_at").Nullable()
+		table.String("name").Length(120)
+		table.String("email").Length(254).Unique()
+		table.TimestampTZ("email_verified_at").Nullable()
 		table.String("password")
 		table.RememberToken()
-		table.Timestamps()
+		table.TimestampsTZ()
+
+		table.Check("users_name_check", "btrim(name) <> ''")
+		// Stored lowercase so that the unique index treats addresses as one.
+		table.Check("users_email_check", "email = lower(email)")
 	})
 }
