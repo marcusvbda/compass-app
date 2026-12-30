@@ -58,7 +58,7 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
     await expect(maestroName(page)).toHaveValue('Tom');
     await expect(continueButton(page)).toBeDisabled();
     await maestroName(page).fill('Nina');
-    await page.getByRole('radio', { name: 'Camaleão' }).click();
+    await page.getByRole('radio', { name: 'Rosinha' }).click();
     await page.getByRole('radiogroup', { name: 'Cor dos olhos' }).getByRole('radio', { name: 'Azul' }).click();
     await page.getByRole('radio', { name: 'Brincalhão' }).click();
     await checkAccessibility(page);
@@ -69,17 +69,22 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
     await expect(workspaceName(page)).toHaveValue('Agência Exemplo');
     await continueButton(page).click();
     await expect(maestroName(page)).toHaveValue('Nina');
-    await expect(page.getByRole('radio', { name: 'Camaleão' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Rosinha' })).toBeChecked();
 
     // An own drawing: a PNG with a transparent background.
     await page.getByRole('button', { name: 'Seu próprio' }).click();
     const download = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Baixar o modelo' }).click();
     await page.locator('input[type="file"]').setInputFiles({
-        name: 'maestro-gato.png',
+        name: 'maestro-camaleao.png',
         mimeType: 'image/png',
         buffer: readFileSync(await (await download).path()),
     });
+    // It opens to be cut, by the sliders or by dragging.
+    await expect(page.getByTestId('cropper')).toBeVisible();
+    await page.getByRole('slider', { name: 'Zoom' }).press('ArrowRight');
+    await checkAccessibility(page);
+    await page.getByRole('button', { name: 'Recortar' }).click();
     await expect(page.getByTestId('own-preview')).toBeVisible();
     await page.getByRole('slider', { name: 'Tamanho' }).press('ArrowRight');
     await checkAccessibility(page);

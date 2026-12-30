@@ -288,8 +288,8 @@
             "shapeHint": "O padrão é a bolinha. Tem um mascote? Envie o seu em PNG.",
             "shapes": {
                 "ball": "Bolinha",
-                "fox": "Raposa",
-                "chameleon": "Camaleão",
+                "blue": "Azulzinho",
+                "pink": "Rosinha",
                 "own": "Seu próprio"
             },
             "eyeColor": "Cor dos olhos",
@@ -320,7 +320,16 @@
                 "replace": "Trocar",
                 "edit": "Ajustar meu maestro",
                 "template": "Baixar o modelo",
-                "templateFile": "maestro-gato.png",
+                "templateFile": "maestro-camaleao.png",
+                "crop": {
+                    "title": "Recorte a imagem",
+                    "hint": "Arraste a imagem para enquadrar o mascote.",
+                    "zoom": "Zoom",
+                    "horizontal": "Horizontal",
+                    "vertical": "Vertical",
+                    "confirm": "Recortar",
+                    "back": "Voltar"
+                },
                 "use": "Usar este mascote",
                 "cancel": "Cancelar",
                 "close": "Fechar"

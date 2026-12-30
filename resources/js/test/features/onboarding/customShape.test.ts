@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { browserCanvas, inspect, maxBytes, readCustomShape } from '@/features/onboarding/customShape';
+import {
+    browserCanvas,
+    cutDrawing,
+    hasBackground,
+    inspect,
+    maxBytes,
+    openDrawing,
+} from '@/features/onboarding/customShape';
 
 const colors: Record<string, number[]> = {
     '.': [0, 0, 0, 0],
@@ -28,6 +35,9 @@ const canvas = (pixels: ImageData) => ({
     write: vi.fn<typeof browserCanvas.write>().mockReturnValue('data:image/png;base64,bWluZQ=='),
 });
 
+/** A chosen image, as it waits to be cut. */
+const source = (...rows: string[]) => ({ pixels: image(...rows), preview: 'data:,' });
+
 describe('inspecting a drawing', () => {
     it('leaves the empty margins out and takes the color there is most of', () => {
         expect(inspect(image(',....', '.gg..', '.gw..', '.....'))).toEqual({
@@ -36,19 +46,20 @@ describe('inspecting a drawing', () => {
         });
     });
 
-    it('accepts a drawing that reaches some of the corners', () => {
-        expect(inspect(image('gg', 'g.'))).toHaveProperty('area', [0, 0, 2, 2]);
+    it('looks only at the part asked for, and finds nothing in an empty one', () => {
+        expect(inspect(image('g..', '..w'), [1, 0, 2, 2])).toEqual({ area: [2, 1, 1, 1], skin: '#ffffff' });
+        expect(inspect(image('g..', '...'), [1, 0, 2, 2])).toBeNull();
     });
 
-    it('refuses a painted background and an image with nothing to show', () => {
-        expect(inspect(image('www', 'wgw', 'www'))).toEqual({ error: 'background' });
-        expect(inspect(image('..', ',.'))).toEqual({ error: 'empty' });
+    it('knows a painted background from a drawing that reaches some of the corners', () => {
+        expect(hasBackground(image('www', 'wgw', 'www'))).toBe(true);
+        expect(hasBackground(image('gg', 'g.'))).toBe(false);
     });
 });
 
 describe('an own mascot', () => {
     it('offers an example the upload takes: a PNG with transparency, within the limit', () => {
-        const example = readFileSync('public/maestro-template-cat.png');
+        const example = readFileSync('public/maestro-template-chameleon.png');
 
         expect(Array.from(example.subarray(0, 8))).toEqual(signature);
         // The header's color type: 6 is red, green, blue, and alpha.
@@ -56,16 +67,33 @@ describe('an own mascot', () => {
         expect(example.length).toBeLessThanOrEqual(maxBytes);
     });
 
-    it('keeps a new image of only what shows', async () => {
-        const fake = canvas(image('...', '.g.', '...'));
+    it('opens an image of any proportion, whole, to be cut', async () => {
+        const fake = canvas(image('....', '.gg.'));
 
-        expect(await readCustomShape(file(), fake)).toEqual({
+        expect(await openDrawing(file(), fake)).toEqual({
+            pixels: expect.objectContaining({ width: 4, height: 2 }),
+            preview: 'data:image/png;base64,bWluZQ==',
+        });
+        expect(fake.write).toHaveBeenCalledWith(expect.anything(), [0, 0, 4, 2], 2048);
+    });
+
+    it('refuses a painted background and an image with nothing to show', async () => {
+        expect(await openDrawing(file(), canvas(image('www', 'wgw', 'www')))).toEqual({ error: 'background' });
+        expect(await openDrawing(file(), canvas(image('..', ',.')))).toEqual({ error: 'empty' });
+    });
+
+    it('keeps a new image of only what shows inside the frame', () => {
+        const fake = canvas(image('.'));
+        const chosen = source('g...', '..g.', '....');
+
+        expect(cutDrawing(chosen, { left: 1, top: -1, side: 4 }, fake)).toEqual({
             image: 'data:image/png;base64,bWluZQ==',
             skin: '#00a040',
             width: 1,
             height: 1,
         });
-        expect(fake.write).toHaveBeenCalledWith(expect.anything(), [1, 1, 1, 1]);
+        expect(fake.write).toHaveBeenCalledWith(chosen.pixels, [2, 1, 1, 1], 768);
+        expect(cutDrawing(chosen, { left: 3, top: 0, side: 1 }, fake)).toEqual({ error: 'empty' });
     });
 
     it('knows a PNG by its content, not by its name', async () => {
@@ -73,20 +101,20 @@ describe('an own mascot', () => {
         const jpeg = file([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
         const svg = file(Array.from('<svg></svg>', (letter) => letter.charCodeAt(0)));
 
-        expect(await readCustomShape(jpeg, fake)).toEqual({ error: 'type' });
-        expect(await readCustomShape(svg, fake)).toEqual({ error: 'type' });
+        expect(await openDrawing(jpeg, fake)).toEqual({ error: 'type' });
+        expect(await openDrawing(svg, fake)).toEqual({ error: 'type' });
         expect(fake.read).not.toHaveBeenCalled();
-        expect(await readCustomShape(file(signature, 'mascot', ''), fake)).toHaveProperty('image');
+        expect(await openDrawing(file(signature, 'mascot', ''), fake)).toHaveProperty('preview');
     });
 
     it('refuses a large file before reading it, and one that cannot be decoded', async () => {
         const fake = canvas(image('.g', 'gg'));
         const large = file([...signature, ...Array.from({ length: maxBytes }, () => 0)]);
 
-        expect(await readCustomShape(large, fake)).toEqual({ error: 'size' });
+        expect(await openDrawing(large, fake)).toEqual({ error: 'size' });
         expect(fake.read).not.toHaveBeenCalled();
 
         fake.read.mockRejectedValue(new Error('broken'));
-        expect(await readCustomShape(file(), fake)).toEqual({ error: 'invalid' });
+        expect(await openDrawing(file(), fake)).toEqual({ error: 'invalid' });
     });
 });

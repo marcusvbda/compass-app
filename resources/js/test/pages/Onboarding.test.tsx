@@ -112,7 +112,7 @@ describe('Onboarding', () => {
 
         await user.clear(maestroName());
         await user.type(maestroName(), 'Nina');
-        await user.click(screen.getByRole('radio', { name: 'Raposa' }));
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
         expect(screen.queryByRole('radiogroup', { name: 'Cor do maestro' })).not.toBeInTheDocument();
         await user.click(swatch('Cor dos olhos', 'Verde'));
         await user.click(screen.getByRole('radio', { name: 'Brincalhão' }));
@@ -127,7 +127,7 @@ describe('Onboarding', () => {
         await user.click(continueButton());
         await title('Escolha o nome do seu maestro');
         expect(maestroName()).toHaveValue('Nina');
-        expect(screen.getByRole('radio', { name: 'Raposa' })).toBeChecked();
+        expect(screen.getByRole('radio', { name: 'Azulzinho' })).toBeChecked();
         expect(swatch('Cor dos olhos', 'Verde')).toBeChecked();
         expect(screen.getByRole('radio', { name: 'Brincalhão' })).toBeChecked();
     });
@@ -283,7 +283,7 @@ describe('Onboarding', () => {
         expect(dialog).toHaveAccessibleDescription('PNG com fundo transparente.');
         expect(within(dialog).getByRole('link', { name: 'Baixar o modelo' })).toHaveAttribute(
             'href',
-            '/maestro-template-cat.png',
+            '/maestro-template-chameleon.png',
         );
         await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
@@ -315,7 +315,22 @@ describe('Onboarding', () => {
         await user.upload(input, png);
         expect(await within(dialog).findByRole('alert')).toHaveTextContent('O fundo precisa ser transparente.');
 
+        // The image opens to be cut, and going back drops it.
         await user.upload(input, png);
+        await within(dialog).findByTestId('cropper');
+        expect(dialog).toHaveAccessibleName('Recorte a imagem');
+        await user.click(within(dialog).getByRole('button', { name: 'Voltar' }));
+        expect(within(dialog).queryByTestId('cropper')).not.toBeInTheDocument();
+
+        await user.upload(dialog.querySelector<HTMLInputElement>('input[type="file"]')!, png);
+        await within(dialog).findByTestId('cropper');
+        const zoom = () => within(dialog).getByRole('slider', { name: 'Zoom' });
+        // Nowhere to move while the whole image is in the square.
+        expect(within(dialog).getByRole('slider', { name: 'Horizontal' })).toHaveAttribute('data-disabled');
+        fireEvent.keyDown(zoom(), { key: 'End' });
+        expect(zoom()).toHaveAttribute('aria-valuenow', '400');
+        fireEvent.keyDown(zoom(), { key: 'Home' });
+        await user.click(within(dialog).getByRole('button', { name: 'Recortar' }));
         await within(dialog).findByTestId('own-preview');
         const size = () => within(dialog).getByRole('slider', { name: 'Tamanho' });
         fireEvent.keyDown(size(), { key: 'ArrowRight' });
@@ -343,15 +358,15 @@ describe('Onboarding', () => {
 
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole('radio', { name: 'Raposa' }));
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
         fireEvent.keyDown(slider('Horizontal'), { key: 'ArrowRight' });
-        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '95');
+        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '5');
 
-        await user.click(screen.getByRole('radio', { name: 'Camaleão' }));
-        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '65');
+        await user.click(screen.getByRole('radio', { name: 'Rosinha' }));
+        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '0');
 
-        await user.click(screen.getByRole('radio', { name: 'Raposa' }));
-        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '95');
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
+        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '5');
 
         await user.click(screen.getByRole('radio', { name: 'Bolinha' }));
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
@@ -363,7 +378,7 @@ describe('Onboarding', () => {
         HTMLElement.prototype.setPointerCapture = vi.fn();
         const user = await open();
         await toSecondStep(user);
-        await user.click(screen.getByRole('radio', { name: 'Raposa' }));
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
         const character = () => document.querySelector<HTMLElement>('.onboarding-character')!;
         const horizontal = () => screen.getByRole('slider', { name: 'Horizontal' });
         const drag = (pointerType: string) => {
@@ -373,11 +388,11 @@ describe('Onboarding', () => {
         };
 
         drag('touch');
-        expect(horizontal()).toHaveAttribute('aria-valuenow', '90');
+        expect(horizontal()).toHaveAttribute('aria-valuenow', '0');
 
         // The canvas is as wide as the character here, so a pixel moved is a canvas pixel.
         drag('mouse');
-        expect(horizontal()).toHaveAttribute('aria-valuenow', '110');
+        expect(horizontal()).toHaveAttribute('aria-valuenow', '20');
     });
 
     it('lets a phone go straight to the first form', async () => {

@@ -10,8 +10,8 @@ export const eyeRange = { x: [-260, 260], y: [-240, 360], scale: [0.4, 1.6], spr
 
 /** Where the eyes of each shape start. */
 export const initialEyes: Record<AdjustableShape, EyePlacement> = {
-    fox: mascots.fox.eyes,
-    chameleon: mascots.chameleon.eyes,
+    blue: mascots.blue.eyes,
+    pink: mascots.pink.eyes,
     own: ownShape.eyes,
 };
 

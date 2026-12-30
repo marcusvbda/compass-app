@@ -9,8 +9,8 @@ const maestro = {
     tone: 'light',
     own: null,
     eyes: {
-        fox: { x: 0, y: 0, scale: 1, spread: 0 },
-        chameleon: { x: 0, y: 0, scale: 1, spread: 0 },
+        blue: { x: 0, y: 0, scale: 1, spread: 0 },
+        pink: { x: 0, y: 0, scale: 1, spread: 0 },
         own: { x: 0, y: 0, scale: 1, spread: 0 },
     },
 } as const;

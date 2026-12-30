@@ -6,7 +6,7 @@ import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
 import { drawing } from '@/features/onboarding/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
 
-const builtIn = ['ball', 'fox', 'chameleon'] as const;
+const builtIn = ['ball', 'blue', 'pink'] as const;
 
 const tile =
     'onboarding-shape relative grid cursor-pointer place-items-center rounded-2xl border border-control-border bg-field transition-[border-color,box-shadow] hover:border-control-border-hover data-[state=checked]:border-brand data-[state=checked]:shadow-[0_0_0_1px_var(--color-brand),0_0_1.25rem_color-mix(in_srgb,var(--color-brand-strong)_34%,transparent)]';

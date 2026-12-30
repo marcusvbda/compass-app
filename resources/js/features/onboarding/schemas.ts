@@ -5,7 +5,7 @@ import { z } from 'zod';
 // yet, because the wizard sends nothing.
 export const limits = { workspaceNameMin: 2, workspaceNameMax: 120, about: 2000, maestroName: 40 };
 
-const shapeNames = ['ball', 'fox', 'chameleon', 'own'] as const;
+const shapeNames = ['ball', 'blue', 'pink', 'own'] as const;
 export const toneNames = ['serious', 'light', 'playful'] as const;
 
 const message = (key: ParseKeys) => key;
@@ -45,7 +45,7 @@ export const maestroSchema = z
         tone: z.enum(toneNames),
         own: ownShape.nullable(),
         // Kept for each shape, so that trying another one does not undo the work.
-        eyes: z.object({ fox: eyePlacement, chameleon: eyePlacement, own: eyePlacement }),
+        eyes: z.object({ blue: eyePlacement, pink: eyePlacement, own: eyePlacement }),
     })
     .refine((values) => values.shape !== 'own' || values.own !== null, {
         path: ['shape'],

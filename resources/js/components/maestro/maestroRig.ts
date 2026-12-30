@@ -5,19 +5,19 @@ export const canvas = { width: 1280, height: 1020 };
 /** The points each part turns around. */
 export const anchors = {
     base: [480, 930],
-    leftShoulder: [198, 600],
-    rightShoulder: [785, 600],
-    leftFoot: [334, 890],
-    rightFoot: [632, 890],
+    leftShoulder: [210, 621],
+    rightShoulder: [755, 622],
+    leftFoot: [328, 893],
+    rightFoot: [637, 894],
 } as const;
 
 /** Where each layer sits: x, y, width, height. */
 export const boxes = {
-    armLeft: [69, 506, 159, 181],
-    armRight: [758, 509, 141, 174],
-    body: [129, 119, 707, 809],
-    footLeft: [232, 860, 205, 125],
-    footRight: [529, 860, 208, 124],
+    armLeft: [89, 530, 149, 170],
+    armRight: [727, 532, 148, 168],
+    body: [148, 105, 667, 824],
+    footLeft: [225, 865, 205, 118],
+    footRight: [533, 865, 207, 119],
     eyeLeft: [318, 375, 181, 171],
     eyeRight: [590, 333, 174, 173],
     pupilLeft: [380, 406, 109, 117],

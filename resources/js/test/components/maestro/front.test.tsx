@@ -26,8 +26,8 @@ describe('the character', () => {
     });
 
     it.each([
-        ['fox', 'mascot-fox'],
-        ['chameleon', 'mascot-chameleon'],
+        ['blue', 'mascot-blue'],
+        ['pink', 'mascot-pink'],
     ] as const)('draws the %s as one piece, with the eyes and lids in its color', (shape, asset) => {
         render(<MaestroCharacter conducts={false} shape={shape} />);
 
@@ -76,7 +76,7 @@ describe('the character', () => {
 
     it.each([
         ['ball', undefined],
-        ['fox', { x: 0, y: 0, scale: 1, spread: 0 }],
+        ['blue', { x: 0, y: 0, scale: 1, spread: 0 }],
     ] as const)('puts the eyes of the %s where it is told to', (shape, eyes) => {
         const moved = () =>
             document.querySelector<HTMLElement>('[data-part="leftEye"]')!.parentElement!.style.transform;
