@@ -76,7 +76,7 @@ func TestSeedingNamesTheMissingValue(t *testing.T) {
 }
 
 func TestSampleAccountsAreNeverSeededInProduction(t *testing.T) {
-	client := tests.New(t, seedEnv(map[string]string{"APP_ENV": "production"}))
+	client := tests.New(t, seedEnv(map[string]string{"APP_ENV": "production", "MAIL_MAILER": "resend"}))
 	ctx := client.Context()
 	settings := services.From(ctx).Demo
 

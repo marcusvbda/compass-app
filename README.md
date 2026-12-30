@@ -26,7 +26,7 @@ Without a local PostgreSQL, `docker compose up -d --wait` starts one on port 543
 
 The application answers at http://localhost:8000. `laravel migrate` offers to create the database named in `DATABASE_URL`.
 
-With `MAIL_MAILER=log`, emails are written to the application log and none is sent.
+With `MAIL_MAILER=log`, emails are written to the application log and none is sent. Email is delivered by the queue: `npm run dev` runs a worker, and one started by hand needs `queue:work --queue=mail,default`.
 
 ## Database
 

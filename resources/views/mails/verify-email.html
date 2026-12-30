@@ -1,0 +1,9 @@
+{{template "mails.base" .}}
+{{define "content"}}
+<p>{{__ "mail.common.greeting"}}</p>
+<p>{{__ "mail.verify_email.intro"}}</p>
+{{template "mail::button" (dict "Label" (__ "mail.verify_email.action") "URL" .URL)}}
+<p>{{__ "mail.verify_email.expiry" "hours" .Hours}}</p>
+{{end}}
+{{define "subcopy"}}{{if not isText}}{{template "mail::subcopy" (render "link" .)}}{{end}}{{end}}
+{{define "link"}}{{__ "mail.common.link_fallback"}} <a href="{{.URL}}">{{.URL}}</a>{{end}}

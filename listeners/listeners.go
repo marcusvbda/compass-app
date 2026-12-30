@@ -5,4 +5,6 @@ import laravel "go.laravel.com"
 
 // All lists the listeners the application registers. An unlisted listener
 // never runs.
-var All = []laravel.Listener{}
+var All = []laravel.Listener{
+	laravel.Listen(logFailedEmail),
+}

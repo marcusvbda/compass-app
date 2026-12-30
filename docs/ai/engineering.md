@@ -62,7 +62,7 @@ func NewService(renderer Renderer) *Service {
 
 ### Interfaces
 
-Define a small interface, next to its consumer, only at a boundary that needs a second implementation or a test fake: external providers, notifications, storage, HTTP clients, or a genuinely complex query.
+Define a small interface, next to its consumer, only at a boundary that needs a second implementation or a test fake: external providers, notifications, storage, HTTP clients, or a genuinely complex query. The two go together: a domain package depends on a small injected interface, and feature tests exercise the real implementation against the framework's fake.
 
 - Check for a framework fake first. Mail, queue, events, broadcasting, storage, and the HTTP client already have one.
 - For the clock, use the framework's `date.Now(ctx)`, which tests can move. Do not call `time.Now()` in application code.
@@ -80,6 +80,17 @@ Define a small interface, next to its consumer, only at a boundary that needs a 
 - Every external call has a timeout, respects context cancellation, and has bounded concurrency.
 - Retry only what is safe to repeat: a read, or a write with an idempotency key. Cap total time across attempts.
 - Slow work goes to a queue or workflow, not a normal request. Use a workflow for multi-step processes that wait or span a long time, and keep all I/O inside its steps.
+
+## Transactional email
+
+The decision and its limits are in [ADR 0002](../adr/0002-resend-for-system-email.md).
+
+- The application's emails live in `systemmail`. A domain package declares the small interface it needs, and `systemmail.Sender` implements it.
+- Queue every email on `systemmail.Queue` with the sender's retry policy. The worker must consume that queue: `queue:work --queue=mail,default`.
+- Copy comes from `lang/pt_BR.json`. Views are in `resources/views/mails/` and extend `mails.base`. No images, and no greeting by a name the recipient did not choose.
+- Email colors are written in the views, because mail clients have no CSS variables. A test compares them with `resources/css/tokens.css`.
+- Never log an address, a link, a token, or a provider's message.
+- Test with `mailtest`, `mail.Render`, and `httpclienttest`. A test never reaches the provider.
 
 ## Database
 
