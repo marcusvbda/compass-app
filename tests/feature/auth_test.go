@@ -97,7 +97,7 @@ func count(t *testing.T, client *laraveltest.Client, action, email string) int {
 func fingerprint(res *webtest.Response) string {
 	headers := res.Header.Clone()
 	for _, name := range []string{
-		"Set-Cookie", "X-Request-Id", "Date", "Content-Security-Policy-Report-Only",
+		"Set-Cookie", "X-Request-Id", "Date", "Content-Security-Policy",
 		"X-Ratelimit-Remaining",
 	} {
 		headers.Del(name)

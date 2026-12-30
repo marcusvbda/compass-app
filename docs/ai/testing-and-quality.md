@@ -49,14 +49,17 @@ Do not test the framework itself.
 | Frontend tests | `npm run test` |
 | Frontend coverage | `npm run test:coverage` |
 | Frontend build | `npm run build` |
+| End to end, in real browsers | `npm run test:e2e` |
 
-Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. There is no end-to-end tool yet. A new domain package goes in the coverage script's list.
+Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. A new domain package goes in the coverage script's list.
+
+`npm run test:e2e` starts the application and its worker on the database of `E2E_DATABASE_URL`, `compass_e2e` by default, and **empties it**. It needs `psql` (or its path in `PSQL`) and `npx playwright install chromium firefox webkit`. It covers the journeys, fails on serious accessibility violations and Content Security Policy breaches, and compares the login with `docs/design/login-reference.html`.
 
 Run every check relevant to your change before handing off. If one cannot run, say so and why.
 
 ## Performance budgets
 
-Measure performance; do not presume it. These are **initial targets to validate**, not measured results. Replace them with real baselines when the application can be measured.
+Measure performance; do not presume it. The targets still hold until there is a production host to measure.
 
 | Metric | Initial target |
 | --- | --- |
@@ -67,6 +70,19 @@ Measure performance; do not presume it. These are **initial targets to validate*
 | Ordinary write request on the server, p95 | 500 ms or less |
 | Initial JavaScript, compressed | 250 KB or less |
 | Interface animation | 60 fps on a mid-range phone |
+
+Measured for the login on 2026-12-30, on a developer's machine with a local database:
+
+| Metric | Result |
+| --- | --- |
+| LCP, desktop | 0.45 s |
+| LCP, phone with 4x slower CPU and 1.6 Mbps | 1.8 s compressed, 4.0 s uncompressed |
+| CLS | Under 0.001 |
+| Initial JavaScript | 198 KB compressed, 620 KB uncompressed |
+| `GET /login`, p95 | 1 ms |
+| `POST /login`, p95 | 387 ms, almost all of it bcrypt at cost 12 |
+
+Interaction to Next Paint and animation frame rate are not measured yet.
 
 A performance claim, or an optimization that adds complexity, needs a before and after measurement.
 

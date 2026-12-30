@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/assets"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -43,7 +44,7 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Global.Append(security.Headers{})
+			m.Global.Append(security.Headers{}, assets.Cache{})
 
 			// First in the web group, so it times everything below it.
 			m.Web.Prepend(observability.RequestLog{})

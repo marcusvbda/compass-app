@@ -17,7 +17,7 @@ func assertSecurityHeaders(t *testing.T, res *webtest.Response) {
 		AssertHeader("X-Content-Type-Options", "nosniff").
 		AssertHeader("Referrer-Policy", "strict-origin-when-cross-origin").
 		AssertHeaderPresent("Permissions-Policy").
-		AssertHeaderContains("Content-Security-Policy-Report-Only", "default-src 'self'")
+		AssertHeaderContains("Content-Security-Policy", "default-src 'self'")
 }
 
 func TestSecurityHeadersCoverPagesAndErrorPages(t *testing.T) {
@@ -28,7 +28,7 @@ func TestSecurityHeadersCoverPagesAndErrorPages(t *testing.T) {
 	assertSecurityHeaders(t, ok)
 	assertSecurityHeaders(t, client.Get("/no-such-page").AssertNotFound())
 
-	_, after, found := strings.Cut(ok.Header.Get("Content-Security-Policy-Report-Only"), "'nonce-")
+	_, after, found := strings.Cut(ok.Header.Get("Content-Security-Policy"), "'nonce-")
 	nonce, _, _ := strings.Cut(after, "'")
 	if !found || !strings.Contains(ok.Body, `nonce="`+nonce+`"`) {
 		t.Errorf("the page's scripts do not carry the policy's nonce %q", nonce)

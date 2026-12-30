@@ -53,7 +53,7 @@ Limit login, invitations, password recovery, expensive endpoints, AI, and webhoo
 
 - HTTPS only in production, with HSTS once every host serves HTTPS.
 - The framework sets `X-Frame-Options` and `X-Content-Type-Options`. HSTS and a Content Security Policy are ours to add.
-- Plan CSP early. Start in report-only mode, and use the framework's nonce support (`vite.md`) instead of `unsafe-inline` for scripts.
+- The Content Security Policy is enforced, and only reports while the Vite development server runs. Use the framework's nonce support (`vite.md`), never `unsafe-inline` for scripts or `unsafe-eval`. The end-to-end tests fail on a violation.
 - Configure trusted proxies for the real infrastructure, so client IPs, and the rate limits based on them, are correct.
 
 ## Logs and auditing

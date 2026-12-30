@@ -56,3 +56,39 @@ jobs:
             - run: npm run types:check
             - run: npm run test
             - run: npm run build
+            - name: Refuse a build that carries a secret
+              run: '! grep -rEl "re_[A-Za-z0-9_]{20,}|RESEND_API_KEY|APP_KEY|postgres://" public/build'
+
+    e2e:
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_HOST_AUTH_METHOD: trust
+                    POSTGRES_DB: compass_e2e
+                ports: ['5432:5432']
+                options: >-
+                    --health-cmd "pg_isready -U postgres" --health-interval 5s
+                    --health-timeout 5s --health-retries 10
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-go@v6
+              with:
+                  go-version-file: go.mod
+            - uses: actions/setup-node@v5
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - run: npx playwright install --with-deps chromium firefox webkit
+            - run: npm run test:e2e
+            # The screenshots the owner approves, and the traces of a failure.
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: e2e-report
+                  path: |
+                      playwright-report
+                      storage/framework/e2e.log
+                  if-no-files-found: ignore

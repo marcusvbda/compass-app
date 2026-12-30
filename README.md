@@ -51,9 +51,14 @@ npm run check
 npm run types:check
 npm run test
 npm run build
+npm run test:e2e
 ```
 
-`go test` uses numbered copies of the database named in `.env.testing` and never changes the development data.
+`go test` uses numbered copies of the database named in `.env.testing` and never changes the development data. `npm run test:e2e` **empties** its own database, `compass_e2e`; see [testing](docs/ai/testing-and-quality.md#verification-commands).
+
+## Running it elsewhere
+
+See the [runbook](docs/runbook.md).
 
 ## Standards
 
