@@ -1,0 +1,65 @@
+/* The only stylesheet with raw colors. */
+@theme {
+    --color-brand: #ff7a1a;
+    --color-brand-strong: color-mix(in srgb, var(--color-brand) 80%, #f00);
+    /* Text on the brand color. White fails contrast there. */
+    --color-on-brand: #01040f;
+
+    --color-ink: #01040f;
+    --color-panel: #0c101c;
+    --color-panel-raised: #131622;
+    --color-field: #0d111d;
+    --color-field-focus: #15131b;
+    --color-line: #2b3040;
+    --color-control-border: #646b84;
+    --color-control-border-hover: #8189a3;
+
+    --color-text: #f8f5f3;
+    --color-muted: #a09ca3;
+    --color-subtle: #918e98;
+    --color-placeholder: #86818a;
+
+    --color-danger: #ff9d7a;
+    --color-success: #86e0ab;
+    --color-light: #fff;
+    --color-shade: #000;
+
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-display: 'Figtree', 'Inter', system-ui, sans-serif;
+}
+
+/* Colors that only the authentication artwork uses. */
+:root {
+    --art-glow: #963408;
+    --art-glow-deep: #5a1e08;
+    --art-sky: #02050f;
+    --art-sky-low: #020715;
+    --art-ground: #01040d;
+    --art-weave: #5c76aa;
+    --art-headline-warm: #ffe9d6;
+    --art-headline: #f9f6f4;
+    --art-ember: #ff6a10;
+    --art-flame: #ff7a22;
+    --art-flame-soft: #ff8a3a;
+    --art-hot: #ff7411;
+    --art-hot-core: #ffa648;
+    --art-highlight: #ffa05c;
+    --art-arc: #b56a45;
+    --art-arc-fade: #8a5a50;
+    --art-arc-dim: #8a7064;
+    --art-arc-dash: #c45a22;
+    --art-hill: #141d33;
+    --art-hill-edge: #33405f;
+    --art-node: #0c0f1b;
+    --art-node-warm: #120f18;
+    --art-node-cool: #0a0f1c;
+    --art-node-ring: #474c60;
+    --art-cool-start: #3b3a52;
+    --art-cool-end: #5d5672;
+    --art-tail: #5a5672;
+    --art-wave-start: #47507a;
+    --art-wave-mid: #77768a;
+    --art-wave-end: #7d7a88;
+    --art-label: #a5a0a8;
+    --art-remember: #cbc8cf;
+}

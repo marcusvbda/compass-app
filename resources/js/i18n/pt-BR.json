@@ -1,10 +1,45 @@
 {
     "errors": {
         "home": "Voltar ao início",
-        "403": { "title": "Acesso negado", "message": "Você não tem permissão para ver esta página." },
-        "404": { "title": "Página não encontrada", "message": "O endereço não existe ou foi movido." },
-        "429": { "title": "Muitas tentativas", "message": "Aguarde um momento antes de tentar novamente." },
-        "503": { "title": "Em manutenção", "message": "Voltamos em instantes." },
-        "default": { "title": "Algo deu errado", "message": "Não foi possível concluir. Tente novamente." }
+        "403": {
+            "title": "Acesso negado",
+            "message": "Você não tem permissão para ver esta página."
+        },
+        "404": {
+            "title": "Página não encontrada",
+            "message": "O endereço não existe ou foi movido."
+        },
+        "429": {
+            "title": "Muitas tentativas",
+            "message": "Aguarde um momento antes de tentar novamente."
+        },
+        "503": {
+            "title": "Em manutenção",
+            "message": "Voltamos em instantes."
+        },
+        "default": {
+            "title": "Algo deu errado",
+            "message": "Não foi possível concluir. Tente novamente."
+        }
+    },
+    "auth": {
+        "layout": {
+            "headline": "Sua operação no\nritmo certo",
+            "lede": "Entre para acompanhar o trabalho,\nos prazos e as próximas decisões.",
+            "milestones": {
+                "work": {
+                    "first": "Trabalho",
+                    "second": "organizado"
+                },
+                "deadlines": {
+                    "first": "Prazos",
+                    "second": "em dia"
+                },
+                "decisions": {
+                    "first": "Próximas",
+                    "second": "decisões"
+                }
+            }
+        }
     }
 }

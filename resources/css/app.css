@@ -1,5 +1,35 @@
 @import 'tailwindcss';
+@import './tokens.css';
+@import './auth.css';
 
 @source '../js';
 
 @source not '../../storage';
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Figtree';
+    src: url('../fonts/figtree.woff2') format('woff2');
+    font-weight: 300 900;
+    font-display: swap;
+}
+
+@layer base {
+    html {
+        background: var(--color-ink);
+        color: var(--color-text);
+        color-scheme: dark;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+}

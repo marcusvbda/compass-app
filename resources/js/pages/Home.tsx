@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { AppLogo } from '@/components/brand/AppLogo';
 import type { SharedProps } from '@/types/page';
 
 export default function Home() {
@@ -6,7 +7,9 @@ export default function Home() {
 
     return (
         <main className="flex min-h-screen items-center justify-center px-6">
-            <h1 className="text-2xl font-medium">{appName}</h1>
+            <h1>
+                <AppLogo name={appName} size="lg" />
+            </h1>
         </main>
     );
 }

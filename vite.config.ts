@@ -11,6 +11,11 @@ if (process.env.VITEST) {
     process.env.LARAVEL_BYPASS_ENV_CHECK = '1';
 }
 
+// The compiler adds a branch for every value it memoizes, which would make
+// branch coverage measure its cache instead of our code. Tests run with it;
+// only the coverage report is taken without it.
+const measuringCoverage = process.argv.includes('--coverage');
+
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'coverage/**', '.agents/**'],
@@ -30,7 +35,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         }),
         inertia(),
         react(),
-        babel({ presets: [reactCompilerPreset()] }),
+        ...(measuringCoverage ? [] : [babel({ presets: [reactCompilerPreset()] })]),
         tailwindcss(),
     ]),
     ssr: isSsrBuild ? { noExternal: true } : undefined,
