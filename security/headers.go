@@ -10,8 +10,9 @@ import (
 	"go.laravel.com/web"
 )
 
-// Headers adds a Content Security Policy in report-only mode, Referrer-Policy,
-// Permissions-Policy, and in production HSTS.
+// Headers adds a Content Security Policy, Referrer-Policy, Permissions-Policy,
+// and in production HSTS. While the Vite development server runs, the policy
+// only reports: its modules come from another origin and are not built.
 type Headers struct{}
 
 // Handle implements [web.Middleware].
@@ -21,7 +22,11 @@ func (Headers) Handle(r *web.Request, next web.Next) *web.Response {
 
 	res := next(r)
 
-	res.Header.Set("Content-Security-Policy-Report-Only", policy(nonce))
+	header := "Content-Security-Policy"
+	if _, developing := vite.From(r.Context()).HotURL(); developing {
+		header = "Content-Security-Policy-Report-Only"
+	}
+	res.Header.Set(header, policy(nonce))
 	res.Header.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
 	referrer := "strict-origin-when-cross-origin"
 	// These addresses carry a secret that must not travel to another page.

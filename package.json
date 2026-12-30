@@ -5,7 +5,7 @@
     "scripts": {
         "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
         "dev:server": "go run github.com/air-verse/air@v1.67.4",
-        "dev:queue": "go run github.com/air-verse/air@v1.67.4 -tmp_dir storage/framework/air-queue -- queue:work --queue=mail,default",
+        "dev:queue": "go run github.com/air-verse/air@v1.67.4 -tmp_dir storage/framework/air-queue -- queue:work --queue=mail,default --sleep=1",
         "dev:vite": "vp dev",
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
@@ -14,7 +14,8 @@
         "check": "vp check",
         "check:fix": "vp check --fix",
         "test": "vp test run",
-        "test:coverage": "vp test run --coverage"
+        "test:coverage": "vp test run --coverage",
+        "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
     },
     "dependencies": {
         "@inertiajs/react": "^3.12.0",
@@ -39,7 +40,9 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@babel/core": "^7.29.21",
+        "@playwright/test": "^1.66.1",
         "@rolldown/plugin-babel": "^0.3.2",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/jest-dom": "^8.0.0",
