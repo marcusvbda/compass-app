@@ -25,7 +25,7 @@ describe('AuthLayout', () => {
 
     it('keeps the last word of the headline with its dot', () => {
         const { container } = render(
-            <AuthLayout>
+            <AuthLayout character={null}>
                 <h1>Form</h1>
             </AuthLayout>,
         );

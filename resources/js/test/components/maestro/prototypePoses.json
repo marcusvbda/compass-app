@@ -1,0 +1,122 @@
+[
+    {
+        "input": { "time": 0.3 },
+        "written": {
+            "rig.transform": "translate(-2.751%,2.615%) rotate(-0.960deg) scale(0.9787)",
+            "shadow.opacity": "1",
+            "rig.opacity": "1",
+            "torso.transform": "translate(0.000%,0.000%) scale(1.0000,1.0000)",
+            "shadow.transform": "translate(-4.662%,0.000%) scale(0.9680)",
+            "rightArm.transform": "rotate(0.000deg)",
+            "baton.transform": "rotate(0.000deg)",
+            "tip.opacity": "0.620",
+            "leftArm.transform": "rotate(0.000deg)",
+            "leftFoot.transform": "rotate(0.000deg)",
+            "rightFoot.transform": "rotate(0.000deg)",
+            "pupil0.transform": "translate(0.00%,0.00%)",
+            "lid0.transform": "translateY(-100.00%)",
+            "pupil1.transform": "translate(0.00%,0.00%)",
+            "lid1.transform": "translateY(-100.00%)"
+        }
+    },
+    {
+        "input": { "time": 1 },
+        "written": {
+            "rig.transform": "translate(-0.242%,-0.195%) rotate(0.574deg) scale(0.9981)",
+            "shadow.opacity": "1",
+            "rig.opacity": "1",
+            "torso.transform": "translate(0.000%,0.000%) scale(0.9965,1.0093)",
+            "shadow.transform": "translate(-0.411%,0.000%) scale(0.9731)",
+            "rightArm.transform": "rotate(1.505deg)",
+            "baton.transform": "rotate(2.149deg)",
+            "tip.opacity": "0.780",
+            "leftArm.transform": "rotate(2.657deg)",
+            "leftFoot.transform": "rotate(0.968deg)",
+            "rightFoot.transform": "rotate(-0.976deg)",
+            "pupil0.transform": "translate(0.00%,0.00%)",
+            "lid0.transform": "translateY(-100.00%)",
+            "pupil1.transform": "translate(0.00%,0.00%)",
+            "lid1.transform": "translateY(-100.00%)"
+        }
+    },
+    {
+        "input": { "time": 2.6 },
+        "written": {
+            "rig.transform": "translate(0.000%,-0.277%) rotate(-0.438deg) scale(1.0000)",
+            "shadow.opacity": "1",
+            "rig.opacity": "1",
+            "torso.transform": "translate(0.000%,0.000%) scale(1.0058,0.9912)",
+            "shadow.transform": "translate(0.000%,0.000%) scale(0.9843)",
+            "rightArm.transform": "rotate(7.707deg)",
+            "baton.transform": "rotate(6.672deg)",
+            "tip.opacity": "0.967",
+            "leftArm.transform": "rotate(-0.362deg)",
+            "leftFoot.transform": "rotate(-0.739deg)",
+            "rightFoot.transform": "rotate(0.443deg)",
+            "pupil0.transform": "translate(0.00%,0.00%)",
+            "lid0.transform": "translateY(-100.00%)",
+            "pupil1.transform": "translate(0.00%,0.00%)",
+            "lid1.transform": "translateY(-100.00%)"
+        }
+    },
+    {
+        "input": { "time": 4 },
+        "written": {
+            "rig.transform": "translate(0.000%,0.744%) rotate(-0.804deg) scale(1.0000)",
+            "shadow.opacity": "1",
+            "rig.opacity": "1",
+            "torso.transform": "translate(0.000%,0.000%) scale(0.9942,1.0056)",
+            "shadow.transform": "translate(0.000%,0.000%) scale(1.0421)",
+            "rightArm.transform": "rotate(-8.999deg)",
+            "baton.transform": "rotate(-5.368deg)",
+            "tip.opacity": "0.792",
+            "leftArm.transform": "rotate(-2.550deg)",
+            "leftFoot.transform": "rotate(-0.322deg)",
+            "rightFoot.transform": "rotate(0.627deg)",
+            "pupil0.transform": "translate(0.00%,0.00%)",
+            "lid0.transform": "translateY(-100.00%)",
+            "pupil1.transform": "translate(0.00%,0.00%)",
+            "lid1.transform": "translateY(-100.00%)"
+        }
+    },
+    {
+        "input": { "time": 4, "lean": { "x": 0.5, "y": -0.25 }, "gaze": { "x": 0.8, "y": -0.6, "w": 1 }, "lid": 0.5 },
+        "written": {
+            "rig.transform": "translate(0.000%,0.744%) rotate(0.996deg) scale(1.0000)",
+            "shadow.opacity": "1",
+            "rig.opacity": "1",
+            "torso.transform": "translate(0.781%,-0.319%) scale(0.9942,1.0056)",
+            "shadow.transform": "translate(0.000%,0.000%) scale(1.0421)",
+            "rightArm.transform": "rotate(-8.999deg)",
+            "baton.transform": "rotate(-5.368deg)",
+            "tip.opacity": "0.792",
+            "leftArm.transform": "rotate(-2.550deg)",
+            "leftFoot.transform": "rotate(-0.322deg)",
+            "rightFoot.transform": "rotate(0.627deg)",
+            "pupil0.transform": "translate(1.83%,-16.75%)",
+            "lid0.transform": "translateY(-50.00%)",
+            "pupil1.transform": "translate(32.67%,-24.10%)",
+            "lid1.transform": "translateY(-50.00%)"
+        }
+    },
+    {
+        "input": { "time": 4, "still": true },
+        "written": {
+            "rig.transform": "translate(0.000%,0.000%) rotate(0.000deg) scale(1.0000)",
+            "shadow.opacity": "1",
+            "rig.opacity": "1",
+            "torso.transform": "translate(0.000%,0.000%) scale(1.0000,1.0000)",
+            "shadow.transform": "translate(0.000%,0.000%) scale(1.0000)",
+            "rightArm.transform": "rotate(0.000deg)",
+            "baton.transform": "rotate(0.000deg)",
+            "tip.opacity": "0.620",
+            "leftArm.transform": "rotate(0.000deg)",
+            "leftFoot.transform": "rotate(0.000deg)",
+            "rightFoot.transform": "rotate(0.000deg)",
+            "pupil0.transform": "translate(0.00%,0.00%)",
+            "lid0.transform": "translateY(-100.00%)",
+            "pupil1.transform": "translate(0.00%,0.00%)",
+            "lid1.transform": "translateY(-100.00%)"
+        }
+    }
+]

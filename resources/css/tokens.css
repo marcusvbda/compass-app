@@ -62,4 +62,19 @@
     --art-wave-end: #7d7a88;
     --art-label: #a5a0a8;
     --art-remember: #cbc8cf;
+    --art-halo-core: #963810;
+    --art-halo-mid: #702a0e;
+    --art-halo-edge: #3c180d;
+    --art-thread: #ff7426;
+    --art-ring: #d8602a;
+    --art-spark: #ffb36b;
+    --art-spark-bright: #ffd9ae;
+    --art-spark-mid: #ff9a2e;
+    --art-floor: #b0360e;
+    --art-floor-deep: #78240a;
+    --art-shadow: #160402;
+    --art-shadow-edge: #280803;
+    --art-tip-core: #fff3df;
+    --art-tip-glow: #ffa854;
+    --art-tip-edge: #ff6e18;
 }

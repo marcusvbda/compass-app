@@ -29,7 +29,9 @@ function hardcodedText(file: string): string[] {
             ts.isJsxAttribute(node) &&
             spokenAttributes.has(node.name.getText()) &&
             node.initializer &&
-            ts.isStringLiteral(node.initializer)
+            ts.isStringLiteral(node.initializer) &&
+            // An empty `alt` marks a decorative image and says nothing.
+            /\p{L}/u.test(node.initializer.text)
         ) {
             found.push(node.initializer.text);
         }
