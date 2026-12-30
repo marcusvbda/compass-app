@@ -4,7 +4,9 @@ package notice
 import (
 	"math"
 
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
+	"go.laravel.com/lang"
 	"go.laravel.com/web"
 
 	"app/accounts"
@@ -13,6 +15,7 @@ import (
 
 // Show renders the screen with the address masked.
 func Show(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: lang.Get(r, "title.verify_email")})
 	email := accounts.PendingEmail(r)
 	if user := models.CurrentUser(r); user != nil {
 		if user.HasVerifiedEmail() {

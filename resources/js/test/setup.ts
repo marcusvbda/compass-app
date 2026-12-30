@@ -3,4 +3,12 @@ import '../i18n';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vite-plus/test';
 
+// jsdom lays nothing out, and Radix measures its checkbox. Without a DOM, the
+// tests that read files need no stub.
+globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+};
+
 afterEach(cleanup);

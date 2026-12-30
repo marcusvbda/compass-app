@@ -187,7 +187,7 @@ func TestTheConfirmationLinkWorksOnceAndOpeningItChangesNothing(t *testing.T) {
 
 	page(client, "/email/verify/"+token).
 		AssertOK().
-		AssertSee(`"component":"Auth/VerifyEmail"`).
+		AssertInertia("Auth/VerifyEmail").
 		AssertProp("state", "valid").
 		AssertHeader("Referrer-Policy", "no-referrer")
 	client.AssertDatabaseHas("users", db.Values{"email": "ana@example.com", "email_verified_at": nil})
@@ -234,7 +234,7 @@ func TestTheServerEnforcesTheResendCooldown(t *testing.T) {
 	client.Freeze()
 	client.PostJSON("/register", signUp("ana@example.com")).AssertAccepted()
 	page(client, "/email/verify").
-		AssertSee(`"component":"Auth/VerifyNotice"`).
+		AssertInertia("Auth/VerifyNotice").
 		AssertProp("email", "an••@example.com").
 		AssertProp("retryAfter", 60)
 
@@ -336,7 +336,7 @@ func TestASessionOfAnUnconfirmedUserCannotOpenHomeAndDoesNotLoop(t *testing.T) {
 	client = client.ActingAs(&user)
 
 	client.WithoutRedirects().Get("/").AssertRedirectToRoute("verification.notice")
-	page(client, "/email/verify").AssertOK().AssertSee(`"component":"Auth/VerifyNotice"`)
+	page(client, "/email/verify").AssertOK().AssertInertia("Auth/VerifyNotice")
 }
 
 func TestSigningOutEndsOnlyThisDevice(t *testing.T) {
@@ -377,7 +377,7 @@ func TestAPasswordResetEndsEverySessionAndSignsNobodyIn(t *testing.T) {
 	token := path.Base(link.Path)
 
 	page(client, link.RequestURI()).
-		AssertOK().AssertSee(`"component":"Auth/ResetPassword"`).AssertProp("valid", true).
+		AssertOK().AssertInertia("Auth/ResetPassword").AssertProp("valid", true).
 		AssertHeader("Referrer-Policy", "no-referrer")
 
 	form := map[string]any{

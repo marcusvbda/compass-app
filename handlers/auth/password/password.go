@@ -4,7 +4,9 @@ package password
 import (
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
+	"go.laravel.com/lang"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -36,6 +38,7 @@ func (f *form) Rules() validation.Rules {
 
 // Edit shows the form, or says the link no longer works.
 func Edit(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: lang.Get(r, "title.reset_password")})
 	input, err := r.Query[query]()
 	if err != nil {
 		return web.Fail(err)

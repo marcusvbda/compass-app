@@ -43,7 +43,9 @@ function hardcodedText(file: string): string[] {
     return found;
 }
 
-const components = ['components', 'layouts', 'pages'].flatMap((folder) => files(`resources/js/${folder}`, '.tsx'));
+const components = ['components', 'features', 'layouts', 'pages'].flatMap((folder) =>
+    files(`resources/js/${folder}`, '.tsx'),
+);
 
 describe('standards', () => {
     it.each(components)('%s has no hardcoded text', (file) => {

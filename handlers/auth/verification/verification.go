@@ -2,7 +2,9 @@
 package verification
 
 import (
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
+	"go.laravel.com/lang"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -25,6 +27,7 @@ func (f *form) Rules() validation.Rules {
 
 // Show reads the link and changes nothing: the button spends it.
 func Show(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: lang.Get(r, "title.verify_email")})
 	token := r.PathValue("token")
 	state, err := services.From(r).Accounts.InspectLink(r, token)
 	if err != nil {

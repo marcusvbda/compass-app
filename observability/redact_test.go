@@ -46,3 +46,16 @@ func TestOtherPathsAndRoutePatternsAreLeftAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestAKeptLineStillCarriesItsLink(t *testing.T) {
+	var out bytes.Buffer
+	logger := slog.New(observability.Redact(slog.NewTextHandler(&out, nil), "mail logged")).With("attempt", 1)
+
+	logger.Info("mail logged", "text", "http://localhost/email/verify/kept")
+	logger.Info("GET /email/verify/secret 200")
+
+	line := out.String()
+	if !strings.Contains(line, "/email/verify/kept") || strings.Contains(line, "secret") {
+		t.Errorf("only the kept line may carry a token: %s", line)
+	}
+}
