@@ -2,7 +2,7 @@
 export const port = '8790';
 export const baseURL = `http://localhost:${port}`;
 export const databaseURL =
-    process.env.E2E_DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/compass_e2e?sslmode=disable';
+    process.env.E2E_DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/trakt_e2e?sslmode=disable';
 export const logFile = 'storage/framework/e2e.log';
 
 // Seeded on every run into a database that is emptied first.
@@ -14,7 +14,7 @@ export const serverEnv = {
     E2E_DATABASE_URL: databaseURL,
     E2E_LOG: logFile,
     E2E_PORT: port,
-    APP_NAME: 'compasso',
+    APP_NAME: 'trakt',
     // Local keeps the link of the logged email, which the journeys follow.
     APP_ENV: 'local',
     APP_DEBUG: 'false',

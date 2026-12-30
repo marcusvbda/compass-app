@@ -20,13 +20,13 @@ jobs:
                 image: postgres:17
                 env:
                     POSTGRES_HOST_AUTH_METHOD: trust
-                    POSTGRES_DB: compass
+                    POSTGRES_DB: trakt
                 ports: ['5432:5432']
                 options: >-
                     --health-cmd "pg_isready -U postgres" --health-interval 5s
                     --health-timeout 5s --health-retries 10
         env:
-            DATABASE_URL: postgres://postgres@127.0.0.1:5432/compass?sslmode=disable
+            DATABASE_URL: postgres://postgres@127.0.0.1:5432/trakt?sslmode=disable
         steps:
             - uses: actions/checkout@v5
             - uses: actions/setup-go@v6
@@ -66,7 +66,7 @@ jobs:
                 image: postgres:17
                 env:
                     POSTGRES_HOST_AUTH_METHOD: trust
-                    POSTGRES_DB: compass_e2e
+                    POSTGRES_DB: trakt_e2e
                 ports: ['5432:5432']
                 options: >-
                     --health-cmd "pg_isready -U postgres" --health-interval 5s

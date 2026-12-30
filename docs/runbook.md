@@ -84,8 +84,8 @@ A message that fails every retry stays in `failed_jobs`. Fix the cause, then run
 ## Backup and restore
 
 ```sh
-pg_dump -Fc -f compass.dump "$DATABASE_URL"
-pg_restore --exit-on-error --no-owner -d <empty database url> compass.dump
+pg_dump -Fc -f trakt.dump "$DATABASE_URL"
+pg_restore --exit-on-error --no-owner -d <empty database url> trakt.dump
 ```
 
 After a restore, compare row counts and confirm that `audit_events` still refuses an update.

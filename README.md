@@ -1,4 +1,4 @@
-# compass-app
+# trakt-app
 
 A Go monolith built on [Laravel for Go](https://laravel.com/go/docs), with Inertia, React, and PostgreSQL.
 
@@ -38,7 +38,7 @@ Public sign-up is closed by default. Set `REGISTRATION_ENABLED=true` to open it:
 | Seed | `laravel db:seed` |
 | Rebuild a local database, **deleting all its data** | `laravel migrate:fresh --seed` |
 
-Back up with `pg_dump -Fc -f compass.dump "$DATABASE_URL"`. Restore into an empty database with `pg_restore --exit-on-error --no-owner -d <url> compass.dump`. A backup counts only once it has been restored. The production schedule depends on where the application is deployed, which is not decided yet.
+Back up with `pg_dump -Fc -f trakt.dump "$DATABASE_URL"`. Restore into an empty database with `pg_restore --exit-on-error --no-owner -d <url> trakt.dump`. A backup counts only once it has been restored. The production schedule depends on where the application is deployed, which is not decided yet.
 
 `/up` answers while the process runs. `/ready` also checks the database.
 
@@ -56,7 +56,7 @@ npm run build
 npm run test:e2e
 ```
 
-`go test` uses numbered copies of the database named in `.env.testing` and never changes the development data. `npm run test:e2e` **empties** its own database, `compass_e2e`; see [testing](docs/ai/testing-and-quality.md#verification-commands).
+`go test` uses numbered copies of the database named in `.env.testing` and never changes the development data. `npm run test:e2e` **empties** its own database, `trakt_e2e`; see [testing](docs/ai/testing-and-quality.md#verification-commands).
 
 ## Running it elsewhere
 
