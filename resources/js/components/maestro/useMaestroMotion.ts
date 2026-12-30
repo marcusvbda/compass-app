@@ -1,11 +1,13 @@
 import { cancelFrame, frame, type FrameData } from 'motion';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import {
     advance,
     computePose,
-    type Energy,
+    easeExpression,
     gazeTowards,
     initialState,
+    type Mood,
+    moods,
     type Pose,
 } from '@/components/maestro/maestroMotion';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -47,9 +49,16 @@ function poseWriter(root: HTMLElement) {
  *
  * Returns the pose to render before the first frame.
  */
-export function useMaestroMotion(root: RefObject<HTMLElement | null>, energy: Energy) {
+export function useMaestroMotion(root: RefObject<HTMLElement | null>, mood: Mood) {
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
     const state = useRef(initialState());
+    // Kept across moods, so that the character moves from one into the next.
+    const expression = useRef(moods[mood]);
+    // Rendered once: after the first frame only the effect writes to the parts. The
+    // entrance spring ends at 2.6 s, so it only shows the first time.
+    const [first] = useState(() =>
+        computePose(initialState(), { expression: moods[mood], entering: !reduced, still: reduced }),
+    );
 
     useEffect(() => {
         const element = root.current;
@@ -61,7 +70,8 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, energy: En
         const write = poseWriter(element);
 
         if (reduced) {
-            write(computePose(state.current, { energy, entering: false, still: true }));
+            expression.current = moods[mood];
+            write(computePose(state.current, { expression: expression.current, entering: false, still: true }));
 
             return;
         }
@@ -69,7 +79,8 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, energy: En
         const tick = ({ delta }: FrameData) => {
             const dt = Math.min(0.05, Math.max(0, delta / 1000));
             state.current = advance(state.current, dt);
-            write(computePose(state.current, { energy, entering: true, still: false }));
+            expression.current = easeExpression(expression.current, moods[mood], dt);
+            write(computePose(state.current, { expression: expression.current, entering: true, still: false }));
         };
 
         let onScreen = true;
@@ -117,8 +128,7 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, energy: En
             observer.disconnect();
             listeners.abort();
         };
-    }, [root, energy, reduced]);
+    }, [root, mood, reduced]);
 
-    // The entrance spring ends at 2.6 s, so it only shows the first time.
-    return computePose(initialState(), { energy, entering: !reduced, still: reduced });
+    return first;
 }

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { advance, computePose, gazeTowards, initialState, pupilOffsets } from '@/components/maestro/maestroMotion';
+import {
+    advance,
+    computePose,
+    easeExpression,
+    gazeTowards,
+    initialState,
+    type Mood,
+    moods,
+    pupilOffsets,
+} from '@/components/maestro/maestroMotion';
 import { eyes } from '@/components/maestro/maestroRig';
 // The strings the approved prototype (docs/design/login-reference.html) writes
 // to each part's style, captured from it in a browser.
@@ -28,7 +37,7 @@ describe('computePose', () => {
             lid: input.lid ?? 0,
         };
 
-        const pose = computePose(state, { energy: 'conducting', entering: !input.still, still: Boolean(input.still) });
+        const pose = computePose(state, { entering: !input.still, still: Boolean(input.still) });
 
         expect({
             'rig.transform': pose.rig,
@@ -49,17 +58,45 @@ describe('computePose', () => {
         }).toEqual(written);
     });
 
-    it('moves less when idle than when conducting', () => {
-        const state = { ...initialState(), time: 4 };
-        const angle = (energy: 'idle' | 'conducting') =>
-            Math.abs(
-                Number.parseFloat(
-                    computePose(state, { energy, entering: false, still: false }).rightArm.slice('rotate('.length),
-                ),
-            );
+    const rest = (mood: Mood, time = 4) =>
+        computePose({ ...initialState(), time }, { expression: moods[mood], entering: false, still: false });
+    const degrees = (transform: string) => Number.parseFloat(transform.slice('rotate('.length));
 
-        expect(angle('idle')).toBeGreaterThan(0);
-        expect(angle('idle')).toBeLessThan(angle('conducting'));
+    it('keeps the eyes shut when discreet, and open when conducting', () => {
+        expect(rest('discreet').eyes.map((eye) => eye.lid)).toEqual(['translateY(0.00%)', 'translateY(0.00%)']);
+        expect(rest('conducting').eyes[0].lid).toBe('translateY(-100.00%)');
+    });
+
+    it('winks with one eye only', () => {
+        expect(rest('winking').eyes.map((eye) => eye.lid)).toEqual(['translateY(-100.00%)', 'translateY(0.00%)']);
+    });
+
+    it('holds its expression when movement is reduced', () => {
+        const pose = computePose(initialState(), { expression: moods.downcast, entering: false, still: true });
+
+        expect(pose.eyes[0].lid).toBe('translateY(-82.00%)');
+        expect(degrees(pose.baton)).toBe(moods.downcast.baton);
+    });
+
+    it('lets the pointer take the eyes from where the expression rests them', () => {
+        const state = { ...initialState(), gaze: { x: -1, y: 0, w: 1, tx: -1, ty: 0, tw: 1 } };
+        const pupil = (mood: Mood) =>
+            computePose(state, { expression: moods[mood], entering: false, still: false }).eyes[0].pupil;
+
+        expect(pupil('attentive')).toBe(pupil('conducting'));
+    });
+
+    it('eases from one expression into another', () => {
+        const soon = easeExpression(moods.conducting, moods.downcast, 0.05);
+        let later = soon;
+
+        for (let step = 0; step < 200; step++) {
+            later = easeExpression(later, moods.downcast, 0.05);
+        }
+
+        expect(soon.tilt).toBeGreaterThan(0);
+        expect(soon.tilt).toBeLessThan(moods.downcast.tilt);
+        expect(later.tilt).toBeCloseTo(moods.downcast.tilt, 3);
     });
 });
 

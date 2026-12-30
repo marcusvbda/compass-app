@@ -13,7 +13,7 @@ import lidMaskLeft from '@/components/maestro/assets/lidmask-left.webp?no-inline
 import lidMaskRight from '@/components/maestro/assets/lidmask-right.webp?no-inline';
 import pupilLeft from '@/components/maestro/assets/pupil-left.webp?no-inline';
 import pupilRight from '@/components/maestro/assets/pupil-right.webp?no-inline';
-import type { Energy } from '@/components/maestro/maestroMotion';
+import type { Mood } from '@/components/maestro/maestroMotion';
 import { anchors, type Box, boxes, canvas } from '@/components/maestro/maestroRig';
 import { useMaestroMotion } from '@/components/maestro/useMaestroMotion';
 import { cn } from '@/lib/cn';
@@ -90,14 +90,14 @@ function Eye({ white, whiteBox, pupil, pupilBox, mask, maskBox, lid, lidBox, pos
 }
 
 interface MaestroCharacterProps {
-    energy?: Energy;
+    mood?: Mood;
     className?: string;
 }
 
 /** The conductor. Decorative: hide it from assistive technology. */
-export function MaestroCharacter({ energy = 'conducting', className }: MaestroCharacterProps) {
+export function MaestroCharacter({ mood = 'conducting', className }: MaestroCharacterProps) {
     const root = useRef<HTMLDivElement>(null);
-    const pose = useMaestroMotion(root, energy);
+    const pose = useMaestroMotion(root, mood);
 
     return (
         <div ref={root} className={cn('maestro', className)} aria-hidden data-testid="maestro">

@@ -1,9 +1,13 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
-vi.mock('@inertiajs/react', () => ({ usePage: () => ({ props: { appName: 'Sample' } }) }));
+const page = { component: 'Auth/Login', props: { appName: 'Sample' } as Record<string, unknown> };
+
+vi.mock('@inertiajs/react', () => ({ usePage: () => page }));
+
+afterEach(() => Object.assign(page, { component: 'Auth/Login', props: { appName: 'Sample' } }));
 
 describe('AuthLayout', () => {
     it('puts the form first and hides the artwork from assistive technology', () => {
@@ -31,5 +35,38 @@ describe('AuthLayout', () => {
         );
 
         expect(container.querySelector('.auth-headline-end')).toHaveTextContent(/^certo$/);
+    });
+
+    it.each([
+        ['Auth/Register', {}, /Comece no/],
+        ['Auth/ForgotPassword', {}, /Acontece/],
+        ['Auth/ForgotPasswordSent', {}, /caixa de entrada/],
+        ['Auth/ResetPassword', { valid: true }, /não estou olhando/],
+        ['Auth/ResetPassword', { valid: false }, /passou do tempo/],
+        ['Auth/PasswordUpdated', {}, /de volta ao ritmo/],
+        ['Auth/VerifyNotice', {}, /Falta só/],
+        ['Auth/VerifyEmail', { state: 'valid' }, /Um clique/],
+        ['Auth/VerifyEmail', { state: 'confirmed' }, /Agora sim/],
+        ['Auth/VerifyEmail', { state: 'expired' }, /passou do tempo/],
+    ])('says something of its own beside %s %j', (component, props, headline) => {
+        Object.assign(page, { component, props: { appName: 'Sample', ...props } });
+
+        const { container } = render(
+            <AuthLayout character={null}>
+                <h1>Form</h1>
+            </AuthLayout>,
+        );
+
+        expect(container.querySelector('.auth-headline')).toHaveTextContent(headline);
+    });
+
+    it('follows a page whose scene changes without a visit', () => {
+        const { container } = render(
+            <AuthLayout scene="confirmed" character={null}>
+                <h1>Form</h1>
+            </AuthLayout>,
+        );
+
+        expect(container.querySelector('.auth-headline')).toHaveTextContent(/Agora sim/);
     });
 });
