@@ -1,0 +1,131 @@
+# Engineering
+
+Architecture, backend, and database standards. Security rules are in [security.md](security.md), and client rules in [frontend.md](frontend.md).
+
+Guide names such as `services.md` in backticks refer to the framework documentation bundled with the installed `go.laravel.com` version.
+
+## Code organization
+
+- Follow the framework's directory layout (`structure.md`). It wires everything explicitly and discovers nothing: jobs, listeners, commands, and migrations must be registered in their lists. An unregistered listener fails silently.
+- Organize domain code by feature, one root-level package per domain. Name a package for what it provides.
+- `utils`, `helpers`, `common`, and generic `Manager`, `Helper`, or `Util` types are not allowed. Code that seems to need one belongs to a domain.
+- Split a service when it holds separate responsibilities, not when it reaches a line count.
+
+Dependencies point one way:
+
+```text
+bootstrap -> handlers, jobs, listeners, commands, workflows   entry points
+          -> services                                         composition
+          -> domain packages                                  rules
+          -> models, integration packages
+```
+
+A domain package never imports `app/services`. Because `services` imports the domain packages to build them, Go rejects the cycle.
+
+## Handlers and other entry points
+
+A handler does only this:
+
+1. Read the authenticated user and tenant.
+2. Validate and convert the input.
+3. Authorize.
+4. Call a service, action, or use case.
+5. Respond.
+
+Jobs, workflows, listeners, scheduled tasks, and commands are execution adapters. They load context and call the same services. They never reimplement a rule.
+
+## Services and dependency injection
+
+- Services, actions, and use cases have one clear responsibility and a name that states it.
+- Dependencies arrive through the constructor. Build the graph in `services.New`. There is no reflection container, facade, or auto-wiring.
+- Call `services.From(ctx)` only in entry points. A service that pulls a dependency from the context hides what it needs.
+- Framework infrastructure that takes a `ctx` (models, `db`, `event`, `queue`, `cache`) may be used directly in domain code.
+- Pass the tenant and the acting user as explicit arguments. Services are shared by all requests, so never store per-request values in their fields, and make any mutable state safe for concurrent use.
+- An operation with no collaborators may be a plain function in its domain package. Do not create an empty struct to hold it.
+
+An illustrative shape, not an existing package:
+
+```go
+// documents/service.go
+type Renderer interface {
+	Render(ctx context.Context, document models.Document) ([]byte, error)
+}
+
+type Service struct {
+	renderer Renderer
+}
+
+func NewService(renderer Renderer) *Service {
+	return &Service{renderer: renderer}
+}
+```
+
+### Interfaces
+
+Define a small interface, next to its consumer, only at a boundary that needs a second implementation or a test fake: external providers, notifications, storage, HTTP clients, or a genuinely complex query.
+
+- Check for a framework fake first. Mail, queue, events, broadcasting, storage, and the HTTP client already have one.
+- For the clock, use the framework's `date.Now(ctx)`, which tests can move. Do not call `time.Now()` in application code.
+- Do not wrap every model in a repository. Query models directly until a real need appears.
+
+## Errors and comments
+
+- Handle every error explicitly. Wrap it with useful context (`fmt.Errorf("load document: %w", err)`), and never discard it silently.
+- Responses never expose secrets or internal detail. Log the detail on the server.
+- Comment only to explain why, an invariant, a security constraint, or surprising behavior. Do not narrate code, keep commented-out code, or use a comment to excuse a confusing name.
+- A `TODO` states actionable context: what is missing and what unblocks it.
+
+## External calls and slow work
+
+- Every external call has a timeout, respects context cancellation, and has bounded concurrency.
+- Retry only what is safe to repeat: a read, or a write with an idempotency key. Cap total time across attempts.
+- Slow work goes to a queue or workflow, not a normal request. Use a workflow for multi-step processes that wait or span a long time, and keep all I/O inside its steps.
+
+## Database
+
+### Schema
+
+- Migrations are the only way to change the schema. They are forward-only: never edit or rename one that has run in a shared environment.
+- Use foreign keys, `NOT NULL`, unique, and check constraints. If the database can guarantee a rule, it must.
+- Index for real queries. Add an index together with the query that needs it.
+- Store timestamps in UTC. Time zone is a presentation and scheduling concern.
+- Use JSONB only for genuinely flexible data, with its shape validated at the boundary. No schemaless JSON and no EAV to avoid modeling.
+
+### Multi-tenancy
+
+- Every operational table carries `workspace_id`, or the tenant identifier the project defines, as `NOT NULL` with a foreign key.
+- Lead indexes with the tenant column when queries filter by it, and include it in every unique constraint whose uniqueness is per tenant.
+- Prevent cross-tenant references in the schema: give the parent a unique key on `(workspace_id, id)` and reference both columns from the child.
+- Filter by tenant in every operational query, including lookups by ID, route model binding, and `Exists` or `Unique` validation rules. The framework has no automatic tenant scope, so nothing adds the filter for you.
+- Cache keys, jobs, workflows, files, channels, tokens, logs, and reports carry the tenant too.
+
+### Transactions and side effects
+
+- Related writes share one transaction. Pass the transaction's `ctx` to everything inside it; the outer `ctx` runs outside the transaction.
+- Email, webhooks, broadcasts, and other external effects run after commit. Events, jobs, and broadcasts dispatched with the transaction's `ctx` already wait for it.
+- That wait is held in memory, so a crash just after the commit can lose the dispatch. When an effect must not be lost, write an outbox row in the same transaction and deliver it from a job.
+- Never hold a transaction open across a network call.
+
+### Idempotency and concurrency
+
+- Jobs, workflows, webhooks, and repeatable commands must be safe to run twice. A unique job only prevents duplicates while one is waiting or running, so it does not replace idempotency.
+- Protect concurrent updates with a constraint, a row lock, an optimistic version, or a conditional update. Reading, checking, and then writing without protection is a race.
+
+### Queries
+
+- Paginate every list that can grow, with a deterministic order and a unique tie-breaker.
+- N+1 queries, unneeded columns, and oversized payloads are defects. Relationships are never lazy-loaded, so eager load what you render.
+- Bind every parameter, and allow-list user-chosen sort columns.
+
+## Caching
+
+Cache only with a tenant-aware key, a defined invalidation, and evidence that it helps. A cache nobody knows how to invalidate is a bug.
+
+## Realtime
+
+- WebSocket is the only transport for realtime updates. The client half is in [frontend.md](frontend.md#realtime).
+- Broadcast only a change that was persisted. Dispatch from the service that made it, inside its transaction.
+- Use private channels whose names include the tenant, and authorize each one in `routes/channels.go`.
+- Send the minimum payload, usually an identifier and the changed fields. Every subscriber receives the same payload, so include nothing that any of them may not see. Send full state only when a measurement shows it is better.
+- Broadcasts are delivered by the queue, so they need a running worker.
+- The bundled `reverb:start` server is for local development only (`websockets.md`).

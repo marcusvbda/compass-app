@@ -1,11 +1,11 @@
-## Idioma do código
+@AGENTS.md
+@docs/ai/engineering.md
+@docs/ai/frontend.md
+@docs/ai/security.md
+@docs/ai/testing-and-quality.md
 
-O codebase é em inglês. Esse é o padrão do projeto.
+# Claude Code
 
-Arquivos, pastas, pacotes/módulos, classes, tipos, interfaces, funções, métodos, variáveis, constantes, props, hooks, componentes, tabelas e colunas do banco, campos de API, eventos, query keys, variáveis de ambiente, nomes de testes e comentários de código devem estar em inglês.
-
-O dicionário primário é pt-BR somente para texto visível ao usuário. Português não entra em identificador de código.
-
-Exceções: copy dentro do dicionário pt-BR, conteúdo digitado pelo usuário e nomes próprios/placeholder aprovados.
-
-Chaves de tradução também devem ser semânticas em inglês.
+- The files above are imported into every session, so follow them without waiting to be reminded.
+- When `.agents/skills/` exists, its skills are plain Markdown. If one is not offered as an invocable skill, read its `SKILL.md` directly.
+- Record durable project standards in `AGENTS.md` or `docs/ai/`, not in personal memory, so every agent follows them.

@@ -1,0 +1,114 @@
+# Frontend
+
+React, state, UI, and localization standards. Server and database rules are in [engineering.md](engineering.md).
+
+Read each library's current documentation before using it. For drag-and-drop, use `@dnd-kit/react`, not the legacy `@dnd-kit/core` packages.
+
+## Where state lives
+
+| State | Owner |
+| --- | --- |
+| Data that renders the page | Inertia props |
+| Data fetched, refreshed, or mutated on the client | React Query |
+| Global UI state (panels, layout, in-progress selection) | Zustand |
+| State one component uses | `useState` |
+
+- Each piece of server data has one owner on a page. If React Query manages data that arrived as a prop, seed it with `initialData` and read it only from the query afterwards.
+- Zustand never holds a server entity.
+
+## Reading data
+
+- API reads use React Query. No loose `fetch` in a component, and no `useEffect` that loads data into `useState`.
+- Define each query once, in its feature, as shared options or a hook. Screens reuse it.
+- Build keys with a factory. A key is structured, predictable, and tenant-aware, and includes everything that changes the result:
+
+```ts
+export const documentKeys = {
+    all: (workspaceId: string) => ['workspaces', workspaceId, 'documents'] as const,
+    list: (workspaceId: string, filters: DocumentFilters) =>
+        [...documentKeys.all(workspaceId), 'list', filters] as const,
+    detail: (workspaceId: string, documentId: string) =>
+        [...documentKeys.all(workspaceId), 'detail', documentId] as const,
+};
+```
+
+- Set `staleTime` and `gcTime` from how often the data changes. `staleTime` defaults to 0, so seeded `initialData` refetches immediately unless you set it.
+- Update or invalidate only the affected queries. Never invalidate everything to be safe.
+
+## Writing data
+
+- Every POST, PUT, PATCH, and DELETE goes through `useMutation`, in a feature hook. This includes forms, file uploads, login, and logout. Do not write with Inertia's `<Form>`, `useForm`, `router.post`, or a `<Link>` that changes data.
+- Mutations call session-authenticated `web` routes through one shared request client, which:
+  - sends `Accept: application/json`, so a validation failure returns `422` with `errors` by field instead of a redirect;
+  - sends the `XSRF-TOKEN` cookie's value in the `X-XSRF-TOKEN` header, read at request time because the token changes on login and logout;
+  - sends `X-Socket-ID` when Echo is connected, so the server can skip the tab that made the change.
+- Handlers for mutations return JSON or no content, not a redirect.
+- On success, update or invalidate the affected queries. If Inertia props own the data, do a partial reload of only those props.
+- While `mutation.isPending`, disable the affected control and show loading. Do not keep a parallel `isLoading` state.
+- Block in proportion: the button, form, card, or row. Do not freeze the screen.
+- Update optimistically only when it is safe and reversible: cancel related queries, snapshot, apply, roll back on error, and tell the user why it failed.
+
+## Realtime
+
+- Polling is forbidden: no `refetchInterval`, `usePoll`, or refetching timers.
+- For data owned by Inertia props, use live props. For data owned by React Query, listen with Echo and update or invalidate the exact query.
+- After a reconnection, resync the affected data once, because events sent while disconnected are lost.
+- Subscribe in a feature hook and clean up on unmount.
+
+## Changing tenant or logging out
+
+Before showing the next context, cancel in-flight queries, clear the React Query cache, reset tenant-related Zustand stores, and leave the previous tenant's channels. Also protect pages kept in browser history (`inertia.md`, history encryption).
+
+## Components
+
+- One reusable component per concept, with variants through props. Never copy a modal, card, table, collapsible, button, or form into a screen.
+- Check for an existing component before creating one. Extend it with a variant when the concept is the same.
+- Build dialogs, popovers, dropdowns, and tooltips on Radix Primitives with our own styling. Use Lucide for icons.
+- The shared button supports `loading` and `disabled`, shows an indicator, sets `aria-busy` while loading, and keeps its width stable.
+- Type page props explicitly to match the handler. Avoid `any`.
+
+## Screen states
+
+Every important screen handles all of these:
+
+| State | Expectation |
+| --- | --- |
+| Loading | Skeleton that matches the final layout |
+| Refetching | Discreet indicator; valid content stays visible |
+| Empty | Says what is missing and offers the next action |
+| Error | Understandable message, with retry when it makes sense |
+| Success | Visible confirmation of what happened |
+| Permission denied | Clear explanation, not a blank or broken screen |
+
+## Responsiveness and accessibility
+
+- Design for phone, tablet, and desktop. The page never scrolls horizontally; wide content scrolls inside its own container.
+- Everything works with a keyboard, including drag-and-drop. Focus is visible, and it returns to the trigger when an overlay closes.
+- Every input has a label, and errors are associated with their field. Icon-only buttons have an accessible name.
+- Meet WCAG AA contrast, never convey meaning by color alone, and keep touch targets comfortable (about 44 by 44 px).
+
+## Animation
+
+- Animate only to communicate a real action, a state change, or a useful microinteraction.
+- Use Motion. Animate `transform` and `opacity`, and aim for 60 fps.
+- Respect `prefers-reduced-motion`: set `reducedMotion="user"` on `MotionConfig`, because it does not respect the setting by default. Handle CSS animations separately.
+
+## Performance
+
+- Split code by page, and lazy-load heavy, rarely used features.
+- Send only the props a page needs. Paginate long lists, and virtualize when measurement shows a need.
+- Size, compress, and lazy-load images, and reserve their space to avoid layout shift.
+- Check the bundle impact of every new dependency. Targets are in [testing-and-quality.md](testing-and-quality.md#performance-budgets).
+
+## Localization
+
+- The interface is multilingual from day one and starts with only a pt-BR dictionary.
+- No user-visible string is hardcoded in a component, email, notification, validation rule, or system message.
+- Keys follow the [code language](../../AGENTS.md#code-language) rule. Group them by feature and meaning, not by screen position.
+- Never build a sentence by joining translated fragments. Use placeholders and plural forms.
+- Backend text uses the framework's `lang` package (`localization.md`):
+  - Its locale and file name are `pt_BR` and `lang/pt_BR.json`; HTML and `Intl` use `pt-BR`.
+  - Its guide uses English sentences as keys. Use semantic keys for our own text, and keep the published sentence keys for the framework's built-in messages, because the framework looks them up that way.
+  - A missing semantic key is shown to the user as the raw key, so test that every key in use exists.
+- The framework provides no frontend dictionary. Choose one approach when the frontend is created, and use only that one.
+- Format dates, numbers, currency, and plurals by locale. Time zone is a separate setting, never derived from the locale.
