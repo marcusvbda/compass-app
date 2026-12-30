@@ -7,19 +7,24 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 
+	"app/accounts"
 	"app/demo"
 	"app/systemmail"
 )
 
 type Services struct {
-	Demo demo.Settings
-	Mail *systemmail.Sender
+	Accounts *accounts.Service
+	Demo     demo.Settings
+	Mail     *systemmail.Sender
 }
 
 func New(env *config.Env, app *laravel.App) Services {
+	mailer := systemmail.NewSender(app.Config().App.URL, env.String("MAIL_REPLY_TO", ""))
+
 	return Services{
-		Demo: demo.FromEnv(env),
-		Mail: systemmail.NewSender(app.Config().App.URL, env.String("MAIL_REPLY_TO", "")),
+		Accounts: accounts.NewService(mailer),
+		Demo:     demo.FromEnv(env),
+		Mail:     mailer,
 	}
 }
 

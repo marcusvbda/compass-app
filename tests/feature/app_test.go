@@ -6,6 +6,7 @@ import (
 
 	"go.laravel.com/laraveltest"
 
+	"app/database/factories"
 	"app/lang"
 	"app/tests"
 )
@@ -17,7 +18,9 @@ func TestTheHealthRouteAnswers(t *testing.T) {
 func TestThePageTitleAndLanguageComeFromConfiguration(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{"APP_NAME": "Outro Nome"}))
 
-	client.Get("/").
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).Get("/").
 		AssertOK().
 		AssertSee("Outro Nome</title>").
 		AssertSee(`lang="pt-BR"`)

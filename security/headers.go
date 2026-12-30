@@ -1,0 +1,52 @@
+// Package security sets the response headers the framework leaves to us.
+package security
+
+import (
+	"crypto/rand"
+	"strings"
+
+	"go.laravel.com/config"
+	"go.laravel.com/vite"
+	"go.laravel.com/web"
+)
+
+// Headers adds a Content Security Policy in report-only mode, Referrer-Policy,
+// Permissions-Policy, and in production HSTS.
+type Headers struct{}
+
+// Handle implements [web.Middleware].
+func (Headers) Handle(r *web.Request, next web.Next) *web.Response {
+	nonce := rand.Text()
+	r = r.WithContext(vite.WithCSPNonce(r.Context(), nonce))
+
+	res := next(r)
+
+	res.Header.Set("Content-Security-Policy-Report-Only", policy(nonce))
+	res.Header.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+	referrer := "strict-origin-when-cross-origin"
+	// These addresses carry a secret that must not travel to another page.
+	if strings.HasPrefix(r.URL.Path, "/email/verify/") || strings.HasPrefix(r.URL.Path, "/reset-password/") {
+		referrer = "no-referrer"
+	}
+	res.Header.Set("Referrer-Policy", referrer)
+	if config.From(r).App.Env == config.Production {
+		res.Header.Set("Strict-Transport-Security", "max-age=31536000")
+	}
+
+	return res
+}
+
+func policy(nonce string) string {
+	return strings.Join([]string{
+		"default-src 'self'",
+		"script-src 'self' 'nonce-" + nonce + "'",
+		"style-src 'self' 'nonce-" + nonce + "'",
+		"style-src-attr 'unsafe-inline'",
+		"img-src 'self' data:",
+		"font-src 'self'",
+		"connect-src 'self' ws: wss:",
+		"object-src 'none'",
+		"base-uri 'self'",
+		"form-action 'self'",
+	}, "; ")
+}

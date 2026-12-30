@@ -43,13 +43,14 @@ Do not test the framework itself.
 | Go tests with the race detector | `go test -race ./...` |
 | Go formatting | `gofmt -l .` to check, `gofmt -w .` to fix |
 | Go vet | `go vet ./...` |
+| Go domain coverage, at least 80% per package | `./scripts/check-go-coverage.sh` |
 | TypeScript types | `npm run types:check` |
 | Frontend lint and formatting | `npm run check` to check, `npm run check:fix` to fix |
 | Frontend tests | `npm run test` |
 | Frontend coverage | `npm run test:coverage` |
 | Frontend build | `npm run build` |
 
-Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. There is no end-to-end tool or Go coverage gate yet.
+Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. There is no end-to-end tool yet. A new domain package goes in the coverage script's list.
 
 Run every check relevant to your change before handing off. If one cannot run, say so and why.
 

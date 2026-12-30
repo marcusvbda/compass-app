@@ -2,12 +2,16 @@
 package bootstrap
 
 import (
+	"log/slog"
+	"time"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -18,10 +22,16 @@ import (
 	"app/lang"
 	"app/listeners"
 	"app/models"
+	"app/observability"
 	"app/resources"
 	"app/routes"
+	"app/security"
 	"app/services"
+	"app/workspaces"
 )
+
+// How long "keep me signed in" lasts.
+const rememberFor = 30 * 24 * time.Hour
 
 // Options configures the application for the server, the CLI, and tests.
 func Options() laravel.Options {
@@ -33,12 +43,22 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Web.Append(auth.Session[models.User]{})
+			m.Global.Append(security.Headers{})
 
+			// First in the web group, so it times everything below it.
+			m.Web.Prepend(observability.RequestLog{})
+			m.Web.Append(auth.Session[models.User]{RememberFor: rememberFor})
+			// Before Inertia, whose shared props read the workspace.
+			m.Web.Append(workspaces.Resolve{})
 			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
+				Share:          share,
+				ErrorPage:      "Error",
+				EncryptHistory: true,
 			})
+		},
+		Password: rule.Password.Min(10),
+		LogHandler: func(next slog.Handler, _ *config.Env) (slog.Handler, error) {
+			return observability.Redact(next), nil
 		},
 		Configure:    configure,
 		Register:     registerMail,
@@ -72,7 +92,17 @@ func configure(cfg *config.Config, _ *config.Env) {
 
 // share holds the props every page receives. Send nothing sensitive here.
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"appName": config.From(r).App.Name,
-	}, nil
+	props := inertia.Props{
+		"appName":   config.From(r).App.Name,
+		"auth":      map[string]any{"user": nil},
+		"workspace": nil,
+	}
+	if user := models.CurrentUser(r); user != nil {
+		props["auth"] = map[string]any{"user": map[string]any{"id": user.ID, "name": user.Name}}
+	}
+	if current := workspaces.Current(r.Context()); current != nil {
+		props["workspace"] = map[string]any{"id": current.WorkspaceID, "name": current.Name, "role": current.Role}
+	}
+
+	return props, nil
 }
