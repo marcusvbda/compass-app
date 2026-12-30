@@ -22,6 +22,8 @@ import (
 	"app/handlers/auth/session"
 	"app/handlers/auth/verification"
 	"app/handlers/home"
+	"app/handlers/onboarding"
+	"app/workspaces"
 )
 
 // Web declares the session and CSRF protected routes.
@@ -30,8 +32,15 @@ import (
 // email address are applied by the handlers.
 func Web(route *routing.Router, _ *config.Config) {
 	route.Middleware(auth.Authenticate{}, auth.RequireVerifiedEmail{}).Group(func(route *routing.Router) {
-		route.Get("/", home.Show).Name("home")
 		route.Get("/continue", continuation.Show).Name("auth.continue")
+
+		// Everything operational goes in here: it needs a workspace.
+		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
+			route.Get("/", home.Show).Name(workspaces.HomeRoute)
+		})
+		route.Middleware(workspaces.WithoutWorkspace{}).Group(func(route *routing.Router) {
+			route.Get("/onboarding", onboarding.Show).Name(workspaces.OnboardingRoute)
+		})
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {

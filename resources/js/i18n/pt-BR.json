@@ -199,6 +199,141 @@
         "passwordConfirmation": {
             "required": "Repita a senha.",
             "mismatch": "As senhas não são iguais."
+        },
+        "workspaceName": {
+            "required": "Informe o nome do workspace.",
+            "min": "Use pelo menos 2 caracteres.",
+            "max": "Use no máximo 120 caracteres."
+        },
+        "about": {
+            "max": "Use no máximo 2000 caracteres."
+        },
+        "color": {
+            "format": "Escolha uma cor."
+        },
+        "maestroName": {
+            "required": "Dê um nome ao seu maestro.",
+            "max": "Use no máximo 40 caracteres."
+        },
+        "shape": {
+            "own": "Envie o desenho ou escolha outro formato."
+        },
+        "customShape": {
+            "type": "Envie um arquivo SVG.",
+            "size": "O arquivo passa de 512 KB. Envie um menor.",
+            "invalid": "Não foi possível ler o SVG. Exporte o arquivo de novo.",
+            "unsafe": "O SVG tem script, link ou conteúdo externo. Remova e envie de novo.",
+            "style": "O SVG usa style. Troque por atributos como fill e stroke.",
+            "unsupported": "O SVG tem elementos não aceitos, como texto ou filtros. Converta tudo em formas simples.",
+            "color": "Use só branco ou currentColor. Formas sem fill ficam pretas, então defina o fill.",
+            "background": "O fundo precisa ser transparente. Remova o retângulo de fundo.",
+            "viewbox": "O SVG precisa declarar o viewBox.",
+            "empty": "O SVG não tem nenhuma forma desenhada."
+        }
+    },
+    "onboarding": {
+        "optional": "(opcional)",
+        "back": "Voltar",
+        "continue": "Continuar",
+        "reassurance": "Você pode alterar tudo isso depois nas configurações. Teste sem medo.",
+        "unavailable": "Os próximos passos ainda não estão disponíveis. Por enquanto, a configuração para aqui.",
+        "steps": {
+            "label": "Etapas da configuração",
+            "position": "Passo {{current}} de {{total}}",
+            "workspace": "Workspace",
+            "maestro": "Maestro",
+            "autonomy": "Autonomia",
+            "team": "Equipe",
+            "plan": "Primeiro plano"
+        },
+        "colors": {
+            "orange": "Laranja",
+            "red": "Vermelho",
+            "yellow": "Amarelo",
+            "green": "Verde",
+            "blue": "Azul",
+            "purple": "Roxo",
+            "pink": "Rosa",
+            "custom": "Outra cor"
+        },
+        "preview": {
+            "label": "Pré-visualização"
+        },
+        "leave": {
+            "title": "Sair sem concluir?",
+            "description": "Nada foi salvo ainda. Se você sair, vai perder o que preencheu.",
+            "stay": "Continuar aqui",
+            "confirm": "Sair mesmo assim"
+        },
+        "workspace": {
+            "title": "Vamos criar seu workspace",
+            "description": "É aqui que sua operação vai viver. Conte quem é sua empresa e o maestro trabalha do seu jeito.",
+            "name": "Nome do workspace",
+            "namePlaceholder": "Ex.: Agência Exemplo",
+            "color": "Cor do workspace",
+            "colorHint": "Muda botões, bordas e destaques. O padrão é o laranja do trakt.",
+            "about": "Sobre o seu negócio",
+            "aboutPlaceholder": "Descreva o que sua empresa faz, quem são seus clientes e como sua equipe trabalha hoje...",
+            "aboutHint": "Quanto mais contexto, melhor o maestro organiza sua operação.",
+            "say": {
+                "hello": "Oi! Eu sou o {{name}}, seu maestro. Me conta sobre sua empresa que eu cuido do resto.",
+                "named": "{{name}}, anotado! Agora me conta o que vocês fazem.",
+                "color": "Boa escolha! Já pintei tudo por aqui com ela.",
+                "about": "Isso ajuda muito. Quanto mais eu souber agora, menos preciso perguntar depois."
+            }
+        },
+        "maestro": {
+            "title": "Escolha o nome do seu maestro",
+            "description": "Ele organiza, prioriza e cuida da rotina com você. Dê um nome e um jeito de ser.",
+            "name": "Nome do maestro",
+            "defaultName": "Tom",
+            "shape": "Formato do maestro",
+            "shapeHint": "O padrão é a bolinha. Tem um mascote? Envie o seu em SVG.",
+            "shapes": {
+                "ball": "Bolinha",
+                "triangle": "Triângulo",
+                "square": "Quadrado",
+                "own": "Seu próprio"
+            },
+            "color": "Cor do maestro",
+            "colorHint": "Muda só o maestro. O sistema continua na cor do workspace.",
+            "tone": "Tom de fala",
+            "tones": {
+                "serious": {
+                    "label": "Mais sério",
+                    "hint": "Formal e objetivo, sem rodeios.",
+                    "say": "Bom dia. As tarefas de hoje estão organizadas. Três itens aguardam a sua aprovação."
+                },
+                "light": {
+                    "label": "Leve",
+                    "hint": "Próximo, claro e direto, sem ser informal demais.",
+                    "say": "Beleza! Já organizei suas tarefas de hoje e separei o que precisa de aprovação. Vamos nessa?"
+                },
+                "playful": {
+                    "label": "Brincalhão",
+                    "hint": "Bem-humorado, mas sem perder o prazo de vista.",
+                    "say": "Bora! Tarefas de hoje afinadinhas e só três esperando o seu ok. Prometo não desafinar."
+                }
+            },
+            "own": {
+                "title": "Seu próprio mascote",
+                "rules": "Envie um SVG com fundo transparente, desenhado só em branco ou currentColor, sem scripts. Os olhinhos são nossos: posicione-os sobre o desenho.",
+                "drop": "Arraste o arquivo ou escolha",
+                "limit": "SVG de até 512 KB",
+                "choose": "Escolher",
+                "replace": "Trocar",
+                "edit": "Ajustar meu desenho",
+                "template": "Baixar o modelo",
+                "templateFile": "maestro-estrela.svg",
+                "suggestion": "Altere o modelo ou peça para sua IA preferida gerar um desenho seguindo as mesmas regras.",
+                "eyesHint": "Arraste os olhinhos ou use os controles. A cor do maestro pinta o que estiver em currentColor.",
+                "horizontal": "Horizontal",
+                "vertical": "Vertical",
+                "size": "Tamanho",
+                "use": "Usar este mascote",
+                "cancel": "Cancelar",
+                "close": "Fechar"
+            }
         }
     }
 }

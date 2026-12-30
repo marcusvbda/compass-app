@@ -26,7 +26,8 @@ test('signs up, confirms, signs in, and signs out @cross-browser', async ({ page
     await checkAccessibility(page);
     await signIn(page, account);
     await expect(signOutButton(page)).toBeVisible();
-    await expect(page).toHaveURL('/');
+    // It belongs to no workspace yet.
+    await expect(page).toHaveURL('/onboarding');
     await checkAccessibility(page);
 
     await signOutButton(page).click();

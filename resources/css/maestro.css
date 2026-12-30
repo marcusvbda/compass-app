@@ -99,13 +99,20 @@
     will-change: transform;
 }
 
-.maestro img {
+.maestro img,
+.maestro canvas {
     position: absolute;
     display: block;
     /* The eyelids are wider than the mask that clips them. */
     max-width: none;
     user-select: none;
     -webkit-user-drag: none;
+}
+
+/* A person's own drawing keeps its proportions and stands on the floor. */
+.maestro img.maestro-own {
+    object-fit: contain;
+    object-position: 50% 100%;
 }
 
 .maestro-lid {

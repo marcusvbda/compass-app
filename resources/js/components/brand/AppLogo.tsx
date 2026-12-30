@@ -31,7 +31,7 @@ export function AppLogo({ name, size = 'md', className }: AppLogoProps) {
             <span
                 aria-hidden
                 data-testid="logo-dot"
-                className="ml-[0.055em] inline-block size-[0.2em] rounded-full bg-brand"
+                className="ml-[0.055em] inline-block size-[0.2em] rounded-full bg-mark"
             />
         </span>
     );

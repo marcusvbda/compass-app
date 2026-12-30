@@ -14,6 +14,12 @@ import (
 // SessionKey holds the workspace a user last worked in.
 const SessionKey = "current_workspace_id"
 
+// The names of the routes the gate sends people between.
+const (
+	OnboardingRoute = "onboarding"
+	HomeRoute       = "home"
+)
+
 type currentKey struct{}
 
 // Current returns the signed-in user's workspace for this request, or nil.
@@ -53,13 +59,30 @@ func (Resolve) Handle(r *web.Request, next web.Next) *web.Response {
 	return next(r)
 }
 
-// Require refuses a user who belongs to no workspace.
+// Require keeps out a user who belongs to no workspace: a page sends them to
+// create their first one, and a JSON request is refused.
 type Require struct{}
 
 // Handle implements [web.Middleware].
 func (Require) Handle(r *web.Request, next web.Next) *web.Response {
-	if Current(r.Context()) == nil {
+	if Current(r.Context()) != nil {
+		return next(r)
+	}
+	if r.ExpectsJSON() {
 		return web.Abort(http.StatusForbidden)
+	}
+
+	return web.RedirectRoute(OnboardingRoute)
+}
+
+// WithoutWorkspace keeps the onboarding for people who belong to no workspace,
+// as an owner or otherwise.
+type WithoutWorkspace struct{}
+
+// Handle implements [web.Middleware].
+func (WithoutWorkspace) Handle(r *web.Request, next web.Next) *web.Response {
+	if Current(r.Context()) != nil {
+		return web.RedirectRoute(HomeRoute)
 	}
 
 	return next(r)

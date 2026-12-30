@@ -10,7 +10,16 @@ export const visit = vi.fn((_url: string, options: { onSuccess: () => void; onFi
 
 export const setLayoutProps = vi.fn();
 
-export const shared: { appName: string; auth: { user: { id: number; name: string } | null }; workspace: null } = {
+/** The title a page asked for. */
+export function Head(_props: { title?: string }) {
+    return null;
+}
+
+export const shared: {
+    appName: string;
+    auth: { user: { id: number; name: string } | null };
+    workspace: { id: number; name: string; role: string; accentColor?: string } | null;
+} = {
     appName: 'Sample',
     auth: { user: null },
     workspace: null,
@@ -20,6 +29,7 @@ export const shared: { appName: string; auth: { user: { id: number; name: string
 export const inertia = {
     router: { visit, replace },
     setLayoutProps,
+    Head,
     usePage: () => ({ props: shared }),
     Link: (props: ComponentProps<'a'>) => <a {...props} />,
 };

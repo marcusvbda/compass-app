@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Modelo de mascote para o trakt: um maestro em forma de estrela.
+  Altere à vontade, ou envie este arquivo para sua IA preferida e peça:
+  "desenhe o meu mascote seguindo exatamente estas regras".
+
+  Regras
+  1. SVG com viewBox. Este modelo usa 809 x 804, a área do corpo do maestro.
+  2. Fundo transparente: não desenhe retângulo de fundo.
+  3. Cores: somente currentColor (a cor escolhida no trakt) e branco.
+     Para sombras e brilhos, use opacity, fill-opacity ou gradientes com essas duas cores.
+  4. Toda forma precisa de fill (sem fill, o SVG pinta de preto).
+  5. Sem script, style, texto, imagem, link, use, filtro ou animação.
+  6. Não desenhe olhos: os olhinhos são do sistema e você os posiciona na tela.
+  7. Até 512 KB.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 809 804">
+  <defs>
+    <radialGradient id="shine" cx="0.66" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="white" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- pezinhos -->
+  <ellipse cx="292" cy="752" rx="66" ry="42" fill="currentColor"/>
+  <ellipse cx="516" cy="752" rx="66" ry="42" fill="currentColor"/>
+
+  <!-- corpo: a borda grossa arredonda as pontas da estrela -->
+  <path fill="currentColor" stroke="currentColor" stroke-width="64" stroke-linejoin="round"
+    d="M404 60 L530 246 L746 309 L609 486 L616 711 L404 635 L192 711 L199 486 L62 309 L278 246 Z"/>
+
+  <!-- brilho -->
+  <path fill="url(#shine)"
+    d="M404 60 L530 246 L746 309 L609 486 L616 711 L404 635 L192 711 L199 486 L62 309 L278 246 Z"/>
+  <ellipse cx="478" cy="196" rx="22" ry="44" fill="white" fill-opacity="0.35" transform="rotate(-28 478 196)"/>
+</svg>

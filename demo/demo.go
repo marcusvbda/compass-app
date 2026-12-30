@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/workspaces"
 )
 
 // Account is one sample sign-in.
@@ -178,14 +179,9 @@ func ownedWorkspace(ctx context.Context, ownerID int64, name string) (int64, err
 		return 0, fmt.Errorf("find owned workspace: %w", err)
 	}
 
-	workspace := models.Workspace{Name: name}
-	if err := model.Create(ctx, &workspace); err != nil {
-		return 0, fmt.Errorf("create workspace: %w", err)
-	}
-
-	member := models.WorkspaceMember{WorkspaceID: workspace.ID, UserID: ownerID, Role: models.RoleOwner}
-	if err := model.Create(ctx, &member); err != nil {
-		return 0, fmt.Errorf("add owner: %w", err)
+	workspace, err := workspaces.Create(ctx, ownerID, name)
+	if err != nil {
+		return 0, err
 	}
 
 	return workspace.ID, nil

@@ -9,7 +9,7 @@ import (
 	"go.laravel.com/vite"
 	"go.laravel.com/webtest"
 
-	"app/database/factories"
+	"app/models"
 	"app/tests"
 )
 
@@ -24,7 +24,7 @@ func assertSecurityHeaders(t *testing.T, res *webtest.Response) {
 
 func TestSecurityHeadersCoverPagesAndErrorPages(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User)
+	user, _ := member(t, client, models.RoleOwner)
 
 	ok := client.ActingAs(&user).Get("/").AssertOK().AssertHeaderMissing("Strict-Transport-Security")
 	assertSecurityHeaders(t, ok)
