@@ -36,7 +36,6 @@ export const serverEnv = {
     MAIL_FROM_ADDRESS: 'hello@e2e.test',
     MAIL_ALLOW_REAL_DELIVERY: 'false',
     RESEND_API_KEY: '',
-    SEED_WORKSPACE_NAME: 'End to end',
     SEED_OWNER_NAME: owner.name,
     SEED_OWNER_EMAIL: owner.email,
     SEED_OWNER_PASSWORD: owner.password,

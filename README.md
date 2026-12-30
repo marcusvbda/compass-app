@@ -20,7 +20,7 @@ laravel db:seed
 npm run dev
 ```
 
-Fill the `SEED_*` values in `.env` before `laravel db:seed`. It creates a workspace with an owner and an operator, changes nothing when run again, and refuses to run unless `APP_ENV` is `local` or `testing`.
+Fill the `SEED_*` values in `.env` before `laravel db:seed`. It creates confirmed accounts that belong to no workspace, so signing in opens the onboarding, changes nothing when run again, and refuses to run unless `APP_ENV` is `local` or `testing`.
 
 Without a local PostgreSQL, `docker compose up -d --wait` starts one on port 5433.
 

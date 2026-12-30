@@ -10,12 +10,12 @@ import (
 )
 
 var All = []laravel.Seeder{
-	{Name: "demo_workspace", Run: demoWorkspace, WithoutEvents: true},
+	{Name: "demo_accounts", Run: demoAccounts, WithoutEvents: true},
 	{Name: "unverified_user", Run: unverifiedUser, WithoutEvents: true},
 }
 
-func demoWorkspace(ctx context.Context) error {
-	return demo.SeedWorkspace(ctx, services.From(ctx).Demo)
+func demoAccounts(ctx context.Context) error {
+	return demo.SeedAccounts(ctx, services.From(ctx).Demo)
 }
 
 func unverifiedUser(ctx context.Context) error {
