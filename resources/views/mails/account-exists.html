@@ -1,0 +1,8 @@
+{{template "mails.base" .}}
+{{define "content"}}
+<p>{{__ "mail.common.greeting"}}</p>
+<p>{{__ "mail.account_exists.intro"}}</p>
+{{template "mail::button" (dict "Label" (__ "mail.account_exists.action") "URL" .URL)}}
+<p><a href="{{.ForgotPasswordURL}}">{{__ "mail.account_exists.forgot_password"}}</a></p>
+<p>{{__ "mail.account_exists.ignore"}}</p>
+{{end}}

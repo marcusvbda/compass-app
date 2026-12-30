@@ -1,0 +1,13 @@
+{{template "mail::layout" .}}
+{{define "header"}}
+{{if isText}}
+<p>{{config.App.Name}}</p>
+{{else}}
+<tr>
+<td class="header" style="padding: 0 0 32px;">
+<a href="{{config.App.URL}}" style="color: #01040f; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none;">{{config.App.Name}}<span style="color: #ff7a1a;">.</span></a>
+</td>
+</tr>
+{{end}}
+{{end}}
+{{define "footer"}}{{template "mail::footer" (__ "mail.common.footer" "app" config.App.Name)}}{{end}}

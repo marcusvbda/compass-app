@@ -41,6 +41,7 @@ func Options() laravel.Options {
 			})
 		},
 		Configure:    configure,
+		Register:     registerMail,
 		Views:        resources.Views,
 		Translations: lang.Files,
 
