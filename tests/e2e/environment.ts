@@ -18,6 +18,8 @@ export const serverEnv = {
     // Local keeps the link of the logged email, which the journeys follow.
     APP_ENV: 'local',
     APP_DEBUG: 'false',
+    // The journeys sign up.
+    REGISTRATION_ENABLED: 'true',
     APP_URL: baseURL,
     APP_LOCALE: 'pt_BR',
     APP_FALLBACK_LOCALE: 'pt_BR',

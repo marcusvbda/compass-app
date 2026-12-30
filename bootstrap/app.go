@@ -19,6 +19,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/handlers/auth/registration"
 	"app/jobs"
 	"app/lang"
 	"app/listeners"
@@ -46,6 +47,8 @@ func Options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Global.Append(security.Headers{}, assets.Cache{})
 
+			// Ahead of the CSRF check, which would answer first.
+			m.Web.Prepend(registration.Gate{})
 			// First in the web group, so it times everything below it.
 			m.Web.Prepend(observability.RequestLog{})
 			m.Web.Append(auth.Session[models.User]{RememberFor: rememberFor})

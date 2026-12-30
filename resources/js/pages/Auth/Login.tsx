@@ -13,7 +13,7 @@ import { loginSchema } from '@/features/auth/schemas';
 import { useLogin } from '@/features/auth/useLogin';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 
-export default function Login() {
+export default function Login({ canRegister = false }: { canRegister?: boolean }) {
     const { t } = useTranslation();
     const login = useLogin();
     const form = useValidatedForm(loginSchema, { email: '', password: '', remember: false });
@@ -69,11 +69,14 @@ export default function Login() {
                     {t('auth.login.submit')}
                 </Button>
             </form>
-            <p className="auth-alternative">
-                <span>
-                    {t('auth.login.noAccount')} <TextLink href="/register">{t('auth.login.createAccount')}</TextLink>
-                </span>
-            </p>
+            {canRegister && (
+                <p className="auth-alternative">
+                    <span>
+                        {t('auth.login.noAccount')}{' '}
+                        <TextLink href="/register">{t('auth.login.createAccount')}</TextLink>
+                    </span>
+                </p>
+            )}
             <p className="auth-note">
                 <Lock aria-hidden />
                 {t('auth.login.note')}

@@ -32,6 +32,7 @@ Start from `.env.example`. In production these differ:
 | `APP_KEY` | From `key:generate`, kept in the host's secrets. Changing it signs everyone out |
 | `APP_URL` | The public `https` address. Email links are built from it |
 | `SESSION_SECURE_COOKIE` | `true` |
+| `REGISTRATION_ENABLED` | Leave unset or `false` to keep public sign-up closed. `true` opens it, and takes effect on restart |
 | `SESSION_COOKIE` | A fixed name, so renaming the application does not sign everyone out |
 | `MAIL_MAILER` | `resend` |
 | `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO` | Addresses on the verified domain |

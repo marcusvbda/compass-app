@@ -65,7 +65,7 @@ func TestTwoSignUpsAtOnceCreateOneAccount(t *testing.T) {
 	})
 
 	mailer := &countingMailer{}
-	service := accounts.NewService(mailer)
+	service := accounts.NewService(mailer, accounts.Settings{SignUpOpen: true})
 	signUp := accounts.SignUp{Name: "Ana", Email: email, Password: secret}
 	start := make(chan struct{})
 	results := make(chan error, 2)

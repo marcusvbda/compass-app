@@ -22,7 +22,7 @@ func New(env *config.Env, app *laravel.App) Services {
 	mailer := systemmail.NewSender(app.Config().App.URL, env.String("MAIL_REPLY_TO", ""))
 
 	return Services{
-		Accounts: accounts.NewService(mailer),
+		Accounts: accounts.NewService(mailer, accounts.Settings{SignUpOpen: env.Bool("REGISTRATION_ENABLED")}),
 		Demo:     demo.FromEnv(env),
 		Mail:     mailer,
 	}

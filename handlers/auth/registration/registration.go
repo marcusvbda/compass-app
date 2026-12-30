@@ -36,6 +36,10 @@ func (f *form) Rules() validation.Rules {
 
 // Create renders the sign-up screen.
 func Create(r *web.Request) *web.Response {
+	if !services.From(r).Accounts.SignUpOpen() {
+		return web.Abort(http.StatusNotFound)
+	}
+
 	head.Merge(r, head.Head{Title: lang.Get(r, "title.register")})
 
 	return inertia.Render("Auth/Register")

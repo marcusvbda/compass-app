@@ -36,7 +36,7 @@ func (f *form) Rules() validation.Rules {
 func Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: lang.Get(r, "title.login")})
 
-	return inertia.Render("Auth/Login")
+	return inertia.Render("Auth/Login", inertia.Props{"canRegister": services.From(r).Accounts.SignUpOpen()})
 }
 
 // Store signs in. An unconfirmed account gets no session.

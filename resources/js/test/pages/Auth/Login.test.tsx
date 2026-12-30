@@ -23,6 +23,15 @@ async function fill(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Login', () => {
+    it('offers to create an account only when sign-up is open', () => {
+        const closed = renderPage(<Login />);
+        expect(screen.queryByRole('link', { name: 'Criar conta' })).not.toBeInTheDocument();
+        closed.unmount();
+
+        renderPage(<Login canRegister />);
+        expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/register');
+    });
+
     it('focuses the address where there is a mouse, and not on a touch screen', () => {
         const first = renderPage(<Login />);
         expect(email()).toHaveFocus();

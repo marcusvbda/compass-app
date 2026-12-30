@@ -4,6 +4,7 @@ package accounts
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -27,14 +28,29 @@ type Mailer interface {
 	SendAccountExists(ctx context.Context, to models.User) error
 }
 
+// Settings holds what an environment decides about accounts.
+type Settings struct {
+	// SignUpOpen lets anyone create an account. It is closed unless turned on.
+	SignUpOpen bool
+}
+
+// ErrSignUpClosed refuses a sign-up while public registration is off.
+var ErrSignUpClosed = errors.New("public sign-up is closed")
+
 // Service applies the account rules.
 type Service struct {
-	mailer Mailer
+	mailer   Mailer
+	settings Settings
 }
 
 // NewService returns a service that sends through mailer.
-func NewService(mailer Mailer) *Service {
-	return &Service{mailer: mailer}
+func NewService(mailer Mailer, settings Settings) *Service {
+	return &Service{mailer: mailer, settings: settings}
+}
+
+// SignUpOpen reports whether anyone may create an account.
+func (s *Service) SignUpOpen() bool {
+	return s.settings.SignUpOpen
 }
 
 // SignUp is a new account as typed in the form, already validated.
@@ -51,6 +67,10 @@ type SignUp struct {
 // its name and password, so a second person cannot replace them before the
 // owner confirms.
 func (s *Service) Register(ctx context.Context, signUp SignUp, origin audit.Origin) error {
+	if !s.settings.SignUpOpen {
+		return ErrSignUpClosed
+	}
+
 	// Hashed in every case, so the time taken does not depend on the account.
 	password, err := hash.Make(ctx, signUp.Password)
 	if err != nil {

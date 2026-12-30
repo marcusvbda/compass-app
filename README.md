@@ -28,6 +28,8 @@ The application answers at http://localhost:8000. `laravel migrate` offers to cr
 
 With `MAIL_MAILER=log`, emails are written to the application log and none is sent. Email is delivered by the queue: `npm run dev` runs a worker, and one started by hand needs `queue:work --queue=mail,default`.
 
+Public sign-up is closed by default. Set `REGISTRATION_ENABLED=true` to open it: without it, `/register` answers 404 and the sign-in screen offers no account creation. Accounts that already exist are not affected.
+
 ## Database
 
 | Task | Command |
