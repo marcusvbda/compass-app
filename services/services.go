@@ -1,3 +1,4 @@
+// Package services builds the application's service graph.
 package services
 
 import (
@@ -5,12 +6,18 @@ import (
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+
+	"app/demo"
 )
 
-type Services struct{}
+type Services struct {
+	Demo demo.Settings
+}
 
 func New(env *config.Env, app *laravel.App) Services {
-	return Services{}
+	return Services{
+		Demo: demo.FromEnv(env),
+	}
 }
 
 func From(ctx context.Context) *Services {

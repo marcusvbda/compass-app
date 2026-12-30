@@ -28,6 +28,7 @@ func Options() laravel.Options {
 	return laravel.Options{
 		Routes: laravel.Routes{
 			Web:      routes.Web,
+			Bare:     routes.Bare,
 			Channels: routes.Channels,
 			Health:   "/up",
 		},
@@ -39,6 +40,7 @@ func Options() laravel.Options {
 				ErrorPage: "Error",
 			})
 		},
+		Configure:    configure,
 		Views:        resources.Views,
 		Translations: lang.Files,
 
@@ -53,6 +55,17 @@ func Options() laravel.Options {
 		Jobs:      jobs.All,
 
 		Services: laravel.BuildServices(services.New),
+	}
+}
+
+// configure adjusts what the environment variables cannot express.
+func configure(cfg *config.Config, _ *config.Env) {
+	// Session settings on each new connection. They are lost behind a
+	// transaction pooler, which would need them on the database role instead.
+	cfg.Database.Init = []string{
+		"set statement_timeout = '15s'",
+		"set lock_timeout = '5s'",
+		"set idle_in_transaction_session_timeout = '30s'",
 	}
 }
 
