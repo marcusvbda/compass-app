@@ -5,6 +5,12 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// The Laravel plugin refuses to start a dev server when CI is set. Vitest loads
+// this file through one but never serves assets, so the check does not apply.
+if (process.env.VITEST) {
+    process.env.LARAVEL_BYPASS_ENV_CHECK = '1';
+}
+
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'coverage/**', '.agents/**'],
