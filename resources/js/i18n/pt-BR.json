@@ -254,7 +254,11 @@
             "blue": "Azul",
             "purple": "Roxo",
             "pink": "Rosa",
-            "custom": "Outra cor"
+            "brown": "Castanho",
+            "honey": "Mel",
+            "gray": "Cinza",
+            "custom": "Outra cor",
+            "customEyes": "Outra cor dos olhos"
         },
         "preview": {
             "label": "Pré-visualização"
@@ -296,7 +300,7 @@
                 "own": "Seu próprio"
             },
             "color": "Cor do maestro",
-            "colorHint": "Muda só o maestro. O sistema continua na cor do workspace.",
+            "eyeColor": "Cor dos olhos",
             "tone": "Tom de fala",
             "tones": {
                 "serious": {
@@ -330,6 +334,7 @@
                 "horizontal": "Horizontal",
                 "vertical": "Vertical",
                 "size": "Tamanho",
+                "spacing": "Distância",
                 "use": "Usar este mascote",
                 "cancel": "Cancelar",
                 "close": "Fechar"

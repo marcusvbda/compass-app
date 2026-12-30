@@ -28,7 +28,7 @@ export const workspaceSchema = z.object({
 
 const ownShape = z.object({
     markup: z.string().min(1),
-    eyes: z.object({ x: z.number(), y: z.number(), scale: z.number().positive() }),
+    eyes: z.object({ x: z.number(), y: z.number(), scale: z.number().positive(), spread: z.number() }),
 });
 
 export const maestroSchema = z
@@ -40,6 +40,7 @@ export const maestroSchema = z
             .refine((value) => characters(value) <= limits.maestroName, message('validation.maestroName.max')),
         shape: z.enum(shapeNames),
         color,
+        eyeColor: color,
         tone: z.enum(toneNames),
         own: ownShape.nullable(),
     })

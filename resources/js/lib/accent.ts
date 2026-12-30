@@ -4,9 +4,12 @@ import { contrast, cssColor, lchToRgb, type Lch, type Rgb, toLch } from '@/lib/c
 /** The theme's own accent: `--color-brand` in tokens.css. */
 export const defaultAccent = '#ff7a1a';
 
+/** The brown of the eyes as the artwork drew them. */
+export const defaultEyeColor = '#7a3b1e';
+
 // `--color-ink` and `--color-panel-raised` in tokens.css, as channels.
 export const ink: Rgb = [1, 4, 15];
-export const panel: Rgb = [19, 22, 34];
+export const panel: Rgb = [23, 23, 25];
 export const white: Rgb = [255, 255, 255];
 
 /**

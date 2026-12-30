@@ -37,6 +37,8 @@ export interface EyePlacement {
     x: number;
     y: number;
     scale: number;
+    /** Added to the distance between the eyes. */
+    spread: number;
 }
 
 /**
@@ -55,14 +57,19 @@ export const front = {
 
 /** What each built-in shape changes: where its body sits and where the shared parts go. */
 export const shapes = {
-    ball: { body: boxes.body, eyes: { x: 0, y: 0, scale: 1 }, armLeft: [0, 0], armRight: [0, 0] },
+    ball: { body: boxes.body, eyes: { x: 0, y: 0, scale: 1, spread: 0 }, armLeft: [0, 0], armRight: [0, 0] },
     triangle: {
         body: [52, 108, 853, 792],
-        eyes: { x: -4, y: 140, scale: 0.9 },
+        eyes: { x: -4, y: 140, scale: 0.9, spread: 0 },
         armLeft: [-34, 24],
         armRight: [28, 24],
     },
-    square: { body: [125, 208, 715, 693], eyes: { x: 0, y: 42, scale: 1 }, armLeft: [6, -14], armRight: [-6, -14] },
+    square: {
+        body: [125, 208, 715, 693],
+        eyes: { x: 0, y: 42, scale: 1, spread: 0 },
+        armLeft: [6, -14],
+        armRight: [-6, -14],
+    },
 } as const satisfies Record<
     string,
     {
@@ -76,7 +83,7 @@ export const shapes = {
 export type BuiltInShape = keyof typeof shapes;
 
 /** Where a person's own artwork stands, and where its eyes start. */
-export const ownShape = { body: boxes.body, eyes: { x: 0, y: 60, scale: 0.9 } } as const;
+export const ownShape = { body: [29, 135, 907, 855], eyes: { x: 0, y: 0, scale: 1, spread: 0 } } as const;
 
 /** The white of each eye and its pupil: center x, center y, radius x, radius y. */
 const eyeShapes = [

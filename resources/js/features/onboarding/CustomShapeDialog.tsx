@@ -11,7 +11,7 @@ import { type CustomShapeError, customShapeUrl, readCustomShape } from '@/featur
 import type { OwnShape } from '@/features/onboarding/schemas';
 
 /** How far the eyes may go from the middle, in the artwork's pixels. */
-export const eyeRange = { x: [-260, 260], y: [-240, 360], scale: [0.4, 1.6] } as const;
+export const eyeRange = { x: [-260, 260], y: [-240, 360], scale: [0.4, 1.6], spread: [-90, 180] } as const;
 
 const clamp = (value: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, value));
 
@@ -21,12 +21,13 @@ export const templateUrl = '/maestro-template-star.svg';
 interface CustomShapeDialogProps {
     initial: OwnShape | null;
     color: string;
+    eyeColor: string;
     onClose: () => void;
     onUse: (own: OwnShape) => void;
 }
 
 /** Choosing an own drawing and putting the system's eyes on it. Mounted while open. */
-export function CustomShapeDialog({ initial, color, onClose, onUse }: CustomShapeDialogProps) {
+export function CustomShapeDialog({ initial, color, eyeColor, onClose, onUse }: CustomShapeDialogProps) {
     const { t } = useTranslation();
     const errorId = useId();
     const [draft, setDraft] = useState(initial);
@@ -58,6 +59,7 @@ export function CustomShapeDialog({ initial, color, onClose, onUse }: CustomShap
                     x: clamp(next.x, eyeRange.x),
                     y: clamp(next.y, eyeRange.y),
                     scale: clamp(next.scale, eyeRange.scale),
+                    spread: clamp(next.spread, eyeRange.spread),
                 },
             };
         });
@@ -141,36 +143,47 @@ export function CustomShapeDialog({ initial, color, onClose, onUse }: CustomShap
                     >
                         <MaestroCharacter
                             baton={false}
-                            mood="light"
+                            mood="relaxed"
                             color={color}
+                            eyeColor={eyeColor}
                             own={{ source: customShapeUrl(draft.markup, color), eyes: draft.eyes }}
                         />
                     </div>
                     <p className="mt-3 text-xs text-muted">{t('onboarding.maestro.own.eyesHint')}</p>
-                    <Slider
-                        label={t('onboarding.maestro.own.horizontal')}
-                        min={eyeRange.x[0]}
-                        max={eyeRange.x[1]}
-                        step={5}
-                        value={draft.eyes.x}
-                        onChange={(x) => place(() => ({ x }))}
-                    />
-                    <Slider
-                        label={t('onboarding.maestro.own.vertical')}
-                        min={eyeRange.y[0]}
-                        max={eyeRange.y[1]}
-                        step={5}
-                        value={draft.eyes.y}
-                        onChange={(y) => place(() => ({ y }))}
-                    />
-                    <Slider
-                        label={t('onboarding.maestro.own.size')}
-                        min={eyeRange.scale[0] * 100}
-                        max={eyeRange.scale[1] * 100}
-                        step={5}
-                        value={Math.round(draft.eyes.scale * 100)}
-                        onChange={(percent) => place(() => ({ scale: percent / 100 }))}
-                    />
+                    <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1">
+                        <Slider
+                            label={t('onboarding.maestro.own.horizontal')}
+                            min={eyeRange.x[0]}
+                            max={eyeRange.x[1]}
+                            step={5}
+                            value={draft.eyes.x}
+                            onChange={(x) => place(() => ({ x }))}
+                        />
+                        <Slider
+                            label={t('onboarding.maestro.own.vertical')}
+                            min={eyeRange.y[0]}
+                            max={eyeRange.y[1]}
+                            step={5}
+                            value={draft.eyes.y}
+                            onChange={(y) => place(() => ({ y }))}
+                        />
+                        <Slider
+                            label={t('onboarding.maestro.own.size')}
+                            min={eyeRange.scale[0] * 100}
+                            max={eyeRange.scale[1] * 100}
+                            step={5}
+                            value={Math.round(draft.eyes.scale * 100)}
+                            onChange={(percent) => place(() => ({ scale: percent / 100 }))}
+                        />
+                        <Slider
+                            label={t('onboarding.maestro.own.spacing')}
+                            min={eyeRange.spread[0]}
+                            max={eyeRange.spread[1]}
+                            step={5}
+                            value={draft.eyes.spread}
+                            onChange={(spread) => place(() => ({ spread }))}
+                        />
+                    </div>
                 </div>
             )}
         </Dialog>

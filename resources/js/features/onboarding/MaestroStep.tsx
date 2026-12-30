@@ -5,7 +5,7 @@ import { FieldGroup } from '@/components/ui/FieldGroup';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { maestroColors } from '@/features/onboarding/palette';
+import { eyeColors, maestroColors } from '@/features/onboarding/palette';
 import { type MaestroValues, toneNames } from '@/features/onboarding/schemas';
 import { ShapePicker } from '@/features/onboarding/ShapePicker';
 
@@ -53,11 +53,7 @@ export function MaestroStep({ id, values, errors, onChange, onBlur, onSubmit }: 
                     />
                 )}
             </FieldGroup>
-            <FieldGroup
-                label={t('onboarding.maestro.color')}
-                hint={t('onboarding.maestro.colorHint')}
-                error={errors.color}
-            >
+            <FieldGroup label={t('onboarding.maestro.color')} error={errors.color}>
                 {(aria) => (
                     <ColorPicker
                         {...aria}
@@ -68,6 +64,20 @@ export function MaestroStep({ id, values, errors, onChange, onBlur, onSubmit }: 
                         customLabel={t('onboarding.colors.custom')}
                         value={values.color}
                         onChange={(value) => onChange('color', value)}
+                    />
+                )}
+            </FieldGroup>
+            <FieldGroup label={t('onboarding.maestro.eyeColor')} error={errors.eyeColor}>
+                {(aria) => (
+                    <ColorPicker
+                        {...aria}
+                        options={eyeColors.map(({ id: color, value }) => ({
+                            value,
+                            label: t(`onboarding.colors.${color}`),
+                        }))}
+                        customLabel={t('onboarding.colors.customEyes')}
+                        value={values.eyeColor}
+                        onChange={(value) => onChange('eyeColor', value)}
                     />
                 )}
             </FieldGroup>
@@ -89,6 +99,7 @@ export function MaestroStep({ id, values, errors, onChange, onBlur, onSubmit }: 
                     <CustomShapeDialog
                         initial={values.own}
                         color={values.color}
+                        eyeColor={values.eyeColor}
                         onClose={() => setUploading(false)}
                         onUse={(own) => {
                             onChange('own', own);

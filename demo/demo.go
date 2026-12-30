@@ -14,7 +14,6 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
-	"app/workspaces"
 )
 
 // Account is one sample sign-in.
@@ -26,10 +25,9 @@ type Account struct {
 
 // Settings holds the values read from the SEED_* environment variables.
 type Settings struct {
-	WorkspaceName string
-	Owner         Account
-	Operator      Account
-	Unverified    Account
+	Owner      Account
+	Operator   Account
+	Unverified Account
 }
 
 // FromEnv reads the settings. Nothing is validated here, because they are only
@@ -44,10 +42,9 @@ func FromEnv(env *config.Env) Settings {
 	}
 
 	return Settings{
-		WorkspaceName: strings.TrimSpace(env.String("SEED_WORKSPACE_NAME")),
-		Owner:         account("SEED_OWNER"),
-		Operator:      account("SEED_OPERATOR"),
-		Unverified:    account("SEED_UNVERIFIED"),
+		Owner:      account("SEED_OWNER"),
+		Operator:   account("SEED_OPERATOR"),
+		Unverified: account("SEED_UNVERIFIED"),
 	}
 }
 
@@ -55,15 +52,15 @@ func FromEnv(env *config.Env) Settings {
 // developer's machine or a test run.
 var ErrEnvironment = errors.New("sample accounts can only be seeded when APP_ENV is local or testing")
 
-// SeedWorkspace creates one workspace with a confirmed owner and a confirmed
-// operator. Running it again changes nothing, existing passwords included.
-func SeedWorkspace(ctx context.Context, settings Settings) error {
+// SeedAccounts creates the two confirmed sample accounts. Neither belongs to a
+// workspace, so signing in opens the onboarding. Running it again changes
+// nothing, existing passwords included.
+func SeedAccounts(ctx context.Context, settings Settings) error {
 	if err := allowed(ctx); err != nil {
 		return err
 	}
 
 	err := errors.Join(
-		require("SEED_WORKSPACE_NAME", settings.WorkspaceName),
 		settings.Owner.validate("SEED_OWNER"),
 		settings.Operator.validate("SEED_OPERATOR"),
 	)
@@ -72,27 +69,10 @@ func SeedWorkspace(ctx context.Context, settings Settings) error {
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		owner, err := settings.Owner.firstOrCreate(ctx, true)
-		if err != nil {
-			return err
-		}
-
-		workspaceID, err := ownedWorkspace(ctx, owner.ID, settings.WorkspaceName)
-		if err != nil {
-			return err
-		}
-
-		operator, err := settings.Operator.firstOrCreate(ctx, true)
-		if err != nil {
-			return err
-		}
-
-		_, _, err = model.FirstOrCreate[models.WorkspaceMember](ctx,
-			db.Values{"workspace_id": workspaceID, "user_id": operator.ID},
-			db.Values{"role": models.RoleOperator},
-		)
-		if err != nil {
-			return fmt.Errorf("add operator: %w", err)
+		for _, account := range []Account{settings.Owner, settings.Operator} {
+			if _, err := account.firstOrCreate(ctx, true); err != nil {
+				return err
+			}
 		}
 
 		return nil
@@ -163,26 +143,4 @@ func (a Account) firstOrCreate(ctx context.Context, verified bool) (models.User,
 	}
 
 	return user, nil
-}
-
-// ownedWorkspace returns the owner's workspace, creating it on the first run.
-// Workspace names are not unique, so the membership is what identifies it.
-func ownedWorkspace(ctx context.Context, ownerID int64, name string) (int64, error) {
-	membership, err := model.Query[models.WorkspaceMember]().
-		Where("user_id", "=", ownerID).
-		Where("role", "=", models.RoleOwner).
-		First(ctx)
-	if err == nil {
-		return membership.WorkspaceID, nil
-	}
-	if !db.IsNotFound(err) {
-		return 0, fmt.Errorf("find owned workspace: %w", err)
-	}
-
-	workspace, err := workspaces.Create(ctx, ownerID, name)
-	if err != nil {
-		return 0, err
-	}
-
-	return workspace.ID, nil
 }

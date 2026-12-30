@@ -1,5 +1,6 @@
-/** Repainting the orange artwork in another color. */
-import { ramp, type Rgb } from '@/lib/color';
+/** Repainting the artwork in another color. */
+import { defaultEyeColor } from '@/lib/accent';
+import { lchToRgb, ramp, type Rgb, rgbToLch, toLch } from '@/lib/color';
 
 const ramps = new Map<string, Rgb[]>();
 
@@ -40,6 +41,30 @@ export function recolor(
     }
 }
 
+const share = (value: number) => Math.max(0, Math.min(1, value));
+
+/**
+ * Turns the brown of an iris into `color`. Each pixel keeps its own shading, and the
+ * near-black pupil and the white glint keep their lightness.
+ */
+export function recolorIris(pixels: Uint8ClampedArray, color: string) {
+    const [fromLight, fromChroma, fromHue] = toLch(defaultEyeColor);
+    const [toLight, toChroma, toHue] = toLch(color);
+
+    for (let i = 0; i < pixels.length; i += 4) {
+        if (!pixels[i + 3]) {
+            continue;
+        }
+        const [light, chroma, hue] = rgbToLch([pixels[i], pixels[i + 1], pixels[i + 2]]);
+        const weight = share((light - 0.2) / (fromLight - 0.2)) * share((0.95 - light) / (0.95 - fromLight));
+        [pixels[i], pixels[i + 1], pixels[i + 2]] = lchToRgb([
+            light + (toLight - fromLight) * weight,
+            chroma * (toChroma / fromChroma),
+            hue + (toHue - fromHue),
+        ]);
+    }
+}
+
 /** The image's tones without the compression steps a new color would reveal. */
 function smoothed(source: CanvasImageSource, width: number, height: number) {
     const small = document.createElement('canvas');
@@ -61,8 +86,11 @@ function smoothed(source: CanvasImageSource, width: number, height: number) {
     return grow.getImageData(0, 0, width, height).data;
 }
 
-/** Draws the image on the canvas in `color`. `smooth` suits large even areas. */
-export function paintTinted(canvas: HTMLCanvasElement, image: HTMLImageElement, color: string, smooth: boolean) {
+/** What is being repainted. `smooth` suits large even areas. */
+export type Surface = 'piece' | 'smooth' | 'iris';
+
+/** Draws the image on the canvas in `color`. */
+export function paintTinted(canvas: HTMLCanvasElement, image: HTMLImageElement, color: string, surface: Surface) {
     const context = canvas.getContext('2d', { willReadFrequently: true });
 
     if (!context) {
@@ -73,6 +101,10 @@ export function paintTinted(canvas: HTMLCanvasElement, image: HTMLImageElement, 
     context.clearRect(0, 0, width, height);
     context.drawImage(image, 0, 0, width, height);
     const data = context.getImageData(0, 0, width, height);
-    recolor(data.data, color, smooth ? smoothed(image, width, height) : undefined);
+    if (surface === 'iris') {
+        recolorIris(data.data, color);
+    } else {
+        recolor(data.data, color, surface === 'smooth' ? smoothed(image, width, height) : undefined);
+    }
     context.putImageData(data, 0, 0);
 }

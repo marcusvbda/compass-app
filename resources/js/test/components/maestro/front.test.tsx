@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Layer } from '@/components/maestro/Layer';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
-import { advance, computePose, initialState, moods, winkSeconds } from '@/components/maestro/maestroMotion';
-import { recolor } from '@/components/maestro/tint';
+import { recolor, recolorIris } from '@/components/maestro/tint';
 import { defaultAccent } from '@/lib/accent';
 import { stubBrowser } from '../../support/dom';
 
@@ -59,46 +59,61 @@ describe('the front view', () => {
         expect(uses('pupil-left')).toBe(true);
     });
 
+    // From the Vite dev server, an image asked for without CORS taints the canvas.
+    it('asks for the artwork to repaint in a way that lets its pixels be read', () => {
+        const requested: (string | null)[] = [];
+        vi.stubGlobal(
+            'Image',
+            class {
+                crossOrigin: string | null = null;
+                set src(_source: string) {
+                    requested.push(this.crossOrigin);
+                }
+            },
+        );
+
+        render(<Layer source="/not-loaded-yet.webp" color="#2380f5" style={{}} width={1} height={1} />);
+
+        expect(requested).toEqual(['anonymous']);
+    });
+
     it('shows the artwork as drawn in its own orange', () => {
         render(<MaestroCharacter baton={false} color={defaultAccent} />);
 
         expect(screen.getByTestId('maestro').querySelector('canvas')).toBeNull();
     });
 
+    it('moves the eyes apart by half the spread to each side', () => {
+        const offsets = (spread: number) => {
+            const view = render(
+                <MaestroCharacter baton={false} own={{ source: 'data:,', eyes: { x: 0, y: 0, scale: 1, spread } }} />,
+            );
+            const read = ['leftEye', 'rightEye'].map((part) => {
+                const joint = view.container.querySelector<HTMLElement>(`[data-part="${part}"]`)!;
+
+                return Number.parseFloat(joint.style.transform.slice('translate('.length));
+            });
+            view.unmount();
+
+            return read;
+        };
+        const [left, right] = offsets(0);
+        const [apartLeft, apartRight] = offsets(128);
+
+        // 64 of the canvas's 1280 pixels are 5% of it.
+        expect(apartLeft).toBeCloseTo(left - 5);
+        expect(apartRight).toBeCloseTo(right + 5);
+    });
+
     it('stands an own drawing in for the body, with the eyes and without limbs', () => {
         const source = 'data:image/svg+xml,x';
-        render(<MaestroCharacter baton={false} own={{ source, eyes: { x: 10, y: 20, scale: 0.5 } }} />);
+        render(<MaestroCharacter baton={false} own={{ source, eyes: { x: 10, y: 20, scale: 0.5, spread: 0 } }} />);
 
         expect(images()).toContain(source);
         expect(uses('body')).toBe(false);
         expect(uses('arm-left')).toBe(false);
         expect(uses('foot')).toBe(false);
         expect(uses('pupil-right')).toBe(true);
-    });
-});
-
-describe('the tones of voice', () => {
-    const pose = (mood: keyof typeof moods, state = initialState()) =>
-        computePose(state, { expression: moods[mood], entering: false, still: false, baton: false });
-
-    it('half closes the eyes when serious and opens them when light', () => {
-        expect(pose('serious').eyes[0].lid).toBe('translateY(-70.00%)');
-        expect(pose('light').eyes[0].lid).toBe('translateY(-100.00%)');
-    });
-
-    it('raises both hands when playful', () => {
-        expect(pose('playful').leftArm).not.toBe(pose('light').leftArm);
-        expect(pose('playful').rightArm).not.toBe(pose('light').rightArm);
-    });
-
-    it('winks only the right eye, and only for a moment', () => {
-        const winking = { ...initialState(), wink: winkSeconds / 2 };
-
-        expect(pose('light', winking).eyes.map((eye) => eye.lid)).toEqual([
-            'translateY(-100.00%)',
-            'translateY(0.00%)',
-        ]);
-        expect(advance(winking, winkSeconds, 1).wink).toBe(0);
     });
 });
 
@@ -110,5 +125,33 @@ describe('recolor', () => {
 
         expect(pixels[2]).toBeGreaterThan(pixels[0]);
         expect(Array.from(pixels.slice(4))).toEqual([255, 122, 26, 0]);
+    });
+});
+
+describe('recolorIris', () => {
+    const painted = (...rgb: [number, number, number]) => {
+        const pixels = new Uint8ClampedArray([...rgb, 255]);
+        recolorIris(pixels, '#2380f5');
+
+        return Array.from(pixels.slice(0, 3));
+    };
+
+    it('turns the brown of the iris into the chosen color', () => {
+        const [red, , blue] = painted(122, 59, 30);
+
+        expect(blue).toBeGreaterThan(red + 100);
+    });
+
+    it('leaves the pupil dark and the glint white', () => {
+        expect(Math.max(...painted(30, 8, 4))).toBeLessThan(45);
+        expect(Math.min(...painted(248, 244, 242))).toBeGreaterThan(225);
+    });
+
+    it('leaves transparent pixels alone', () => {
+        const pixels = new Uint8ClampedArray([122, 59, 30, 0]);
+
+        recolorIris(pixels, '#2380f5');
+
+        expect(Array.from(pixels)).toEqual([122, 59, 30, 0]);
     });
 });

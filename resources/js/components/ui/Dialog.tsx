@@ -23,7 +23,8 @@ export function Dialog({ open, onClose, title, description, closeLabel, footer, 
                 <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-shade/70 backdrop-blur-sm" />
                 <DialogPrimitive.Content
                     className={cn(
-                        'ui-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border border-control-border/60 bg-linear-to-br from-panel-raised to-panel shadow-2xl shadow-shade/55',
+                        // The box itself takes the focus after a click inside it, which needs no ring.
+                        'ui-dialog fixed top-1/2 left-1/2 z-50 flex outline-none max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border border-control-border/60 bg-linear-to-br from-panel-raised to-panel shadow-2xl shadow-shade/55',
                         className,
                     )}
                 >

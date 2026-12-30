@@ -1,5 +1,16 @@
 import { operator, owner, unverified } from './environment';
-import { checkAccessibility, emailedLink, heading, signIn, signOutButton, signUp, sql, test, watch } from './support';
+import {
+    checkAccessibility,
+    emailedLink,
+    giveWorkspace,
+    heading,
+    signIn,
+    signOutButton,
+    signUp,
+    sql,
+    test,
+    watch,
+} from './support';
 import { expect } from '@playwright/test';
 
 const newAccount = (tag: string) => ({
@@ -96,6 +107,7 @@ test('recovers the password and signs the other browser out', async ({ page, bro
 });
 
 test('lands on the page that asked for the sign-in', async ({ page }) => {
+    giveWorkspace(owner.email);
     await page.goto('/');
     await heading(page, 'Bem-vindo de volta');
     await signIn(page, owner);

@@ -19,7 +19,6 @@ import (
 
 func seedEnv(overrides map[string]string) laraveltest.Option {
 	values := map[string]string{
-		"SEED_WORKSPACE_NAME":      "Oficina Central",
 		"SEED_OWNER_NAME":          "Owner",
 		"SEED_OWNER_EMAIL":         "Owner@Example.com",
 		"SEED_OWNER_PASSWORD":      "owner-password",
@@ -50,11 +49,11 @@ func TestSeedingTwiceChangesNothing(t *testing.T) {
 	client.Seed()
 
 	client.AssertDatabaseCount("users", 3)
-	client.AssertDatabaseCount("workspaces", 1)
-	client.AssertDatabaseCount("workspace_members", 2)
+	// The sample accounts start without a workspace, to go through the onboarding.
+	client.AssertDatabaseEmpty("workspaces")
+	client.AssertDatabaseEmpty("workspace_members")
 	client.AssertDatabaseHas("users", db.Values{"id": owner.ID, "password": owner.Password})
 	client.AssertDatabaseHas("users", db.Values{"email": "pending@example.com", "email_verified_at": nil})
-	client.AssertDatabaseHas("workspace_members", db.Values{"user_id": owner.ID, "role": "owner"})
 }
 
 func TestTheUnverifiedAccountIsOptional(t *testing.T) {
@@ -67,7 +66,7 @@ func TestTheUnverifiedAccountIsOptional(t *testing.T) {
 func TestSeedingNamesTheMissingValue(t *testing.T) {
 	client := tests.New(t, seedEnv(map[string]string{"SEED_OPERATOR_PASSWORD": ""}))
 
-	err := demo.SeedWorkspace(client.Context(), services.From(client.Context()).Demo)
+	err := demo.SeedAccounts(client.Context(), services.From(client.Context()).Demo)
 	if err == nil || !strings.Contains(err.Error(), "SEED_OPERATOR_PASSWORD") {
 		t.Fatalf("expected the missing variable to be named, got: %v", err)
 	}
@@ -81,7 +80,7 @@ func TestSampleAccountsAreNeverSeededInProduction(t *testing.T) {
 	settings := services.From(ctx).Demo
 
 	for _, seed := range []error{
-		demo.SeedWorkspace(ctx, settings),
+		demo.SeedAccounts(ctx, settings),
 		demo.SeedUnverifiedAccount(ctx, settings),
 	} {
 		if !errors.Is(seed, demo.ErrEnvironment) {

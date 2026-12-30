@@ -26,8 +26,8 @@ export function parseHex(hex: string): Rgb {
     return [red, green, blue];
 }
 
-export function toLch(hex: string): Lch {
-    const [r, g, b] = parseHex(hex).map(toLinear);
+export function rgbToLch(rgb: Rgb): Lch {
+    const [r, g, b] = rgb.map(toLinear);
     const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
     const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
     const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -36,6 +36,8 @@ export function toLch(hex: string): Lch {
 
     return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, bb), Math.atan2(bb, a)];
 }
+
+export const toLch = (hex: string): Lch => rgbToLch(parseHex(hex));
 
 export function lchToRgb([lightness, chroma, hue]: Lch): Rgb {
     const linear = (strength: number) => {

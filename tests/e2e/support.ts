@@ -47,6 +47,15 @@ export function sql(statement: string) {
     execFileSync(psql, [databaseURL, '-v', 'ON_ERROR_STOP=1', '-qc', statement]);
 }
 
+/** Nothing creates a workspace from the screen yet, so a journey that needs a member writes one. */
+export function giveWorkspace(email: string) {
+    sql(
+        `with created as (insert into workspaces (name, created_at, updated_at) values ('End to end', now(), now()) returning id) ` +
+            `insert into workspace_members (workspace_id, user_id, role, created_at, updated_at) ` +
+            `select created.id, users.id, 'owner', now(), now() from created, users where users.email = '${email}'`,
+    );
+}
+
 export const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name })).toBeVisible();
 
 /** Fails on any serious or critical accessibility violation of the screen as it is now. */

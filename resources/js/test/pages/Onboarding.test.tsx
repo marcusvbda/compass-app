@@ -36,11 +36,15 @@ function warnsOnUnload() {
 }
 
 async function open() {
-    const user = userEvent.setup();
+    // No pause between keystrokes: with every worker busy, the longer journeys neared the time limit.
+    const user = userEvent.setup({ delay: null });
     renderPage(<Onboarding />);
 
     return user;
 }
+
+const swatch = (group: string, color: string) =>
+    within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: color });
 
 async function toSecondStep(user: ReturnType<typeof userEvent.setup>) {
     await user.type(workspaceName(), 'Agência Exemplo');
@@ -108,7 +112,8 @@ describe('Onboarding', () => {
         await user.clear(maestroName());
         await user.type(maestroName(), 'Nina');
         await user.click(screen.getByRole('radio', { name: 'Triângulo' }));
-        await user.click(screen.getByRole('radio', { name: 'Azul' }));
+        await user.click(swatch('Cor do maestro', 'Azul'));
+        await user.click(swatch('Cor dos olhos', 'Verde'));
         await user.click(screen.getByRole('radio', { name: 'Brincalhão' }));
         expect(screen.getByText(/Prometo não desafinar/)).toBeInTheDocument();
 
@@ -122,8 +127,42 @@ describe('Onboarding', () => {
         await title('Escolha o nome do seu maestro');
         expect(maestroName()).toHaveValue('Nina');
         expect(screen.getByRole('radio', { name: 'Triângulo' })).toBeChecked();
-        expect(screen.getByRole('radio', { name: 'Azul' })).toBeChecked();
+        expect(swatch('Cor do maestro', 'Azul')).toBeChecked();
+        expect(swatch('Cor dos olhos', 'Verde')).toBeChecked();
         expect(screen.getByRole('radio', { name: 'Brincalhão' })).toBeChecked();
+    });
+
+    it('changes only what the maestro says with the tone of voice', async () => {
+        const user = await open();
+        await toSecondStep(user);
+        const character = () => document.querySelector('.onboarding-character')!.innerHTML;
+        const before = character();
+
+        for (const [tone, line] of [
+            ['Mais sério', /Três itens aguardam a sua aprovação/],
+            ['Brincalhão', /Prometo não desafinar/],
+        ] as const) {
+            await user.click(screen.getByRole('radio', { name: tone }));
+            expect(screen.getByText(line)).toBeInTheDocument();
+            expect(character()).toBe(before);
+        }
+    });
+
+    it('repaints only the irises of the maestro with the eye color', async () => {
+        const user = await open();
+        await toSecondStep(user);
+        const irises = () =>
+            [...document.querySelectorAll('.onboarding-character [data-part="pupil"]')].map((pupil) =>
+                pupil.getAttribute('data-color'),
+            );
+        const theme = document.documentElement.getAttribute('style');
+        expect(irises()).toEqual([null, null]);
+
+        await user.click(swatch('Cor dos olhos', 'Azul'));
+
+        expect(irises()).toEqual(['#2380f5', '#2380f5']);
+        expect(document.documentElement.getAttribute('style')).toBe(theme);
+        expect(document.querySelectorAll('.onboarding-character canvas')).toHaveLength(2);
     });
 
     it('returns through the stepper, and through the browser, without losing anything', async () => {
@@ -269,7 +308,10 @@ describe('Onboarding', () => {
         await within(dialog).findByRole('slider', { name: 'Tamanho' });
         const size = () => within(dialog).getByRole('slider', { name: 'Tamanho' });
         fireEvent.keyDown(size(), { key: 'ArrowRight' });
-        expect(size()).toHaveAttribute('aria-valuenow', '95');
+        expect(size()).toHaveAttribute('aria-valuenow', '105');
+        const spacing = () => within(dialog).getByRole('slider', { name: 'Distância' });
+        fireEvent.keyDown(spacing(), { key: 'ArrowLeft' });
+        expect(spacing()).toHaveAttribute('aria-valuenow', '-5');
 
         await user.click(within(dialog).getByRole('button', { name: 'Usar este mascote' }));
         expect(screen.getByRole('radio', { name: 'Seu próprio' })).toBeChecked();
