@@ -4,6 +4,34 @@ React, state, UI, and localization standards. Server and database rules are in [
 
 Read each library's current documentation before using it. For drag-and-drop, use `@dnd-kit/react`, not the legacy `@dnd-kit/core` packages.
 
+## React
+
+The project uses React 19 with the React Compiler, enabled for every component through the Vite build.
+
+### Memoization
+
+- The compiler memoizes. Do not write `useMemo`, `useCallback`, or `React.memo` by hand.
+- A manual memo is allowed only for a measured problem the compiler does not solve, with a comment that says why.
+- Follow the Rules of React: components and hooks are pure, props and state are never mutated, and refs are not read or written during render. The compiler silently skips code that breaks these rules.
+- Do not opt a component out with `"use no memo"` without a comment that says why and what removes it.
+
+### Effects
+
+`useEffect` synchronizes with a system outside React: a browser API, a subscription, a timer, or a third-party widget. Nothing else needs it, and the compiler does not remove the need to follow this rule.
+
+| Instead of an effect that | Do this |
+| --- | --- |
+| Copies props or state into other state | Compute it during render |
+| Reacts to a user action | Run the logic in the event handler |
+| Resets state when a prop changes | Give the component a `key` |
+| Loads data | Use React Query |
+| Reacts to a mutation finishing | Use the mutation's `onSuccess` or `onError` |
+| Reads a value from an external store | Use `useSyncExternalStore` or the library's hook |
+
+Put a necessary effect inside a named hook, and clean up everything it starts.
+
+Prefer React 19 APIs over older patterns: `ref` as a normal prop instead of `forwardRef`, and `use` to read context.
+
 ## Where state lives
 
 | State | Owner |
@@ -47,6 +75,18 @@ export const documentKeys = {
 - While `mutation.isPending`, disable the affected control and show loading. Do not keep a parallel `isLoading` state.
 - Block in proportion: the button, form, card, or row. Do not freeze the screen.
 - Update optimistically only when it is safe and reversible: cancel related queries, snapshot, apply, roll back on error, and tell the user why it failed.
+
+## Forms
+
+Every form is validated with a Zod schema before its mutation runs.
+
+- Define one schema per form, in its feature, and derive the form's type from it with `z.infer`. Do not declare the same shape twice.
+- Do not write field checks by hand in a component or a hook.
+- Error messages are translation keys from the dictionary, never literal text.
+- Show client errors and server `422` errors in the same place, on the field they belong to.
+- Client validation is for the user's benefit and is never a control. The server validates every input again ([security.md](security.md#input)).
+- Keep limits such as lengths equal to the server's, and cover each one with a test on both sides.
+- Do not add a form library without justifying it. A schema and component state cover ordinary forms.
 
 ## Realtime
 

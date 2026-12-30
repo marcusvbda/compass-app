@@ -16,9 +16,10 @@ These files contain engineering standards only. Product behavior and business ru
 ## Stack
 
 - One Go monolith built on **Laravel for Go** (`go.laravel.com`). It is not Laravel PHP, not Laravel for Rust, and not a PHP application with a separate Go service.
-- Inertia, React, TypeScript, Tailwind CSS, and Vite, on the latest stable versions compatible with the installed framework.
+- Inertia, React 19 with the React Compiler, TypeScript, Tailwind CSS, and Vite, on the latest stable versions compatible with the installed framework.
 - PostgreSQL in production.
 - React Query for server state, Zustand for client UI state only.
+- Zod for every form's validation, in addition to server validation.
 - Motion (`motion/react`), dnd-kit, Lucide, and Radix Primitives under our own visual components.
 - WebSocket for realtime.
 

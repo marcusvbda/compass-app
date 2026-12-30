@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+!.env.testing
+.DS_Store
+
+# Local planning documents
+/docs/plans/
