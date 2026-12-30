@@ -11,8 +11,6 @@ export interface Expression {
     tempo: number;
     /** How far the eyes stay closed: 0 open, 1 closed. */
     lid: number;
-    /** The same, for the eye on the right alone. */
-    wink: number;
     /** Where the eyes rest (x, y), and how much (w), while there is no pointer to follow. */
     lookX: number;
     lookY: number;
@@ -27,7 +25,6 @@ const conducting: Expression = {
     energy: 1,
     tempo: 1,
     lid: 0,
-    wink: 0,
     lookX: 0,
     lookY: 0,
     lookW: 0,
@@ -57,12 +54,8 @@ export const moods = {
     }),
     /** Still and watching the form. */
     attentive: expression({ energy: 0.35, lookX: 1, lookY: 0.1, lookW: 1, tilt: 6, baton: 12 }),
-    /** Eyes shut while a password is typed. */
-    discreet: expression({ energy: 0.2, tempo: 0.6, lid: 1, tilt: -7, rightArm: 22, baton: 40, leftArm: 8 }),
     /** Baton and hand up, bouncing. */
     cheerful: expression({ energy: 1.7, tempo: 1.6, lookY: -0.6, lookW: 1, rightArm: -16, baton: -10, leftArm: -42 }),
-    /** One eye shut, baton up: it is on its way. */
-    winking: expression({ energy: 0.5, wink: 1, lookX: 0.8, lookW: 1, tilt: 9, baton: -12 }),
     /** Heavy eyelids, eyes down, baton dropped. */
     downcast: expression({
         energy: 0.15,
@@ -99,6 +92,8 @@ export interface Point {
 export interface MotionState {
     /** Seconds since the character appeared, not counting pauses. */
     time: number;
+    /** The conducting's phase, in radians. */
+    beat: number;
     /** Where the eyes look (x, y) and how much (w), with the values they ease towards. */
     gaze: Point & { w: number; tx: number; ty: number; tw: number };
     lean: Point;
@@ -112,6 +107,7 @@ export interface MotionState {
 export function initialState(): MotionState {
     return {
         time: 0,
+        beat: 0,
         gaze: { x: 0, y: 0, w: 0, tx: 0, ty: 0, tw: 0 },
         lean: { x: 0, y: 0 },
         lid: 0,
@@ -141,8 +137,13 @@ function blink(state: MotionState, dt: number, random: () => number) {
     return { blink: t, lid: closed, nextBlinkAt };
 }
 
-/** The state `dt` seconds later. */
-export function advance(state: MotionState, dt: number, random: () => number = Math.random): MotionState {
+/** The state `dt` seconds later, conducting at `tempo`. */
+export function advance(
+    state: MotionState,
+    dt: number,
+    tempo: number,
+    random: () => number = Math.random,
+): MotionState {
     const time = state.time + dt;
     const ease = (rate: number) => 1 - Math.exp(-dt * rate);
     const { gaze, lean } = state;
@@ -152,6 +153,8 @@ export function advance(state: MotionState, dt: number, random: () => number = M
 
     return {
         time,
+        // Added up step by step: `time * tempo` would leap whenever the tempo changes.
+        beat: state.beat + ((dt * 2 * Math.PI) / 2.3) * tempo, // one two-beat bar every 2.3 s
         gaze: { ...gaze, x, y, w },
         lean: { x: lean.x + (x * w - lean.x) * ease(4), y: lean.y + (y * w - lean.y) * ease(4) },
         ...blink({ ...state, time }, dt, random),
@@ -206,7 +209,7 @@ export function computePose(state: MotionState, { expression = conducting, enter
 
     const live = still ? 0 : entering ? Math.min(1, Math.max(0, (t - 0.45) / 0.9)) : 1;
     const strength = expression.energy * live;
-    const beat = ((t * 2 * Math.PI) / 2.3) * expression.tempo; // one two-beat bar every 2.3 s
+    const beat = still ? 0 : state.beat;
     const bob = Math.sin(beat - 0.5) * strength;
     const breath = Math.sin(t * 1.9) * live;
     const lean = still ? { x: 0, y: 0 } : state.lean;
@@ -239,7 +242,7 @@ export function computePose(state: MotionState, { expression = conducting, enter
         rightFoot: turn(-1.6 * Math.sin(beat - 1.1) * strength),
         eyes: eyes.map(({ rest, size }, index) => ({
             pupil: `translate(${(((offsets[index][0] - rest[0]) / size[0]) * 100).toFixed(2)}%,${(((offsets[index][1] - rest[1]) / size[1]) * 100).toFixed(2)}%)`,
-            lid: `translateY(${((Math.max(lid, index * expression.wink) - 1) * 100).toFixed(2)}%)`,
+            lid: `translateY(${((lid - 1) * 100).toFixed(2)}%)`,
         })),
     };
 }

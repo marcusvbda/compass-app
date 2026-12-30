@@ -78,8 +78,8 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, mood: Mood
 
         const tick = ({ delta }: FrameData) => {
             const dt = Math.min(0.05, Math.max(0, delta / 1000));
-            state.current = advance(state.current, dt);
             expression.current = easeExpression(expression.current, moods[mood], dt);
+            state.current = advance(state.current, dt, expression.current.tempo);
             write(computePose(state.current, { expression: expression.current, entering: true, still: false }));
         };
 

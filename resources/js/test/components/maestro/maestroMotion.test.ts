@@ -20,18 +20,21 @@ const noBlinkRandom = () => 0.5;
 function run(state = initialState(), seconds: number, random = noBlinkRandom) {
     const lids: number[] = [];
     for (let elapsed = 0; elapsed < seconds; elapsed += 1 / 60) {
-        state = advance(state, 1 / 60, random);
+        state = advance(state, 1 / 60, 1, random);
         lids.push(state.lid);
     }
 
     return { state, lids };
 }
 
+const degrees = (transform: string) => Number.parseFloat(transform.slice('rotate('.length));
+
 describe('computePose', () => {
     it.each(prototypePoses)('matches the prototype at %j', ({ input, written }) => {
         const state = {
             ...initialState(),
             time: input.time,
+            beat: (input.time * 2 * Math.PI) / 2.3,
             lean: input.lean ?? { x: 0, y: 0 },
             gaze: { x: 0, y: 0, w: 0, tx: 0, ty: 0, tw: 0, ...input.gaze },
             lid: input.lid ?? 0,
@@ -56,19 +59,6 @@ describe('computePose', () => {
             'pupil1.transform': pose.eyes[1].pupil,
             'lid1.transform': pose.eyes[1].lid,
         }).toEqual(written);
-    });
-
-    const rest = (mood: Mood, time = 4) =>
-        computePose({ ...initialState(), time }, { expression: moods[mood], entering: false, still: false });
-    const degrees = (transform: string) => Number.parseFloat(transform.slice('rotate('.length));
-
-    it('keeps the eyes shut when discreet, and open when conducting', () => {
-        expect(rest('discreet').eyes.map((eye) => eye.lid)).toEqual(['translateY(0.00%)', 'translateY(0.00%)']);
-        expect(rest('conducting').eyes[0].lid).toBe('translateY(-100.00%)');
-    });
-
-    it('winks with one eye only', () => {
-        expect(rest('winking').eyes.map((eye) => eye.lid)).toEqual(['translateY(-100.00%)', 'translateY(0.00%)']);
     });
 
     it('holds its expression when movement is reduced', () => {
@@ -125,9 +115,26 @@ describe('advance', () => {
     it('does not change the state it is given', () => {
         const state = initialState();
 
-        advance(state, 0.05);
+        advance(state, 0.05, 1);
 
         expect(state).toEqual(initialState());
+    });
+
+    it('keeps the arms moving smoothly when the tempo changes long after it appeared', () => {
+        let { state } = run(initialState(), 60);
+        let expression = moods.conducting;
+        const arm = () => degrees(computePose(state, { expression, entering: false, still: false }).rightArm);
+        let previous = arm();
+
+        for (const mood of [moods.eager, moods.pensive, moods.conducting]) {
+            for (let frame = 0; frame < 60; frame++) {
+                expression = easeExpression(expression, mood, 1 / 60);
+                state = advance(state, 1 / 60, expression.tempo, noBlinkRandom);
+
+                expect(Math.abs(arm() - previous)).toBeLessThan(3);
+                previous = arm();
+            }
+        }
     });
 
     it('blinks after 1.8 seconds, closing fully and opening again', () => {
