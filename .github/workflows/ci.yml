@@ -41,6 +41,7 @@ jobs:
             - run: test -z "$(gofmt -l .)"
             - run: go vet ./...
             - run: go test -race ./...
+            - run: ./scripts/check-go-coverage.sh
 
     frontend:
         runs-on: ubuntu-latest

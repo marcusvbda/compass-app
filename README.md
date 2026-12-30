@@ -46,6 +46,7 @@ Back up with `pg_dump -Fc -f compass.dump "$DATABASE_URL"`. Restore into an empt
 gofmt -l .
 go vet ./...
 go test ./...
+./scripts/check-go-coverage.sh
 npm run check
 npm run types:check
 npm run test

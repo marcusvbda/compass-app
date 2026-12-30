@@ -7,6 +7,9 @@ Security is a product and engineering requirement from the first commit, not a f
 - Use the framework's session authentication. Do not build your own.
 - Session cookies are `HttpOnly`, `Secure` in production, and use an appropriate `SameSite`.
 - Keep CSRF protection on for `web` routes. Exempt only endpoints that authenticate another way, such as a signed webhook. `GET` requests never change data, because CSRF protection does not check them.
+- A link in an email that changes something opens a page with a button, and the button posts the token. Mail scanners open links, so the `GET` spends nothing.
+- A token in a URL path is masked in logs (`observability.Redact`), and its page sends `Referrer-Policy: no-referrer`. Add a new token path to both.
+- Sign-up, resend, and password recovery answer the same way whether or not the account exists. Test status, headers, and body.
 - Regenerate the session on login and invalidate it on logout.
 
 ## Authorization
