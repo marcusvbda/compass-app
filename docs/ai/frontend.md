@@ -66,11 +66,12 @@ export const documentKeys = {
 ## Writing data
 
 - Every POST, PUT, PATCH, and DELETE goes through `useMutation`, in a feature hook. This includes forms, file uploads, login, and logout. Do not write with Inertia's `<Form>`, `useForm`, `router.post`, or a `<Link>` that changes data.
-- Mutations call session-authenticated `web` routes through one shared request client, which:
+- Mutations call session-authenticated `web` routes through `send` in `lib/http.ts`, the only caller of `fetch`. It:
   - sends `Accept: application/json`, so a validation failure returns `422` with `errors` by field instead of a redirect;
   - sends the `XSRF-TOKEN` cookie's value in the `X-XSRF-TOKEN` header, read at request time because the token changes on login and logout;
   - sends `X-Socket-ID` when Echo is connected, so the server can skip the tab that made the change.
 - Handlers for mutations return JSON or no content, not a redirect.
+- To open another page from `onSuccess`, return `visit` from `lib/visit.ts`, so the control stays blocked until the page arrives.
 - On success, update or invalidate the affected queries. If Inertia props own the data, do a partial reload of only those props.
 - While `mutation.isPending`, disable the affected control and show loading. Do not keep a parallel `isLoading` state.
 - Block in proportion: the button, form, card, or row. Do not freeze the screen.
@@ -81,6 +82,7 @@ export const documentKeys = {
 Every form is validated with a Zod schema before its mutation runs.
 
 - Define one schema per form, in its feature, and derive the form's type from it with `z.infer`. Do not declare the same shape twice.
+- `useValidatedForm` in `lib/` holds the values and errors and focuses the first invalid field. `RequestError` explains a failure that belongs to no field.
 - Do not write field checks by hand in a component or a hook.
 - Error messages are translation keys from the dictionary, never literal text.
 - Show client errors and server `422` errors in the same place, on the field they belong to.
@@ -150,5 +152,5 @@ Every important screen handles all of these:
   - Its locale and file name are `pt_BR` and `lang/pt_BR.json`; HTML and `Intl` use `pt-BR`.
   - Its guide uses English sentences as keys. Use semantic keys for our own text, and keep the published sentence keys for the framework's built-in messages, because the framework looks them up that way.
   - A missing semantic key is shown to the user as the raw key, so test that every key in use exists.
-- The framework provides no frontend dictionary. Choose one approach when the frontend is created, and use only that one.
+- The frontend uses i18next, with its dictionary in `resources/js/i18n/pt-BR.json`. Keys are typed, so an unknown one fails the type check.
 - Format dates, numbers, currency, and plurals by locale. Time zone is a separate setting, never derived from the locale.

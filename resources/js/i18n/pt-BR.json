@@ -40,6 +40,127 @@
                     "second": "decisões"
                 }
             }
+        },
+        "backToLogin": "Voltar para o login",
+        "logout": "Sair",
+        "fields": {
+            "name": "Nome",
+            "email": "E-mail",
+            "emailPlaceholder": "voce@empresa.com.br",
+            "password": "Senha",
+            "passwordPlaceholder": "•••••••",
+            "passwordConfirmation": "Confirme a senha",
+            "passwordHint_one": "Pelo menos {{count}} caractere.",
+            "passwordHint_many": "Pelo menos {{count}} caracteres.",
+            "passwordHint_other": "Pelo menos {{count}} caracteres.",
+            "showPassword": "Mostrar senha",
+            "hidePassword": "Ocultar senha"
+        },
+        "login": {
+            "eyebrow": "Acesso seguro",
+            "title": "Bem-vindo de volta",
+            "description": "Entre com seu e-mail para continuar.",
+            "remember": "Manter conectado",
+            "forgot": "Esqueci minha senha",
+            "submit": "Entrar",
+            "noAccount": "Ainda não tem conta?",
+            "createAccount": "Criar conta",
+            "note": "Protegido por criptografia e controle de acesso.",
+            "unverified": "Confirme seu e-mail para entrar.",
+            "resend": "Reenviar confirmação"
+        },
+        "register": {
+            "eyebrow": "Nova conta",
+            "title": "Crie sua conta",
+            "description": "Leva menos de um minuto.",
+            "submit": "Criar conta",
+            "hasAccount": "Já tem uma conta?",
+            "signIn": "Entrar"
+        },
+        "verifyNotice": {
+            "eyebrow": "Confirmação de e-mail",
+            "title": "Confira seu e-mail",
+            "sent": "Abra o link de confirmação enviado para {{email}}. Se não encontrar, peça um novo.",
+            "unknown": "Informe seu e-mail para receber um novo link de confirmação.",
+            "resend": "Reenviar e-mail",
+            "wait_one": "Reenviar em {{count}} segundo",
+            "wait_many": "Reenviar em {{count}} segundos",
+            "wait_other": "Reenviar em {{count}} segundos",
+            "resent": "Pedido recebido. Se houver uma conta aguardando confirmação, o link chega em instantes."
+        },
+        "verifyEmail": {
+            "eyebrow": "Confirmação de e-mail",
+            "confirm": "Confirmar e-mail",
+            "requestNew": "Enviar um novo link",
+            "valid": {
+                "title": "Confirme seu e-mail",
+                "description": "Clique no botão para liberar sua conta."
+            },
+            "confirmed": {
+                "title": "E-mail confirmado",
+                "description": "Sua conta está pronta. Entre para continuar."
+            },
+            "expired": {
+                "title": "Este link expirou",
+                "description": "Peça um novo link para confirmar seu e-mail."
+            },
+            "invalid": {
+                "title": "Este link não vale mais",
+                "description": "Ele pode ter sido substituído por um mais recente. Peça um novo para continuar."
+            }
+        },
+        "forgotPassword": {
+            "eyebrow": "Recuperar acesso",
+            "title": "Esqueceu a senha?",
+            "description": "Informe seu e-mail e enviaremos um link para criar uma nova.",
+            "submit": "Enviar link"
+        },
+        "forgotPasswordSent": {
+            "title": "Confira seu e-mail",
+            "description": "Se existir uma conta com esse endereço, o link para criar uma nova senha chega em instantes. Ele vale por 60 minutos.",
+            "again": "Tentar com outro e-mail"
+        },
+        "resetPassword": {
+            "title": "Crie uma nova senha",
+            "description": "Para a conta {{email}}.",
+            "submit": "Salvar nova senha",
+            "invalid": {
+                "title": "Este link não vale mais",
+                "description": "Ele expirou ou já foi usado. Peça um novo para criar sua senha.",
+                "requestNew": "Pedir um novo link"
+            }
+        },
+        "passwordUpdated": {
+            "title": "Senha atualizada",
+            "description": "Encerramos as sessões abertas. Entre com a nova senha."
+        }
+    },
+    "request": {
+        "throttled_one": "Muitas tentativas. Tente novamente em {{count}} segundo.",
+        "throttled_many": "Muitas tentativas. Tente novamente em {{count}} segundos.",
+        "throttled_other": "Muitas tentativas. Tente novamente em {{count}} segundos.",
+        "expired": "Sua sessão expirou. Recarregue a página para continuar.",
+        "reload": "Recarregar página",
+        "unexpected": "Não foi possível concluir. Verifique sua conexão e tente novamente."
+    },
+    "validation": {
+        "name": {
+            "required": "Informe seu nome.",
+            "max": "Use no máximo 120 caracteres."
+        },
+        "email": {
+            "required": "Informe seu e-mail.",
+            "format": "Confira o e-mail. Exemplo: voce@empresa.com.br",
+            "max": "Use no máximo 254 caracteres."
+        },
+        "password": {
+            "required": "Informe sua senha.",
+            "min": "Use pelo menos 10 caracteres.",
+            "max": "Senha longa demais. Use uma mais curta."
+        },
+        "passwordConfirmation": {
+            "required": "Repita a senha.",
+            "mismatch": "As senhas não são iguais."
         }
     }
 }

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/lang"
 	"go.laravel.com/validation"
@@ -32,7 +33,9 @@ func (f *form) Rules() validation.Rules {
 }
 
 // Create renders the sign-in screen.
-func Create(*web.Request) *web.Response {
+func Create(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: lang.Get(r, "title.login")})
+
 	return inertia.Render("Auth/Login")
 }
 

@@ -57,7 +57,12 @@ func Options() laravel.Options {
 			})
 		},
 		Password: rule.Password.Min(10),
-		LogHandler: func(next slog.Handler, _ *config.Env) (slog.Handler, error) {
+		LogHandler: func(next slog.Handler, env *config.Env) (slog.Handler, error) {
+			// Locally the log mailer is how a developer gets a link.
+			if env.String("APP_ENV", "production") == "local" {
+				return observability.Redact(next, "mail logged"), nil
+			}
+
 			return observability.Redact(next), nil
 		},
 		Configure:    configure,
