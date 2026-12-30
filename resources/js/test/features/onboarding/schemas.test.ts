@@ -5,10 +5,14 @@ const workspace = { name: 'Agência', color: '#ff7a1a', about: '' };
 const maestro = {
     name: 'Tom',
     shape: 'ball',
-    color: '#ff7a1a',
     eyeColor: '#7a3b1e',
     tone: 'light',
     own: null,
+    eyes: {
+        fox: { x: 0, y: 0, scale: 1, spread: 0 },
+        chameleon: { x: 0, y: 0, scale: 1, spread: 0 },
+        own: { x: 0, y: 0, scale: 1, spread: 0 },
+    },
 } as const;
 
 /** The first message of each field, as the screen shows it. */

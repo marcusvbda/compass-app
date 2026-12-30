@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Stepper } from '@/components/ui/Stepper';
 import { useLogout } from '@/features/auth/useLogout';
+import { initialEyes } from '@/features/onboarding/eyePlacement';
 import { MaestroStep } from '@/features/onboarding/MaestroStep';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import {
@@ -45,10 +46,10 @@ export default function Onboarding() {
         maestro: {
             name: t('onboarding.maestro.defaultName'),
             shape: 'ball',
-            color: defaultAccent,
             eyeColor: defaultEyeColor,
             tone: 'light',
             own: null,
+            eyes: initialEyes,
         } as MaestroValues,
     }));
     const workspace = useValidatedForm(workspaceSchema, initial.workspace);
@@ -141,6 +142,7 @@ export default function Onboarding() {
                                     step={step}
                                     accent={workspace.values.color}
                                     maestro={maestro.values}
+                                    onEyes={(eyes) => maestro.set('eyes', eyes)}
                                     name={maestroName}
                                     line={
                                         step === 'workspace'

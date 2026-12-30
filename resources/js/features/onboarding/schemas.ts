@@ -5,7 +5,7 @@ import { z } from 'zod';
 // yet, because the wizard sends nothing.
 export const limits = { workspaceNameMin: 2, workspaceNameMax: 120, about: 2000, maestroName: 40 };
 
-export const shapeNames = ['ball', 'triangle', 'square', 'own'] as const;
+const shapeNames = ['ball', 'fox', 'chameleon', 'own'] as const;
 export const toneNames = ['serious', 'light', 'playful'] as const;
 
 const message = (key: ParseKeys) => key;
@@ -27,9 +27,11 @@ export const workspaceSchema = z.object({
 });
 
 const ownShape = z.object({
-    markup: z.string().min(1),
-    eyes: z.object({ x: z.number(), y: z.number(), scale: z.number().positive(), spread: z.number() }),
+    image: z.string().startsWith('data:image/png;base64,'),
+    skin: color,
 });
+
+const eyePlacement = z.object({ x: z.number(), y: z.number(), scale: z.number().positive(), spread: z.number() });
 
 export const maestroSchema = z
     .object({
@@ -39,10 +41,11 @@ export const maestroSchema = z
             .min(1, message('validation.maestroName.required'))
             .refine((value) => characters(value) <= limits.maestroName, message('validation.maestroName.max')),
         shape: z.enum(shapeNames),
-        color,
         eyeColor: color,
         tone: z.enum(toneNames),
         own: ownShape.nullable(),
+        // Kept for each shape, so that trying another one does not undo the work.
+        eyes: z.object({ fox: eyePlacement, chameleon: eyePlacement, own: eyePlacement }),
     })
     .refine((values) => values.shape !== 'own' || values.own !== null, {
         path: ['shape'],

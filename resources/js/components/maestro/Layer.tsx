@@ -24,7 +24,7 @@ function load(source: string) {
 export interface LayerProps {
     source: string;
     style: CSSProperties;
-    /** Another color than the artwork's orange. */
+    /** A color to repaint the piece in. */
     color?: string;
     /** How many pixels the canvas of a repainted layer has. */
     width: number;
@@ -34,7 +34,7 @@ export interface LayerProps {
 }
 
 /** One piece of the artwork: the image as drawn, or repainted on a canvas. */
-export function Layer({ source, style, color, width, height, surface = 'piece', part }: LayerProps) {
+export function Layer({ source, style, color, width, height, surface = 'lid', part }: LayerProps) {
     const canvas = useRef<HTMLCanvasElement>(null);
 
     // Draws on the canvas, which React does not manage.

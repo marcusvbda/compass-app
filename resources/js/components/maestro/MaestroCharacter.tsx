@@ -1,10 +1,8 @@
 import { type CSSProperties, type ReactNode, useRef } from 'react';
 import armLeft from '@/components/maestro/assets/arm-left.webp?no-inline';
 import armRight from '@/components/maestro/assets/arm-right.webp?no-inline';
-import batonImage from '@/components/maestro/assets/baton.webp?no-inline';
-import bodyFront from '@/components/maestro/assets/body-front.webp?no-inline';
-import bodySquare from '@/components/maestro/assets/body-square.webp?no-inline';
-import bodyTriangle from '@/components/maestro/assets/body-triangle.webp?no-inline';
+import ballEyelidLeft from '@/components/maestro/assets/ball-eyelid-left.webp?no-inline';
+import ballEyelidRight from '@/components/maestro/assets/ball-eyelid-right.webp?no-inline';
 import body from '@/components/maestro/assets/body.webp?no-inline';
 import eyeLeft from '@/components/maestro/assets/eye-left.webp?no-inline';
 import eyeRight from '@/components/maestro/assets/eye-right.webp?no-inline';
@@ -18,19 +16,19 @@ import pupilLeft from '@/components/maestro/assets/pupil-left.webp?no-inline';
 import pupilRight from '@/components/maestro/assets/pupil-right.webp?no-inline';
 import { Layer } from '@/components/maestro/Layer';
 import type { Mood } from '@/components/maestro/maestroMotion';
+import { type Artwork, type BuiltInShape, mascots } from '@/components/maestro/mascots';
 import {
     anchors,
+    ballEyes,
     type Box,
     boxes,
-    type BuiltInShape,
     canvas,
     type EyePlacement,
     front,
     ownShape,
-    shapes,
 } from '@/components/maestro/maestroRig';
 import { useMaestroMotion } from '@/components/maestro/useMaestroMotion';
-import { defaultAccent, defaultEyeColor } from '@/lib/accent';
+import { artworkEyeColor, defaultEyeColor } from '@/lib/accent';
 import { cn } from '@/lib/cn';
 
 const whole: Box = [0, 0, canvas.width, canvas.height];
@@ -50,27 +48,11 @@ const pivot = ([x, y]: readonly [number, number]) => `${(x / canvas.width) * 100
 const shift = ([x, y]: readonly [number, number], scale = 1) =>
     `translate(${(x / canvas.width) * 100}%,${(y / canvas.height) * 100}%)${scale === 1 ? '' : ` scale(${scale})`}`;
 
-const bodies: Record<BuiltInShape, string> = { ball: body, triangle: bodyTriangle, square: bodySquare };
-
-/** Canvas pixels of a repainted layer per unit of the artwork. */
+/** Canvas pixels of a repainted eyelid per unit of the artwork. */
 const detail = { full: 0.6, miniature: 0.22 };
 
-interface Paint {
-    color: string | undefined;
-    scale: number;
-}
-
-function piece(source: string, box: Box, { color, scale }: Paint, smooth = false) {
-    return (
-        <Layer
-            source={source}
-            style={place(box)}
-            color={color}
-            width={Math.round(box[2] * scale)}
-            height={Math.round(box[3] * scale)}
-            surface={smooth ? 'smooth' : 'piece'}
-        />
-    );
+function piece(source: string, box: Box) {
+    return <img src={source} alt="" draggable={false} style={place(box)} />;
 }
 
 interface JointProps {
@@ -105,13 +87,17 @@ interface EyeProps {
     lidBox: Box;
     /** How the eye looks before the first frame. */
     pose: { pupil: string; lid: string };
-    /** The lid is the body's color; the eye itself keeps its own. */
-    paint: Paint;
+    /** A color to repaint the lid in, to match the body around the eye. */
+    skin: string | undefined;
+    /** Canvas pixels of the repainted lid per unit of the artwork. */
+    detail: number;
     /** A color in place of the iris's brown. */
     iris: string | undefined;
 }
 
-function Eye({ white, whiteBox, pupil, pupilBox, mask, maskBox, lid, lidBox, pose, paint, iris }: EyeProps) {
+function Eye(props: EyeProps) {
+    const { white, whiteBox, pupil, pupilBox, mask, maskBox, lid, lidBox, pose, skin, detail, iris } = props;
+
     return (
         <>
             <img src={white} alt="" draggable={false} style={place(whiteBox)} />
@@ -131,34 +117,28 @@ function Eye({ white, whiteBox, pupil, pupilBox, mask, maskBox, lid, lidBox, pos
                     source={lid}
                     part="lid"
                     style={{ ...place(lidBox, maskBox), transform: pose.lid }}
-                    color={paint.color}
-                    width={Math.round(lidBox[2] * paint.scale)}
-                    height={Math.round(lidBox[3] * paint.scale)}
+                    color={skin}
+                    width={Math.round(lidBox[2] * detail)}
+                    height={Math.round(lidBox[3] * detail)}
                 />
             </div>
         </>
     );
 }
 
-/** A person's own drawing, standing in for the body, with the system's eyes. */
-export interface OwnArtwork {
-    /** An image address. A drawing is never part of the page's markup. */
-    source: string;
-    eyes: EyePlacement;
-}
-
 interface MaestroCharacterProps {
     mood?: Mood;
     shape?: BuiltInShape;
-    /** A `#rrggbb` color in place of the orange. */
-    color?: string;
-    /** A `#rrggbb` color in place of the eyes' brown. */
+    /** A `#rrggbb` color for the eyes. */
     eyeColor?: string;
-    /** The sign-in's three-quarter view with the baton. Without it the character faces front. */
-    baton?: boolean;
+    /** The sign-in's arrival, with the right hand conducting. */
+    conducts?: boolean;
     /** One frozen pose at a small size, for a choice between shapes. */
     still?: boolean;
-    own?: OwnArtwork;
+    /** A person's own drawing, in place of the shape. */
+    own?: Artwork;
+    /** Where to put the eyes, in place of where the drawing has them. */
+    eyes?: EyePlacement;
     className?: string;
 }
 
@@ -166,31 +146,27 @@ interface MaestroCharacterProps {
 export function MaestroCharacter({
     mood = 'conducting',
     shape = 'ball',
-    color,
-    eyeColor,
-    baton: withBaton = true,
+    eyeColor = defaultEyeColor,
+    conducts = true,
     still = false,
     own,
+    eyes,
     className,
 }: MaestroCharacterProps) {
     const root = useRef<HTMLDivElement>(null);
-    // The artwork is drawn in the theme's orange, which needs no repainting.
-    const tint = color && color.toLowerCase() !== defaultAccent ? color.toLowerCase() : undefined;
-    const paint: Paint = { color: tint, scale: still ? detail.miniature : detail.full };
-    const iris = eyeColor && eyeColor.toLowerCase() !== defaultEyeColor ? eyeColor.toLowerCase() : undefined;
+    // The one drawing that stands in for the body and limbs, when there is one.
+    const art = own ?? (shape === 'ball' ? undefined : mascots[shape]);
+    // The ball's lids are cut from its own fur. A drawing takes the plain ones, in its color.
+    const [lidLeft, lidRight] = art ? [eyelidLeft, eyelidRight] : [ballEyelidLeft, ballEyelidRight];
+    const lids = { skin: art?.skin, detail: still ? detail.miniature : detail.full };
+    const iris = eyeColor.toLowerCase() === artworkEyeColor ? undefined : eyeColor.toLowerCase();
     const pose = useMaestroMotion(root, mood, {
-        baton: withBaton,
+        conducts,
         still,
-        parts: `${own ? 'own' : shape}:${tint ? 'tinted' : 'original'}:${iris ? 'tinted' : 'original'}`,
+        parts: `${own ? 'own' : shape}:${iris ? 'tinted' : 'original'}`,
     });
-    const form = shapes[shape];
-    // The ball's artwork has the eyes' rims painted where the sign-in puts them. The front view
-    // moves the eyes, so it takes the body without them.
-    const bodySource = !withBaton && shape === 'ball' ? bodyFront : bodies[shape];
-    // The sign-in keeps its eyes where the artwork drew them.
-    const placement: EyePlacement = own ? own.eyes : withBaton ? { x: 0, y: 0, scale: 1, spread: 0 } : form.eyes;
-    const level = ([x, y]: readonly [number, number], side: -1 | 1) =>
-        withBaton ? undefined : shift([x + (side * placement.spread) / 2, y]);
+    const placement = eyes ?? art?.eyes ?? ballEyes;
+    const level = ([x, y]: readonly [number, number], side: -1 | 1) => shift([x + (side * placement.spread) / 2, y]);
 
     return (
         <div
@@ -206,56 +182,32 @@ export function MaestroCharacter({
                 style={{ transform: pose.shadow, opacity: pose.opacity }}
             />
             <Joint part="rig" transform={pose.rig} anchor={anchors.base} opacity={pose.opacity}>
-                {!own && (
-                    <>
-                        <Joint part="leftFoot" transform={pose.leftFoot} anchor={anchors.leftFoot}>
-                            {piece(footLeft, boxes.footLeft, paint)}
-                        </Joint>
-                        <Joint part="rightFoot" transform={pose.rightFoot} anchor={anchors.rightFoot}>
-                            {piece(footRight, withBaton ? boxes.footRight : front.footRight, paint)}
-                        </Joint>
-                    </>
-                )}
                 <Joint part="torso" transform={pose.torso} anchor={anchors.base}>
-                    {!own && withBaton && (
-                        <Joint part="rightArm" transform={pose.rightArm} anchor={anchors.rightShoulder}>
-                            {piece(armRight, boxes.armRight, paint)}
-                            <Joint part="baton" transform={pose.baton} anchor={anchors.grip}>
-                                {piece(batonImage, boxes.baton, { ...paint, color: undefined })}
-                                <div className="maestro-tip" data-part="tip" style={{ opacity: pose.tipOpacity }} />
-                            </Joint>
-                        </Joint>
-                    )}
-                    {!own && !withBaton && (
-                        <Joint transform={shift(form.armRight)}>
-                            <Joint part="rightArm" transform={pose.rightArm} anchor={[838, 590]}>
-                                <Layer
-                                    source={armLeft}
-                                    style={{ ...place(front.armRight), scale: '-1 1' }}
-                                    color={tint}
-                                    width={Math.round(front.armRight[2] * paint.scale)}
-                                    height={Math.round(front.armRight[3] * paint.scale)}
-                                />
-                            </Joint>
-                        </Joint>
-                    )}
-                    {own ? (
+                    {art ? (
                         <img
-                            src={own.source}
+                            src={art.source}
                             alt=""
                             draggable={false}
                             className="maestro-own"
                             style={place(ownShape.body)}
                         />
                     ) : (
-                        piece(bodySource, form.body, paint, true)
-                    )}
-                    {!own && (
-                        <Joint transform={withBaton ? undefined : shift(form.armLeft)}>
-                            <Joint part="leftArm" transform={pose.leftArm} anchor={anchors.leftShoulder}>
-                                {piece(armLeft, boxes.armLeft, paint)}
+                        // The hands and feet lie over the ball, which is drawn whole behind them.
+                        <>
+                            {piece(body, boxes.body)}
+                            <Joint part="leftFoot" transform={pose.leftFoot} anchor={anchors.leftFoot}>
+                                {piece(footLeft, boxes.footLeft)}
                             </Joint>
-                        </Joint>
+                            <Joint part="rightFoot" transform={pose.rightFoot} anchor={anchors.rightFoot}>
+                                {piece(footRight, boxes.footRight)}
+                            </Joint>
+                            <Joint part="leftArm" transform={pose.leftArm} anchor={anchors.leftShoulder}>
+                                {piece(armLeft, boxes.armLeft)}
+                            </Joint>
+                            <Joint part="rightArm" transform={pose.rightArm} anchor={anchors.rightShoulder}>
+                                {piece(armRight, boxes.armRight)}
+                            </Joint>
+                        </>
                     )}
                     <Joint transform={shift([placement.x, placement.y], placement.scale)} anchor={front.center}>
                         <Joint part="leftEye" transform={level(front.left, -1)}>
@@ -266,10 +218,10 @@ export function MaestroCharacter({
                                 pupilBox={boxes.pupilLeft}
                                 mask={lidMaskLeft}
                                 maskBox={boxes.lidMaskLeft}
-                                lid={eyelidLeft}
+                                lid={lidLeft}
                                 lidBox={boxes.eyelidLeft}
                                 pose={pose.eyes[0]}
-                                paint={paint}
+                                {...lids}
                                 iris={iris}
                             />
                         </Joint>
@@ -281,10 +233,10 @@ export function MaestroCharacter({
                                 pupilBox={boxes.pupilRight}
                                 mask={lidMaskRight}
                                 maskBox={boxes.lidMaskRight}
-                                lid={eyelidRight}
+                                lid={lidRight}
                                 lidBox={boxes.eyelidRight}
                                 pose={pose.eyes[1]}
-                                paint={paint}
+                                {...lids}
                                 iris={iris}
                             />
                         </Joint>

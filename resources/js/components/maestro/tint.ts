@@ -1,5 +1,5 @@
 /** Repainting the artwork in another color. */
-import { defaultEyeColor } from '@/lib/accent';
+import { artworkEyeColor } from '@/lib/accent';
 import { lchToRgb, ramp, type Rgb, rgbToLch, toLch } from '@/lib/color';
 
 const ramps = new Map<string, Rgb[]>();
@@ -18,23 +18,15 @@ function rampOf(color: string) {
     return table;
 }
 
-/**
- * Replaces each pixel's color with the one as light as it in `color`'s ramp.
- * `tones` says how light each pixel is, when that is not the image itself.
- */
-export function recolor(
-    pixels: Uint8ClampedArray,
-    color: string,
-    tonesFrom: Uint8ClampedArray = pixels,
-    random: () => number = Math.random,
-) {
+/** Replaces each pixel's color with the one as light as it in `color`'s ramp. */
+export function recolor(pixels: Uint8ClampedArray, color: string, random: () => number = Math.random) {
     const table = rampOf(color);
 
     for (let i = 0; i < pixels.length; i += 4) {
         if (!pixels[i + 3]) {
             continue;
         }
-        const light = tonesFrom[i] * 0.3 + tonesFrom[i + 1] * 0.6 + tonesFrom[i + 2] * 0.1;
+        const light = pixels[i] * 0.3 + pixels[i + 1] * 0.6 + pixels[i + 2] * 0.1;
         // A little noise hides the steps an 8-bit source leaves in smooth areas.
         const step = Math.max(0, Math.min(1023, ((light - 48 + (random() - 0.5) * 2.4) * 6.5) | 0));
         [pixels[i], pixels[i + 1], pixels[i + 2]] = table[step];
@@ -48,7 +40,7 @@ const share = (value: number) => Math.max(0, Math.min(1, value));
  * near-black pupil and the white glint keep their lightness.
  */
 export function recolorIris(pixels: Uint8ClampedArray, color: string) {
-    const [fromLight, fromChroma, fromHue] = toLch(defaultEyeColor);
+    const [fromLight, fromChroma, fromHue] = toLch(artworkEyeColor);
     const [toLight, toChroma, toHue] = toLch(color);
 
     for (let i = 0; i < pixels.length; i += 4) {
@@ -65,29 +57,8 @@ export function recolorIris(pixels: Uint8ClampedArray, color: string) {
     }
 }
 
-/** The image's tones without the compression steps a new color would reveal. */
-function smoothed(source: CanvasImageSource, width: number, height: number) {
-    const small = document.createElement('canvas');
-    small.width = Math.ceil(width / 9);
-    small.height = Math.ceil(height / 9);
-    const big = document.createElement('canvas');
-    big.width = width;
-    big.height = height;
-    const shrink = small.getContext('2d');
-    const grow = big.getContext('2d', { willReadFrequently: true });
-    if (!shrink || !grow) {
-        return undefined;
-    }
-    shrink.imageSmoothingQuality = 'high';
-    grow.imageSmoothingQuality = 'high';
-    shrink.drawImage(source, 0, 0, small.width, small.height);
-    grow.drawImage(small, 0, 0, width, height);
-
-    return grow.getImageData(0, 0, width, height).data;
-}
-
-/** What is being repainted. `smooth` suits large even areas. */
-export type Surface = 'piece' | 'smooth' | 'iris';
+/** What is being repainted. */
+export type Surface = 'lid' | 'iris';
 
 /** Draws the image on the canvas in `color`. */
 export function paintTinted(canvas: HTMLCanvasElement, image: HTMLImageElement, color: string, surface: Surface) {
@@ -104,7 +75,7 @@ export function paintTinted(canvas: HTMLCanvasElement, image: HTMLImageElement, 
     if (surface === 'iris') {
         recolorIris(data.data, color);
     } else {
-        recolor(data.data, color, surface === 'smooth' ? smoothed(image, width, height) : undefined);
+        recolor(data.data, color);
     }
     context.putImageData(data, 0, 0);
 }

@@ -73,10 +73,12 @@
     pointer-events: none;
 }
 
+/* In its scene the character is large, standing in the middle of the rings. */
 .maestro-scene > .maestro {
     position: absolute;
-    left: calc(172 * var(--k, 1px));
-    top: calc(182 * var(--k, 1px));
+    left: calc(126 * var(--k, 1px));
+    top: calc(118 * var(--k, 1px));
+    width: calc(450 * var(--k, 1px));
 }
 
 .maestro-shadow {
@@ -91,6 +93,11 @@
         color-mix(in srgb, var(--art-shadow-edge) 60%, transparent) 45%,
         transparent 72%
     );
+}
+
+.maestro-scene .maestro-shadow {
+    left: 8%;
+    top: 106%;
 }
 
 .maestro-joint {
@@ -119,20 +126,4 @@
     position: absolute;
     overflow: hidden;
     mask-size: 100% 100%;
-}
-
-.maestro-tip {
-    position: absolute;
-    left: 97.4%;
-    top: 3.9%;
-    width: 13%;
-    aspect-ratio: 1;
-    margin: -6.5% 0 0 -6.5%;
-    background: radial-gradient(
-        circle,
-        var(--art-tip-core) 0 3%,
-        color-mix(in srgb, var(--art-tip-glow) 85%, transparent) 8%,
-        color-mix(in srgb, var(--art-tip-edge) 28%, transparent) 26%,
-        transparent 62%
-    );
 }

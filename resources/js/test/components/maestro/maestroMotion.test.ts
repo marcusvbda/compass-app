@@ -49,8 +49,6 @@ describe('computePose', () => {
             'torso.transform': pose.torso,
             'shadow.transform': pose.shadow,
             'rightArm.transform': pose.rightArm,
-            'baton.transform': pose.baton,
-            'tip.opacity': pose.tipOpacity,
             'leftArm.transform': pose.leftArm,
             'leftFoot.transform': pose.leftFoot,
             'rightFoot.transform': pose.rightFoot,
@@ -65,7 +63,7 @@ describe('computePose', () => {
         const pose = computePose(initialState(), { expression: moods.downcast, entering: false, still: true });
 
         expect(pose.eyes[0].lid).toBe('translateY(-82.00%)');
-        expect(degrees(pose.baton)).toBe(moods.downcast.baton);
+        expect(degrees(pose.rightArm)).toBe(moods.downcast.rightArm);
     });
 
     it('lets the pointer take the eyes from where the expression rests them', () => {

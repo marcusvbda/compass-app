@@ -3,17 +3,28 @@
  * stage around the maestro. Unlayered, so that inside .onboarding it overrides
  * the components' defaults.
  */
+/*
+ * On a computer the whole screen is drawn a tenth smaller, dialogs included: the
+ * lengths here are in rem so that they follow. Phones keep theirs, for the 16px
+ * that stops them zooming into a field and for comfortable targets.
+ */
+@media (min-width: 1024px) {
+    html:has(.onboarding) {
+        font-size: 90%;
+    }
+}
+
 .onboarding {
     display: grid;
     grid-template-rows: auto 1fr auto;
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: clip;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
     background:
         radial-gradient(
-            ellipse 420px 190px at 82% 0,
+            ellipse 26.25rem 11.875rem at 82% 0,
             color-mix(in srgb, var(--art-glow) 34%, transparent),
             color-mix(in srgb, var(--art-glow-deep) 14%, transparent) 55%,
             transparent 80%
@@ -25,9 +36,9 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 24px;
-    height: 72px;
-    padding: 0 32px;
+    gap: 1.5rem;
+    height: 4.5rem;
+    padding: 0 2rem;
     border-bottom: 1px solid color-mix(in srgb, var(--color-brand) 26%, var(--color-line));
 }
 
@@ -37,14 +48,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-self: center;
     justify-self: center;
-    width: calc(100% - 64px);
-    max-width: 1280px;
-    min-height: min(660px, calc(100dvh - 192px));
-    margin: 20px 0;
+    width: calc(100% - 4rem);
+    max-width: 80rem;
+    min-height: min(41.25rem, calc(100dvh - 12rem));
+    margin: 1.25rem 0;
     border: 1px solid color-mix(in srgb, var(--color-control-border) 60%, transparent);
-    border-radius: 18px;
+    border-radius: 1.125rem;
     background: linear-gradient(to bottom right, var(--color-panel-raised), var(--color-panel));
-    box-shadow: 0 25px 50px -12px color-mix(in srgb, var(--color-shade) 55%, transparent);
+    box-shadow: 0 1.5625rem 3.125rem -0.75rem color-mix(in srgb, var(--color-shade) 55%, transparent);
 }
 
 .onboarding-panel::before {
@@ -60,9 +71,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: 36px 40px 0;
+    padding: 2.25rem 2.5rem 0;
     border-right: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
-    border-radius: 18px 0 0 18px;
+    border-radius: 1.125rem 0 0 1.125rem;
 }
 
 /* The same space on both sides, and every field as wide as the half. */
@@ -70,7 +81,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 36px 40px;
+    padding: 2.25rem 2.5rem;
 }
 
 .onboarding-form .ui-field:first-child {
@@ -78,23 +89,23 @@
 }
 
 .onboarding-form .ui-field {
-    margin-top: 22px;
+    margin-top: 1.375rem;
 }
 
 .onboarding-form .ui-field-label {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 
 .onboarding-form .ui-input {
-    height: 44px;
-    border-radius: 10px;
-    font-size: 14px;
+    height: 2.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
 }
 
 .onboarding-form .ui-textarea {
-    border-radius: 10px;
-    font-size: 14px;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
 }
 
 /* Keeps a focused control from scrolling under the bar below. */
@@ -109,19 +120,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    min-height: 80px;
-    padding: 14px 32px;
+    gap: 1.5rem;
+    min-height: 5rem;
+    padding: 0.875rem 2rem;
     border-top: 1px solid color-mix(in srgb, var(--color-brand) 26%, var(--color-line));
     background: color-mix(in srgb, var(--art-ground) 90%, transparent);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(0.625rem);
 }
 
 .onboarding-shape {
     aspect-ratio: 1 / 0.94;
 }
 
-/* The front view is centered at 37.7% of its box, so it is shifted to the middle of the tile. */
+/* The character is centered at 37.7% of its box, so it is shifted to the middle of the tile. */
 .onboarding-shape-art {
     display: block;
     width: 100%;
@@ -134,36 +145,46 @@
 }
 
 .onboarding .maestro-shadow,
-.onboarding-eye-stage .maestro-shadow {
+.onboarding-own-preview .maestro-shadow {
     left: 12%;
     width: 52%;
     top: 93.5%;
     height: 8%;
 }
 
-.onboarding-eye-stage {
+.onboarding-own-preview {
     width: 100%;
-    max-width: 260px;
-    margin: 0 auto;
+    max-width: 16.25rem;
+    margin-inline: auto;
     cursor: grab;
     touch-action: none;
 }
 
-.onboarding-eye-stage:active {
+.onboarding-own-preview:active {
     cursor: grabbing;
 }
 
-.onboarding-eye-stage .maestro {
+.onboarding-own-preview .maestro {
     width: 100%;
     translate: 12.3% 0;
+}
+
+/* The eyes of a chosen drawing can be dragged, while the rest of the stage lets the pointer through. */
+.onboarding-character[data-adjustable] {
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.onboarding-character[data-adjustable]:active {
+    cursor: grabbing;
 }
 
 /* ---- the stage: the maestro, its orbits, and what it says ---- */
 .onboarding-stage {
     position: relative;
     flex: 1;
-    min-height: 340px;
-    margin: 0 -40px;
+    min-height: 21.25rem;
+    margin: 0 -2.5rem;
     container-type: size;
     pointer-events: none;
 }
@@ -173,7 +194,7 @@
 }
 
 .onboarding-stage {
-    --w: min(48cqw, 64cqh);
+    --w: min(58cqw, 76cqh);
     --x: 39cqw;
     --y: 25cqh;
 }
@@ -229,12 +250,12 @@
 .onboarding-bubble {
     left: calc(var(--x) + var(--w) * 0.27);
     bottom: calc(var(--y) + var(--w) * 0.55);
-    width: min(272px, calc(100cqw - var(--x) - var(--w) * 0.27 - 24px));
-    padding: 14px 16px 16px;
+    width: min(17rem, calc(100cqw - var(--x) - var(--w) * 0.27 - 1.5rem));
+    padding: 0.875rem 1rem 1rem;
     border: 1px solid color-mix(in srgb, var(--color-brand) 38%, var(--color-control-border));
-    border-radius: 16px 16px 16px 4px;
+    border-radius: 1rem 1rem 1rem 0.25rem;
     background: color-mix(in srgb, var(--color-panel-raised) 94%, transparent);
-    box-shadow: 0 14px 34px color-mix(in srgb, var(--color-shade) 45%, transparent);
+    box-shadow: 0 0.875rem 2.125rem color-mix(in srgb, var(--color-shade) 45%, transparent);
 }
 
 .onboarding-bubble .grid > * {
@@ -244,13 +265,13 @@
 .onboarding-dots {
     display: flex;
     align-items: center;
-    gap: 5px;
-    height: 22px;
+    gap: 0.3125rem;
+    height: 1.375rem;
 }
 
 .onboarding-dots i {
-    width: 5px;
-    height: 5px;
+    width: 0.3125rem;
+    height: 0.3125rem;
     border-radius: 50%;
     background: var(--color-brand);
     animation: onboarding-dot 1s infinite;
@@ -281,100 +302,100 @@
     .onboarding-panel {
         grid-template-columns: minmax(0, 1fr);
         align-self: start;
-        max-width: 640px;
+        max-width: 40rem;
         min-height: 0;
     }
 
     .onboarding-lead {
-        padding: 32px 32px 0;
+        padding: 2rem 2rem 0;
         border-right: 0;
-        border-radius: 18px 18px 0 0;
+        border-radius: 1.125rem 1.125rem 0 0;
     }
 
     .onboarding-stage {
         flex: none;
-        height: 320px;
+        height: 20rem;
         min-height: 0;
-        margin: 0 -32px;
+        margin: 0 -2rem;
         --w: min(44cqw, 76cqh);
         --x: 32cqw;
         --y: 19cqh;
     }
 
     .onboarding-form {
-        padding: 24px 32px 32px;
+        padding: 1.5rem 2rem 2rem;
     }
 }
 
 @media (max-width: 767px) {
     .onboarding-topbar {
         grid-template-columns: auto 1fr auto;
-        gap: 12px;
-        height: 60px;
-        padding: 0 16px;
+        gap: 0.75rem;
+        height: 3.75rem;
+        padding: 0 1rem;
     }
 
     .onboarding-panel {
-        width: calc(100% - 32px);
-        margin: 16px 0;
+        width: calc(100% - 2rem);
+        margin: 1rem 0;
     }
 
     .onboarding-lead {
-        padding: 22px 20px 0;
+        padding: 1.375rem 1.25rem 0;
     }
 
     .onboarding-stage {
-        height: 196px;
-        margin: 0 -20px;
+        height: 12.25rem;
+        margin: 0 -1.25rem;
         --w: min(46cqw, 86cqh);
         --x: 22cqw;
         --y: 14cqh;
     }
 
     .onboarding-bubble {
-        top: 16px;
+        top: 1rem;
         bottom: auto;
         left: calc(var(--x) + var(--w) * 0.36);
-        width: calc(100cqw - var(--x) - var(--w) * 0.36 - 16px);
-        padding: 11px 13px 12px;
+        width: calc(100cqw - var(--x) - var(--w) * 0.36 - 1rem);
+        padding: 0.6875rem 0.8125rem 0.75rem;
     }
 
     .onboarding-form {
-        padding: 18px 20px 24px;
+        padding: 1.125rem 1.25rem 1.5rem;
     }
 
-    /* The seven swatches share one row. */
+    /* The six swatches share one row. */
     .onboarding-form .ui-colors {
         display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 4px 0;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.25rem 0;
         justify-items: center;
-        margin-inline: -4px;
+        margin-inline: -0.25rem;
     }
 
-    /* 16px keeps phones from zooming into a focused field. */
+    /* 1rem keeps phones from zooming into a focused field. */
     .onboarding-form .ui-input,
     .onboarding-form .ui-textarea {
-        font-size: 16px;
+        font-size: 1rem;
     }
 
     .onboarding-form .ui-input {
-        height: 46px;
+        height: 2.875rem;
     }
 
     .onboarding-bottombar {
         position: static;
         flex-direction: column;
         align-items: stretch;
-        gap: 14px;
-        padding: 16px 16px 20px;
-        font-size: 13px;
+        gap: 0.875rem;
+        padding: 1rem 1rem 1.25rem;
+        font-size: 0.8125rem;
     }
 }
 
 @media (max-width: 359px) {
     .onboarding-form .ui-colors {
-        grid-template-columns: repeat(4, 44px);
+        grid-template-columns: repeat(4, 2.75rem);
         justify-content: start;
         margin: 0;
     }
