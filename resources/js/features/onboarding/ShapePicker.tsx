@@ -3,10 +3,10 @@ import { RadioGroup } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
-import { customShapeUrl } from '@/features/onboarding/customShape';
+import { drawing } from '@/features/onboarding/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
 
-const builtIn = ['ball', 'triangle', 'square'] as const;
+const builtIn = ['ball', 'blue', 'pink'] as const;
 
 const tile =
     'onboarding-shape relative grid cursor-pointer place-items-center rounded-2xl border border-control-border bg-field transition-[border-color,box-shadow] hover:border-control-border-hover data-[state=checked]:border-brand data-[state=checked]:shadow-[0_0_0_1px_var(--color-brand),0_0_1.25rem_color-mix(in_srgb,var(--color-brand-strong)_34%,transparent)]';
@@ -28,7 +28,7 @@ type ShapePickerProps = Pick<ComponentProps<'div'>, 'aria-labelledby' | 'aria-de
 
 export function ShapePicker({ values, onChange, onUpload, ...aria }: ShapePickerProps) {
     const { t } = useTranslation();
-    const { own, color, eyeColor } = values;
+    const { own, eyeColor } = values;
 
     return (
         <>
@@ -47,7 +47,12 @@ export function ShapePicker({ values, onChange, onUpload, ...aria }: ShapePicker
                             className={tile}
                         >
                             <span aria-hidden className="onboarding-shape-art">
-                                <MaestroCharacter still baton={false} shape={shape} color={color} eyeColor={eyeColor} />
+                                <MaestroCharacter
+                                    still
+                                    conducts={false}
+                                    eyeColor={eyeColor}
+                                    {...drawing(values, shape)}
+                                />
                             </span>
                             <Tick />
                         </RadioGroup.Item>
@@ -57,10 +62,9 @@ export function ShapePicker({ values, onChange, onUpload, ...aria }: ShapePicker
                             <span aria-hidden className="onboarding-shape-art">
                                 <MaestroCharacter
                                     still
-                                    baton={false}
-                                    color={color}
+                                    conducts={false}
                                     eyeColor={eyeColor}
-                                    own={{ source: customShapeUrl(own.markup, color), eyes: own.eyes }}
+                                    {...drawing(values, 'own')}
                                 />
                             </span>
                             <Tick />

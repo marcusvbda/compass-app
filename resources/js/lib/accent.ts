@@ -4,8 +4,10 @@ import { contrast, cssColor, lchToRgb, type Lch, type Rgb, toLch } from '@/lib/c
 /** The theme's own accent: `--color-brand` in tokens.css. */
 export const defaultAccent = '#ff7a1a';
 
-/** The brown of the eyes as the artwork drew them. */
-export const defaultEyeColor = '#7a3b1e';
+/** The brown the eyes' artwork is painted in. Any other color is painted over it. */
+export const artworkEyeColor = '#7a3b1e';
+/** The maestro's eyes until a person chooses others. */
+export const defaultEyeColor = '#17b765';
 
 // `--color-ink` and `--color-panel-raised` in tokens.css, as channels.
 export const ink: Rgb = [1, 4, 15];

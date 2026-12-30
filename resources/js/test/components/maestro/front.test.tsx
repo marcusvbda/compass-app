@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Layer } from '@/components/maestro/Layer';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
 import { recolor, recolorIris } from '@/components/maestro/tint';
-import { defaultAccent } from '@/lib/accent';
+import { artworkEyeColor, defaultEyeColor } from '@/lib/accent';
 import { stubBrowser } from '../../support/dom';
 
 beforeEach(() => stubBrowser());
@@ -16,47 +16,38 @@ afterEach(() => {
 const images = () => [...screen.getByTestId('maestro').querySelectorAll('img')].map((img) => img.getAttribute('src'));
 const uses = (name: string) => images().some((source) => source?.includes(name));
 
-describe('the front view', () => {
-    it('has no baton', () => {
-        render(<MaestroCharacter baton={false} />);
-
-        expect(uses('baton')).toBe(false);
-        expect(uses('arm-right')).toBe(false);
-    });
-
-    it('keeps the baton where it is not asked to leave it', () => {
+describe('the character', () => {
+    it('draws the ball with its hands and feet as layers of their own', () => {
         render(<MaestroCharacter />);
 
-        expect(uses('baton')).toBe(true);
-    });
-
-    // The painted rims would show beside the eyes, which the front view moves.
-    it('takes the ball without the painted rims, and the sign-in keeps them', () => {
-        const front = render(<MaestroCharacter baton={false} />);
-        expect(uses('body-front')).toBe(true);
-        front.unmount();
-
-        render(<MaestroCharacter />);
-        expect(uses('body-front')).toBe(false);
-        expect(uses('body')).toBe(true);
+        for (const layer of ['body', 'arm-left', 'arm-right', 'foot-left', 'foot-right']) {
+            expect(uses(layer)).toBe(true);
+        }
     });
 
     it.each([
-        ['triangle', 'body-triangle'],
-        ['square', 'body-square'],
-    ] as const)('draws the %s body', (shape, asset) => {
-        render(<MaestroCharacter baton={false} shape={shape} />);
+        ['blue', 'mascot-blue'],
+        ['pink', 'mascot-pink'],
+    ] as const)('draws the %s as one piece, with the eyes and lids in its color', (shape, asset) => {
+        render(<MaestroCharacter conducts={false} shape={shape} />);
 
         expect(uses(asset)).toBe(true);
+        expect(uses('body')).toBe(false);
+        expect(uses('arm-left')).toBe(false);
+        expect(uses('foot')).toBe(false);
+        expect(document.querySelectorAll('[data-part="pupil"]')).toHaveLength(2);
+        expect(document.querySelectorAll('canvas[data-part="lid"]')).toHaveLength(2);
     });
 
-    it('repaints the body, limbs and eyelids in another color, but not the eyes', () => {
-        render(<MaestroCharacter baton={false} color="#2380f5" />);
+    it('keeps the artwork as drawn, and repaints only the irises in another eye color', () => {
+        render(<MaestroCharacter conducts={false} eyeColor="#2380f5" />);
         const root = screen.getByTestId('maestro');
 
-        // Body, two arms, two feet, two eyelids.
-        expect(root.querySelectorAll('canvas[data-color="#2380f5"]')).toHaveLength(7);
-        expect(uses('pupil-left')).toBe(true);
+        expect(root.querySelectorAll('canvas')).toHaveLength(2);
+        expect(root.querySelectorAll('canvas[data-part="pupil"][data-color="#2380f5"]')).toHaveLength(2);
+        // The ball's lids are cut from its own fur, so they need no paint.
+        expect(uses('ball-eyelid-left')).toBe(true);
+        expect(uses('ball-eyelid-right')).toBe(true);
     });
 
     // From the Vite dev server, an image asked for without CORS taints the canvas.
@@ -77,16 +68,43 @@ describe('the front view', () => {
         expect(requested).toEqual(['anonymous']);
     });
 
-    it('shows the artwork as drawn in its own orange', () => {
-        render(<MaestroCharacter baton={false} color={defaultAccent} />);
+    it('shows the eyes as drawn in their own brown', () => {
+        render(<MaestroCharacter conducts={false} eyeColor={artworkEyeColor} />);
 
         expect(screen.getByTestId('maestro').querySelector('canvas')).toBeNull();
+    });
+
+    it.each([
+        ['ball', undefined],
+        ['blue', { x: 0, y: 0, scale: 1, spread: 0 }],
+    ] as const)('puts the eyes of the %s where it is told to', (shape, eyes) => {
+        const moved = () =>
+            document.querySelector<HTMLElement>('[data-part="leftEye"]')!.parentElement!.style.transform;
+        const view = render(<MaestroCharacter conducts={false} shape={shape} />);
+        const drawn = moved();
+        view.unmount();
+
+        render(
+            <MaestroCharacter conducts={false} shape={shape} eyes={eyes ?? { x: 128, y: 0, scale: 1, spread: 0 }} />,
+        );
+
+        expect(moved()).not.toBe(drawn);
+    });
+
+    it('has green eyes unless told otherwise, on the sign-in too', () => {
+        render(<MaestroCharacter />);
+        const pupils = [...screen.getByTestId('maestro').querySelectorAll('canvas[data-part="pupil"]')];
+
+        expect(pupils.map((pupil) => pupil.getAttribute('data-color'))).toEqual([defaultEyeColor, defaultEyeColor]);
     });
 
     it('moves the eyes apart by half the spread to each side', () => {
         const offsets = (spread: number) => {
             const view = render(
-                <MaestroCharacter baton={false} own={{ source: 'data:,', eyes: { x: 0, y: 0, scale: 1, spread } }} />,
+                <MaestroCharacter
+                    conducts={false}
+                    own={{ source: 'data:,', skin: '#00a040', eyes: { x: 0, y: 0, scale: 1, spread } }}
+                />,
             );
             const read = ['leftEye', 'rightEye'].map((part) => {
                 const joint = view.container.querySelector<HTMLElement>(`[data-part="${part}"]`)!;
@@ -106,14 +124,17 @@ describe('the front view', () => {
     });
 
     it('stands an own drawing in for the body, with the eyes and without limbs', () => {
-        const source = 'data:image/svg+xml,x';
-        render(<MaestroCharacter baton={false} own={{ source, eyes: { x: 10, y: 20, scale: 0.5, spread: 0 } }} />);
+        const source = 'data:image/png;base64,x';
+        const eyes = { x: 10, y: 20, scale: 0.5, spread: 0 };
+        render(<MaestroCharacter conducts={false} own={{ source, skin: '#00a040', eyes }} />);
 
         expect(images()).toContain(source);
         expect(uses('body')).toBe(false);
         expect(uses('arm-left')).toBe(false);
         expect(uses('foot')).toBe(false);
-        expect(uses('pupil-right')).toBe(true);
+        expect(document.querySelectorAll('[data-part="pupil"]')).toHaveLength(2);
+        const lids = [...document.querySelectorAll('[data-part="lid"]')];
+        expect(lids.map((lid) => lid.getAttribute('data-color'))).toEqual(['#00a040', '#00a040']);
     });
 });
 
@@ -121,7 +142,7 @@ describe('recolor', () => {
     it('repaints opaque pixels and leaves transparent ones', () => {
         const pixels = new Uint8ClampedArray([255, 122, 26, 255, 255, 122, 26, 0]);
 
-        recolor(pixels, '#2380f5', pixels, () => 0.5);
+        recolor(pixels, '#2380f5', () => 0.5);
 
         expect(pixels[2]).toBeGreaterThan(pixels[0]);
         expect(Array.from(pixels.slice(4))).toEqual([255, 122, 26, 0]);

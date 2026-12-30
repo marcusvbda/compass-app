@@ -17,7 +17,6 @@ export interface Expression {
     lookW: number;
     tilt: number;
     rightArm: number;
-    baton: number;
     leftArm: number;
 }
 
@@ -30,7 +29,6 @@ const conducting: Expression = {
     lookW: 0,
     tilt: 0,
     rightArm: 0,
-    baton: 0,
     leftArm: 0,
 };
 
@@ -39,8 +37,8 @@ const expression = (changes: Partial<Expression>): Expression => ({ ...conductin
 export const moods = {
     conducting,
     /** Glad to start: faster, wider, looking at the form. */
-    eager: expression({ energy: 1.35, tempo: 1.35, lookX: 0.9, lookW: 1, tilt: -5, leftArm: -28 }),
-    /** Head to one side, eyes up, baton down. */
+    eager: expression({ energy: 1.35, tempo: 1.35, lookX: 0.9, lookW: 1, tilt: -5, leftArm: 24 }),
+    /** Head to one side, eyes up, hand down. */
     pensive: expression({
         energy: 0.25,
         tempo: 0.7,
@@ -50,13 +48,12 @@ export const moods = {
         lookW: 1,
         tilt: -9,
         rightArm: 14,
-        baton: 32,
     }),
     /** Still and watching the form. */
-    attentive: expression({ energy: 0.35, lookX: 1, lookY: 0.1, lookW: 1, tilt: 6, baton: 12 }),
-    /** Baton and hand up, bouncing. */
-    cheerful: expression({ energy: 1.7, tempo: 1.6, lookY: -0.6, lookW: 1, rightArm: -16, baton: -10, leftArm: -42 }),
-    /** Heavy eyelids, eyes down, baton dropped. */
+    attentive: expression({ energy: 0.35, lookX: 1, lookY: 0.1, lookW: 1, tilt: 6 }),
+    /** Both hands up, bouncing. */
+    cheerful: expression({ energy: 1.7, tempo: 1.6, lookY: -0.6, lookW: 1, rightArm: -30, leftArm: 30 }),
+    /** Heavy eyelids, eyes down, hands dropped. */
     downcast: expression({
         energy: 0.15,
         tempo: 0.5,
@@ -64,11 +61,10 @@ export const moods = {
         lookY: 1,
         lookW: 1,
         tilt: 10,
-        rightArm: 22,
-        baton: 34,
-        leftArm: 14,
+        rightArm: 14,
+        leftArm: -14,
     }),
-    /** At ease, facing front, without a baton. */
+    /** At ease. */
     relaxed: expression({ energy: 0.8, leftArm: 8, rightArm: -8 }),
 } satisfies Record<string, Expression>;
 
@@ -187,8 +183,8 @@ interface PoseOptions {
     entering: boolean;
     /** Reduced motion: one pose, eyes forward. */
     still: boolean;
-    /** Whether the right arm conducts. Without the baton it moves as the left one does. */
-    baton?: boolean;
+    /** Whether the right hand conducts. Otherwise it moves as the left one does. */
+    conducts?: boolean;
 }
 
 const move = (x: number, y: number) =>
@@ -196,13 +192,13 @@ const move = (x: number, y: number) =>
 
 const turn = (degrees: number) => `rotate(${degrees.toFixed(3)}deg)`;
 
-/** The forearm's path: the second harmonic makes the beat feel conducted. */
+/** The conducting hand's path: the second harmonic makes the beat feel conducted. */
 const swing = (beat: number) => 0.72 * Math.sin(beat) + 0.34 * Math.sin(2 * beat + 0.7);
 
 /** The styles of every part at the given state. */
 export function computePose(
     state: MotionState,
-    { expression = conducting, entering, still, baton = true }: PoseOptions,
+    { expression = conducting, entering, still, conducts = true }: PoseOptions,
 ) {
     const t = still ? 0 : state.time;
 
@@ -240,10 +236,7 @@ export function computePose(
         rig: `${move(-330 * enter, 250 * enter - 9 * bob)} ${turn(rigTurn)} scale(${(1 - 0.2 * enter).toFixed(4)})`,
         torso: `${move(20 * lean.x, 13 * lean.y)} scale(${(1 - 0.006 * breath).toFixed(4)},${(1 + 0.011 * breath + 0.006 * bob).toFixed(4)})`,
         shadow: `${move((-330 * enter) / 0.59, 0)} scale(${(1 - 0.05 * bob - 0.3 * Math.abs(enter)).toFixed(4)})`,
-        // The forearm leads and the baton follows: that lag is what reads as conducting.
-        rightArm: turn((baton ? swing(beat) * 10 : -4.5 * Math.sin(beat - 0.6)) * strength + expression.rightArm),
-        baton: turn(swing(beat - 0.55) * 13 * strength + expression.baton),
-        tipOpacity: (0.62 + 0.38 * Math.abs(Math.cos(beat - 0.4)) * strength).toFixed(3),
+        rightArm: turn((conducts ? swing(beat) * 10 : -4.5 * Math.sin(beat - 0.6)) * strength + expression.rightArm),
         leftArm: turn(4.5 * Math.sin(beat - 0.9) * strength + expression.leftArm),
         leftFoot: turn(1.6 * Math.sin(beat - 1.3) * strength),
         rightFoot: turn(-1.6 * Math.sin(beat - 1.1) * strength),

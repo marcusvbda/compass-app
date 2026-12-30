@@ -1,106 +1,120 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { customShapeUrl, maxBytes, parseCustomShape, readCustomShape } from '@/features/onboarding/customShape';
+import { describe, expect, it, vi } from 'vitest';
+import {
+    browserCanvas,
+    cutDrawing,
+    hasBackground,
+    inspect,
+    maxBytes,
+    openDrawing,
+} from '@/features/onboarding/customShape';
 
-const svg = (body: string, attributes = 'viewBox="0 0 100 100"') =>
-    `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}>${body}</svg>`;
-
-const circle = '<circle cx="50" cy="50" r="40" fill="currentColor"/>';
-
-const transparent = () => Promise.resolve([0, 0, 0, 0]);
-
-const file = (text: string, name = 'mascot.svg', type = 'image/svg+xml') => new File([text], name, { type });
-
-const markup = (text: string) => {
-    const result = parseCustomShape(text);
-    if ('error' in result) {
-        throw new Error(result.error);
-    }
-
-    return result.markup;
+const colors: Record<string, number[]> = {
+    '.': [0, 0, 0, 0],
+    // Left over around a cut-out.
+    ',': [255, 0, 0, 6],
+    g: [0, 160, 64, 255],
+    w: [255, 255, 255, 255],
 };
 
+/** An image from rows of letters, one per pixel. */
+const image = (...rows: string[]) =>
+    ({
+        width: rows[0].length,
+        height: rows.length,
+        data: new Uint8ClampedArray(Array.from(rows.join(''), (letter) => colors[letter]).flat()),
+    }) as ImageData;
+
+const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+const file = (bytes: number[] = signature, name = 'mascot.png', type = 'image/png') =>
+    new File([new Uint8Array(bytes)], name, { type });
+
+const canvas = (pixels: ImageData) => ({
+    read: vi.fn<typeof browserCanvas.read>().mockResolvedValue(pixels),
+    write: vi.fn<typeof browserCanvas.write>().mockReturnValue('data:image/png;base64,bWluZQ=='),
+});
+
+/** A chosen image, as it waits to be cut. */
+const source = (...rows: string[]) => ({ pixels: image(...rows), preview: 'data:,' });
+
+describe('inspecting a drawing', () => {
+    it('leaves the empty margins out and takes the color there is most of', () => {
+        expect(inspect(image(',....', '.gg..', '.gw..', '.....'))).toEqual({
+            area: [1, 1, 2, 2],
+            skin: '#00a040',
+        });
+    });
+
+    it('looks only at the part asked for, and finds nothing in an empty one', () => {
+        expect(inspect(image('g..', '..w'), [1, 0, 2, 2])).toEqual({ area: [2, 1, 1, 1], skin: '#ffffff' });
+        expect(inspect(image('g..', '...'), [1, 0, 2, 2])).toBeNull();
+    });
+
+    it('knows a painted background from a drawing that reaches some of the corners', () => {
+        expect(hasBackground(image('www', 'wgw', 'www'))).toBe(true);
+        expect(hasBackground(image('gg', 'g.'))).toBe(false);
+    });
+});
+
 describe('an own mascot', () => {
-    it('accepts the template offered for download', async () => {
-        const template = readFileSync('public/maestro-template-star.svg', 'utf8');
+    it('offers an example the upload takes: a PNG with transparency, within the limit', () => {
+        const example = readFileSync('public/maestro-template-chameleon.png');
 
-        expect(await readCustomShape(file(template), transparent)).toHaveProperty('markup');
+        expect(Array.from(example.subarray(0, 8))).toEqual(signature);
+        // The header's color type: 6 is red, green, blue, and alpha.
+        expect(example[25]).toBe(6);
+        expect(example.length).toBeLessThanOrEqual(maxBytes);
     });
 
-    it('accepts white, currentColor, gradients, and inherited fills', () => {
-        const drawing = svg(
-            '<defs><linearGradient id="g"><stop offset="0" stop-color="#FFF"/></linearGradient></defs>' +
-                '<g fill="currentColor"><path d="M0 0h10v10z"/></g>' +
-                '<circle cx="50" cy="50" r="10" fill="url(#g)" stroke="white"/>',
-        );
+    it('opens an image of any proportion, whole, to be cut', async () => {
+        const fake = canvas(image('....', '.gg.'));
 
-        expect(parseCustomShape(drawing)).toHaveProperty('markup');
-    });
-
-    it.each([
-        ['a script', '<script>alert(1)</script>' + circle, 'unsafe'],
-        ['an event handler', '<circle r="4" fill="white" onload="alert(1)"/>', 'unsafe'],
-        ['a link', '<a href="https://example.com">' + circle + '</a>', 'unsafe'],
-        ['an outside image', '<image href="https://example.com/x.png"/>' + circle, 'unsafe'],
-        ['foreign content', '<foreignObject><div>x</div></foreignObject>' + circle, 'unsafe'],
-        ['a reference', '<use href="#a"/>' + circle, 'unsafe'],
-        ['an animation', '<circle r="4" fill="white"><animate attributeName="r" to="9"/></circle>', 'unsafe'],
-        ['an outside paint', '<circle r="4" fill="url(https://example.com/a.svg#g)"/>', 'color'],
-        ['an outside url elsewhere', '<g transform="url(https://example.com)">' + circle + '</g>', 'unsafe'],
-        ['a style sheet', '<style>circle{fill:red}</style>' + circle, 'style'],
-        ['a style attribute', '<circle r="4" style="fill:white"/>', 'style'],
-        ['text', '<text fill="white">hi</text>', 'unsupported'],
-        ['another color', '<circle r="4" fill="#ff0000"/>', 'color'],
-        ['a black default', '<circle r="4"/>', 'color'],
-        ['a black gradient stop', '<defs><linearGradient id="g"><stop/></linearGradient></defs>' + circle, 'color'],
-        ['a background', '<rect width="100%" height="100%" fill="white"/>' + circle, 'background'],
-        ['nothing drawn', '<g></g>', 'empty'],
-    ])('refuses %s', (_case, body, error) => {
-        expect(parseCustomShape(svg(body))).toEqual({ error });
-    });
-
-    it('refuses what is not an SVG, has no size, or declares entities', () => {
-        expect(parseCustomShape('<html></html>')).toEqual({ error: 'invalid' });
-        expect(parseCustomShape('<svg')).toEqual({ error: 'invalid' });
-        expect(parseCustomShape(svg(circle, ''))).toEqual({ error: 'viewbox' });
-        expect(parseCustomShape('<!DOCTYPE svg [<!ENTITY a "aaaa">]>' + svg(circle))).toEqual({ error: 'unsafe' });
-    });
-
-    it('leaves editor metadata behind and keeps only what it knows', () => {
-        const kept = markup(svg('<metadata><x/></metadata>' + circle.replace('<circle', '<circle data-name="a"')));
-
-        expect(kept).not.toContain('metadata');
-        expect(kept).not.toContain('data-name');
-        expect(kept).toContain('<circle');
-    });
-
-    it('takes its size from width and height when there is no viewBox', () => {
-        expect(markup(svg(circle, 'width="80" height="60"'))).toContain('viewBox="0 0 80 60"');
-    });
-
-    it('is shown as an image in the chosen color', () => {
-        const url = customShapeUrl(markup(svg(circle, 'viewBox="0 0 10 10" color="white"')), '#2380f5');
-        const shown = decodeURIComponent(url.split(',')[1]);
-
-        expect(url.startsWith('data:image/svg+xml')).toBe(true);
-        expect(shown).toContain('color="#2380f5"');
-        expect(shown).not.toContain('color="white"');
-    });
-
-    it('refuses other files, large ones, and a painted background', async () => {
-        const png = file('x', 'mascot.png', 'image/png');
-        const large = file(svg(circle) + ' '.repeat(maxBytes));
-
-        expect(await readCustomShape(png, transparent)).toEqual({ error: 'type' });
-        expect(await readCustomShape(large, transparent)).toEqual({ error: 'size' });
-        expect(await readCustomShape(file(svg(circle)), () => Promise.resolve([255, 255, 255, 255]))).toEqual({
-            error: 'background',
+        expect(await openDrawing(file(), fake)).toEqual({
+            pixels: expect.objectContaining({ width: 4, height: 2 }),
+            preview: 'data:image/png;base64,bWluZQ==',
         });
-        expect(await readCustomShape(file(svg(circle)), () => Promise.resolve([255, 0, 0, 0]))).toHaveProperty(
-            'markup',
-        );
-        expect(await readCustomShape(file(svg(circle)), () => Promise.reject(new Error('broken')))).toEqual({
-            error: 'invalid',
+        expect(fake.write).toHaveBeenCalledWith(expect.anything(), [0, 0, 4, 2], 2048);
+    });
+
+    it('refuses a painted background and an image with nothing to show', async () => {
+        expect(await openDrawing(file(), canvas(image('www', 'wgw', 'www')))).toEqual({ error: 'background' });
+        expect(await openDrawing(file(), canvas(image('..', ',.')))).toEqual({ error: 'empty' });
+    });
+
+    it('keeps a new image of only what shows inside the frame', () => {
+        const fake = canvas(image('.'));
+        const chosen = source('g...', '..g.', '....');
+
+        expect(cutDrawing(chosen, { left: 1, top: -1, side: 4 }, fake)).toEqual({
+            image: 'data:image/png;base64,bWluZQ==',
+            skin: '#00a040',
+            width: 1,
+            height: 1,
         });
+        expect(fake.write).toHaveBeenCalledWith(chosen.pixels, [2, 1, 1, 1], 768);
+        expect(cutDrawing(chosen, { left: 3, top: 0, side: 1 }, fake)).toEqual({ error: 'empty' });
+    });
+
+    it('knows a PNG by its content, not by its name', async () => {
+        const fake = canvas(image('.g', 'gg'));
+        const jpeg = file([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+        const svg = file(Array.from('<svg></svg>', (letter) => letter.charCodeAt(0)));
+
+        expect(await openDrawing(jpeg, fake)).toEqual({ error: 'type' });
+        expect(await openDrawing(svg, fake)).toEqual({ error: 'type' });
+        expect(fake.read).not.toHaveBeenCalled();
+        expect(await openDrawing(file(signature, 'mascot', ''), fake)).toHaveProperty('preview');
+    });
+
+    it('refuses a large file before reading it, and one that cannot be decoded', async () => {
+        const fake = canvas(image('.g', 'gg'));
+        const large = file([...signature, ...Array.from({ length: maxBytes }, () => 0)]);
+
+        expect(await openDrawing(large, fake)).toEqual({ error: 'size' });
+        expect(fake.read).not.toHaveBeenCalled();
+
+        fake.read.mockRejectedValue(new Error('broken'));
+        expect(await openDrawing(file(), fake)).toEqual({ error: 'invalid' });
     });
 });

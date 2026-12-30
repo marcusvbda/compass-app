@@ -3,8 +3,9 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
 import { orbitsSize, paintOrbits } from '@/components/maestro/paintOrbits';
-import { customShapeUrl } from '@/features/onboarding/customShape';
+import { drawing } from '@/features/onboarding/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
+import { useEyeDrag } from '@/features/onboarding/useEyeDrag';
 import { useSpokenLine } from '@/features/onboarding/useSpokenLine';
 import { accentTokens } from '@/lib/accent';
 
@@ -29,15 +30,25 @@ interface OnboardingStageProps {
     step: 'workspace' | 'maestro';
     accent: string;
     maestro: MaestroValues;
+    /** The eyes were dragged on the preview. */
+    onEyes: (eyes: MaestroValues['eyes']) => void;
     name: string;
     line: string;
 }
 
 /** The preview: the maestro as configured, and an example of how it speaks. */
-export function OnboardingStage({ step, accent, maestro, name, line }: OnboardingStageProps) {
+export function OnboardingStage({ step, accent, maestro, onEyes, name, line }: OnboardingStageProps) {
     const { t } = useTranslation();
     const spoken = useSpokenLine(line);
-    const own = maestro.shape === 'own' && maestro.own;
+    // Only on the maestro's own step, and never the default ball's.
+    const adjustable = step === 'maestro' && maestro.shape !== 'ball' ? maestro.shape : null;
+
+    // A finger here scrolls the page.
+    const drag = useEyeDrag(adjustable && maestro.eyes[adjustable], (eyes) => {
+        if (adjustable) {
+            onEyes({ ...maestro.eyes, [adjustable]: eyes });
+        }
+    });
 
     return (
         <div className="onboarding-stage" data-step={step}>
@@ -50,17 +61,17 @@ export function OnboardingStage({ step, accent, maestro, name, line }: Onboardin
                 key={maestro.shape}
                 aria-hidden
                 className="onboarding-character"
+                data-adjustable={adjustable ? true : undefined}
+                {...drag}
                 initial={{ scale: 0.88 }}
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 14 }}
             >
                 <MaestroCharacter
-                    baton={false}
+                    conducts={false}
                     mood={step === 'workspace' ? 'attentive' : 'relaxed'}
-                    shape={maestro.shape === 'own' ? 'ball' : maestro.shape}
-                    color={maestro.color}
                     eyeColor={maestro.eyeColor}
-                    own={own ? { source: customShapeUrl(own.markup, maestro.color), eyes: own.eyes } : undefined}
+                    {...drawing(maestro, maestro.shape)}
                 />
             </m.div>
             <div className="onboarding-bubble">

@@ -6,10 +6,11 @@ interface SliderProps {
     min: number;
     max: number;
     step?: number;
+    disabled?: boolean;
     onChange: (value: number) => void;
 }
 
-export function Slider({ label, value, min, max, step = 1, onChange }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, disabled, onChange }: SliderProps) {
     return (
         <div className="min-w-0 text-xs">
             <span aria-hidden className="text-muted">
@@ -20,8 +21,9 @@ export function Slider({ label, value, min, max, step = 1, onChange }: SliderPro
                 min={min}
                 max={max}
                 step={step}
+                disabled={disabled}
                 onValueChange={([next]) => onChange(next)}
-                className="relative flex h-7 touch-none items-center select-none"
+                className="relative flex h-7 touch-none items-center select-none data-disabled:opacity-40"
             >
                 <SliderPrimitive.Track className="relative h-1 grow rounded-full bg-line">
                     <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand" />

@@ -15,14 +15,14 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 /** How long the eyes keep following after the pointer stops, in milliseconds. */
 const holdGaze = { mouse: 10_000, touch: 4000 };
 
-const turning = ['rig', 'torso', 'shadow', 'rightArm', 'baton', 'leftArm', 'leftFoot', 'rightFoot'] as const;
+const turning = ['rig', 'torso', 'shadow', 'rightArm', 'leftArm', 'leftFoot', 'rightFoot'] as const;
 
 /** Writes a pose to the elements marked with `data-part`. */
 function poseWriter(root: HTMLElement) {
     const all = (part: string) => [...root.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
     const transforms = turning.map((part) => ({ part, elements: all(part) }));
     const faded = [...all('rig'), ...all('shadow')];
-    const [tips, pupils, lids] = [all('tip'), all('pupil'), all('lid')];
+    const [pupils, lids] = [all('pupil'), all('lid')];
 
     return (pose: Pose) => {
         for (const { part, elements } of transforms) {
@@ -32,9 +32,6 @@ function poseWriter(root: HTMLElement) {
         }
         for (const element of faded) {
             element.style.opacity = pose.opacity;
-        }
-        for (const element of tips) {
-            element.style.opacity = pose.tipOpacity;
         }
         // Left then right, in document order.
         pupils.forEach((element, index) => (element.style.transform = pose.eyes[index].pupil));
@@ -53,11 +50,12 @@ export function useMaestroMotion(
     root: RefObject<HTMLElement | null>,
     mood: Mood,
     {
-        baton = true,
+        conducts = true,
         still = false,
         parts = '',
     }: {
-        baton?: boolean;
+        /** The sign-in's arrival and conducting hand. */
+        conducts?: boolean;
         /** One frozen pose, for a miniature. */
         still?: boolean;
         /** Changes when the animated elements are replaced, so that they are found again. */
@@ -73,9 +71,9 @@ export function useMaestroMotion(
     const [first] = useState(() =>
         computePose(initialState(), {
             expression: moods[mood],
-            entering: !reduced && !still && baton,
+            entering: !reduced && !still && conducts,
             still: reduced || still,
-            baton,
+            conducts,
         }),
     );
 
@@ -95,7 +93,7 @@ export function useMaestroMotion(
                     expression: expression.current,
                     entering: false,
                     still: true,
-                    baton,
+                    conducts,
                 }),
             );
 
@@ -106,13 +104,13 @@ export function useMaestroMotion(
             const dt = Math.min(0.05, Math.max(0, delta / 1000));
             expression.current = easeExpression(expression.current, moods[mood], dt);
             state.current = advance(state.current, dt, expression.current.tempo);
-            // The arrival is the sign-in's: the front view is already there.
+            // The arrival is the sign-in's: elsewhere the character is already there.
             write(
                 computePose(state.current, {
                     expression: expression.current,
-                    entering: baton,
+                    entering: conducts,
                     still: false,
-                    baton,
+                    conducts,
                 }),
             );
         };
@@ -162,7 +160,7 @@ export function useMaestroMotion(
             observer.disconnect();
             listeners.abort();
         };
-    }, [root, mood, reduced, baton, still, parts]);
+    }, [root, mood, reduced, conducts, still, parts]);
 
     return first;
 }

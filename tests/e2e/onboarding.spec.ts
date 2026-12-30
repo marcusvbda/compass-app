@@ -58,8 +58,7 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
     await expect(maestroName(page)).toHaveValue('Tom');
     await expect(continueButton(page)).toBeDisabled();
     await maestroName(page).fill('Nina');
-    await page.getByRole('radio', { name: 'Quadrado' }).click();
-    await page.getByRole('radiogroup', { name: 'Cor do maestro' }).getByRole('radio', { name: 'Verde' }).click();
+    await page.getByRole('radio', { name: 'Rosinha' }).click();
     await page.getByRole('radiogroup', { name: 'Cor dos olhos' }).getByRole('radio', { name: 'Azul' }).click();
     await page.getByRole('radio', { name: 'Brincalhão' }).click();
     await checkAccessibility(page);
@@ -70,23 +69,29 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
     await expect(workspaceName(page)).toHaveValue('Agência Exemplo');
     await continueButton(page).click();
     await expect(maestroName(page)).toHaveValue('Nina');
-    await expect(page.getByRole('radio', { name: 'Quadrado' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Rosinha' })).toBeChecked();
 
-    // An own drawing, starting from the template the dialog offers.
+    // An own drawing: a PNG with a transparent background.
     await page.getByRole('button', { name: 'Seu próprio' }).click();
     const download = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Baixar o modelo' }).click();
-    const template = await (await download).path();
-    expect(readFileSync(template, 'utf8')).toContain('currentColor');
     await page.locator('input[type="file"]').setInputFiles({
-        name: 'maestro-estrela.svg',
-        mimeType: 'image/svg+xml',
-        buffer: readFileSync(template),
+        name: 'maestro-camaleao.png',
+        mimeType: 'image/png',
+        buffer: readFileSync(await (await download).path()),
     });
-    await expect(page.getByRole('slider', { name: 'Tamanho' })).toBeVisible();
+    // It opens to be cut, by the sliders or by dragging.
+    await expect(page.getByTestId('cropper')).toBeVisible();
+    await page.getByRole('slider', { name: 'Zoom' }).press('ArrowRight');
+    await checkAccessibility(page);
+    await page.getByRole('button', { name: 'Recortar' }).click();
+    await expect(page.getByTestId('own-preview')).toBeVisible();
+    await page.getByRole('slider', { name: 'Tamanho' }).press('ArrowRight');
     await checkAccessibility(page);
     await page.getByRole('button', { name: 'Usar este mascote' }).click();
     await expect(page.getByRole('radio', { name: 'Seu próprio' })).toBeChecked();
+    await expect(page.getByRole('slider', { name: 'Tamanho' })).toHaveAttribute('aria-valuenow', '105');
+    await checkAccessibility(page);
 
     // Back past the first step: asked, and staying keeps everything.
     await page.getByRole('button', { name: 'Voltar' }).click();

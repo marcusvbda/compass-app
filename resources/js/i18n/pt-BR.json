@@ -219,16 +219,11 @@
             "own": "Envie o desenho ou escolha outro formato."
         },
         "customShape": {
-            "type": "Envie um arquivo SVG.",
-            "size": "O arquivo passa de 512 KB. Envie um menor.",
-            "invalid": "Não foi possível ler o SVG. Exporte o arquivo de novo.",
-            "unsafe": "O SVG tem script, link ou conteúdo externo. Remova e envie de novo.",
-            "style": "O SVG usa style. Troque por atributos como fill e stroke.",
-            "unsupported": "O SVG tem elementos não aceitos, como texto ou filtros. Converta tudo em formas simples.",
-            "color": "Use só branco ou currentColor. Formas sem fill ficam pretas, então defina o fill.",
-            "background": "O fundo precisa ser transparente. Remova o retângulo de fundo.",
-            "viewbox": "O SVG precisa declarar o viewBox.",
-            "empty": "O SVG não tem nenhuma forma desenhada."
+            "type": "Envie um arquivo PNG.",
+            "size": "O arquivo passa de 5 MB. Envie um menor.",
+            "invalid": "Não foi possível ler o PNG. Exporte o arquivo de novo.",
+            "background": "O fundo precisa ser transparente.",
+            "empty": "A imagem está toda transparente."
         }
     },
     "onboarding": {
@@ -248,8 +243,6 @@
         },
         "colors": {
             "orange": "Laranja",
-            "red": "Vermelho",
-            "yellow": "Amarelo",
             "green": "Verde",
             "blue": "Azul",
             "purple": "Roxo",
@@ -292,14 +285,13 @@
             "name": "Nome do maestro",
             "defaultName": "Tom",
             "shape": "Formato do maestro",
-            "shapeHint": "O padrão é a bolinha. Tem um mascote? Envie o seu em SVG.",
+            "shapeHint": "O padrão é a bolinha. Tem um mascote? Envie o seu em PNG.",
             "shapes": {
                 "ball": "Bolinha",
-                "triangle": "Triângulo",
-                "square": "Quadrado",
+                "blue": "Azulzinho",
+                "pink": "Rosinha",
                 "own": "Seu próprio"
             },
-            "color": "Cor do maestro",
             "eyeColor": "Cor dos olhos",
             "tone": "Tom de fala",
             "tones": {
@@ -321,23 +313,34 @@
             },
             "own": {
                 "title": "Seu próprio mascote",
-                "rules": "Envie um SVG com fundo transparente, desenhado só em branco ou currentColor, sem scripts. Os olhinhos são nossos: posicione-os sobre o desenho.",
+                "rules": "PNG com fundo transparente.",
                 "drop": "Arraste o arquivo ou escolha",
-                "limit": "SVG de até 512 KB",
+                "limit": "Até 5 MB",
                 "choose": "Escolher",
                 "replace": "Trocar",
-                "edit": "Ajustar meu desenho",
+                "edit": "Ajustar meu maestro",
                 "template": "Baixar o modelo",
-                "templateFile": "maestro-estrela.svg",
-                "suggestion": "Altere o modelo ou peça para sua IA preferida gerar um desenho seguindo as mesmas regras.",
-                "eyesHint": "Arraste os olhinhos ou use os controles. A cor do maestro pinta o que estiver em currentColor.",
-                "horizontal": "Horizontal",
-                "vertical": "Vertical",
-                "size": "Tamanho",
-                "spacing": "Distância",
+                "templateFile": "maestro-camaleao.png",
+                "crop": {
+                    "title": "Recorte a imagem",
+                    "hint": "Arraste a imagem para enquadrar o mascote.",
+                    "zoom": "Zoom",
+                    "horizontal": "Horizontal",
+                    "vertical": "Vertical",
+                    "confirm": "Recortar",
+                    "back": "Voltar"
+                },
                 "use": "Usar este mascote",
                 "cancel": "Cancelar",
                 "close": "Fechar"
+            },
+            "eyes": {
+                "label": "Posição dos olhos",
+                "hint": "Arraste os olhinhos no desenho ou use os controles.",
+                "horizontal": "Horizontal",
+                "vertical": "Vertical",
+                "size": "Tamanho",
+                "spacing": "Distância"
             }
         }
     }

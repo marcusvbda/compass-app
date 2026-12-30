@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { browserCanvas } from '@/features/onboarding/customShape';
 import Onboarding from '@/pages/Onboarding';
 import { pendingFetch, renderPage } from '../support/app';
 import { stubBrowser } from '../support/dom';
@@ -111,8 +112,8 @@ describe('Onboarding', () => {
 
         await user.clear(maestroName());
         await user.type(maestroName(), 'Nina');
-        await user.click(screen.getByRole('radio', { name: 'Triângulo' }));
-        await user.click(swatch('Cor do maestro', 'Azul'));
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
+        expect(screen.queryByRole('radiogroup', { name: 'Cor do maestro' })).not.toBeInTheDocument();
         await user.click(swatch('Cor dos olhos', 'Verde'));
         await user.click(screen.getByRole('radio', { name: 'Brincalhão' }));
         expect(screen.getByText(/Prometo não desafinar/)).toBeInTheDocument();
@@ -126,8 +127,7 @@ describe('Onboarding', () => {
         await user.click(continueButton());
         await title('Escolha o nome do seu maestro');
         expect(maestroName()).toHaveValue('Nina');
-        expect(screen.getByRole('radio', { name: 'Triângulo' })).toBeChecked();
-        expect(swatch('Cor do maestro', 'Azul')).toBeChecked();
+        expect(screen.getByRole('radio', { name: 'Azulzinho' })).toBeChecked();
         expect(swatch('Cor dos olhos', 'Verde')).toBeChecked();
         expect(screen.getByRole('radio', { name: 'Brincalhão' })).toBeChecked();
     });
@@ -156,7 +156,8 @@ describe('Onboarding', () => {
                 pupil.getAttribute('data-color'),
             );
         const theme = document.documentElement.getAttribute('style');
-        expect(irises()).toEqual([null, null]);
+        expect(irises()).toEqual(['#17b765', '#17b765']);
+        expect(swatch('Cor dos olhos', 'Verde')).toBeChecked();
 
         await user.click(swatch('Cor dos olhos', 'Azul'));
 
@@ -279,43 +280,119 @@ describe('Onboarding', () => {
         await user.click(screen.getByRole('button', { name: 'Seu próprio' }));
         const dialog = await screen.findByRole('dialog', { name: 'Seu próprio mascote' });
         expect(within(dialog).getByRole('button', { name: 'Usar este mascote' })).toBeDisabled();
+        expect(dialog).toHaveAccessibleDescription('PNG com fundo transparente.');
         expect(within(dialog).getByRole('link', { name: 'Baixar o modelo' })).toHaveAttribute(
             'href',
-            '/maestro-template-star.svg',
+            '/maestro-template-chameleon.png',
         );
         await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
         expect(screen.getByRole('radio', { name: 'Bolinha' })).toBeChecked();
     });
 
-    it('uses an uploaded drawing with the eyes placed on it', async () => {
+    it('uses an uploaded PNG, with the eyes placed on it and colored', async () => {
+        /** A two by two image with these alphas. */
+        const pixels = (...alphas: number[]) =>
+            ({
+                width: 2,
+                height: 2,
+                data: new Uint8ClampedArray(alphas.flatMap((alpha) => [0, 160, 64, alpha])),
+            }) as ImageData;
+        vi.spyOn(browserCanvas, 'read')
+            .mockResolvedValueOnce(pixels(255, 255, 255, 255))
+            .mockResolvedValue(pixels(0, 255, 255, 255));
+        vi.spyOn(browserCanvas, 'write').mockReturnValue('data:image/png;base64,bWluZQ==');
+        const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], 'mine.png', {
+            type: 'image/png',
+        });
         const user = await open();
         await toSecondStep(user);
+        await user.click(swatch('Cor dos olhos', 'Verde'));
         await user.click(screen.getByRole('button', { name: 'Seu próprio' }));
         const dialog = await screen.findByRole('dialog');
-        const input = dialog.querySelector('input[type="file"]')!;
-        const drawing = (fill: string) =>
-            new File(
-                [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="5" fill="${fill}"/></svg>`],
-                'mine.svg',
-                { type: 'image/svg+xml' },
-            );
+        const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
 
-        await user.upload(input as HTMLInputElement, drawing('#ff0000'));
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Use só branco ou currentColor.');
+        await user.upload(input, png);
+        expect(await within(dialog).findByRole('alert')).toHaveTextContent('O fundo precisa ser transparente.');
 
-        await user.upload(input as HTMLInputElement, drawing('currentColor'));
-        await within(dialog).findByRole('slider', { name: 'Tamanho' });
+        // The image opens to be cut, and going back drops it.
+        await user.upload(input, png);
+        await within(dialog).findByTestId('cropper');
+        expect(dialog).toHaveAccessibleName('Recorte a imagem');
+        await user.click(within(dialog).getByRole('button', { name: 'Voltar' }));
+        expect(within(dialog).queryByTestId('cropper')).not.toBeInTheDocument();
+
+        await user.upload(dialog.querySelector<HTMLInputElement>('input[type="file"]')!, png);
+        await within(dialog).findByTestId('cropper');
+        const zoom = () => within(dialog).getByRole('slider', { name: 'Zoom' });
+        // Nowhere to move while the whole image is in the square.
+        expect(within(dialog).getByRole('slider', { name: 'Horizontal' })).toHaveAttribute('data-disabled');
+        fireEvent.keyDown(zoom(), { key: 'End' });
+        expect(zoom()).toHaveAttribute('aria-valuenow', '400');
+        fireEvent.keyDown(zoom(), { key: 'Home' });
+        await user.click(within(dialog).getByRole('button', { name: 'Recortar' }));
+        await within(dialog).findByTestId('own-preview');
         const size = () => within(dialog).getByRole('slider', { name: 'Tamanho' });
         fireEvent.keyDown(size(), { key: 'ArrowRight' });
         expect(size()).toHaveAttribute('aria-valuenow', '105');
-        const spacing = () => within(dialog).getByRole('slider', { name: 'Distância' });
-        fireEvent.keyDown(spacing(), { key: 'ArrowLeft' });
-        expect(spacing()).toHaveAttribute('aria-valuenow', '-5');
 
         await user.click(within(dialog).getByRole('button', { name: 'Usar este mascote' }));
         expect(screen.getByRole('radio', { name: 'Seu próprio' })).toBeChecked();
-        expect(screen.getByRole('button', { name: 'Ajustar meu desenho' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ajustar meu maestro' })).toBeInTheDocument();
+        // What was set while uploading carries on to the step's own controls.
+        expect(screen.getByRole('slider', { name: 'Tamanho' })).toHaveAttribute('aria-valuenow', '105');
+        // The eyelids take the drawing's color, and the irises the chosen one.
+        const parts = (part: string) =>
+            [...document.querySelectorAll(`.onboarding-character [data-part="${part}"]`)].map((element) =>
+                element.getAttribute('data-color'),
+            );
+        expect(parts('lid')).toEqual(['#00a040', '#00a040']);
+        expect(parts('pupil')).toEqual(['#17b765', '#17b765']);
+        expect(swatch('Cor dos olhos', 'Verde')).toBeChecked();
+    });
+
+    it('places the eyes of every shape but the ball, and keeps each one', async () => {
+        const user = await open();
+        await toSecondStep(user);
+        const slider = (name: string) => screen.getByRole('slider', { name });
+
+        expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
+        fireEvent.keyDown(slider('Horizontal'), { key: 'ArrowRight' });
+        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '5');
+
+        await user.click(screen.getByRole('radio', { name: 'Rosinha' }));
+        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '0');
+
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
+        expect(slider('Horizontal')).toHaveAttribute('aria-valuenow', '5');
+
+        await user.click(screen.getByRole('radio', { name: 'Bolinha' }));
+        expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    });
+
+    it('lets a mouse drag the eyes on the preview, and leaves a finger to scroll', async () => {
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1280);
+        // jsdom has no pointer to capture for a made-up event.
+        HTMLElement.prototype.setPointerCapture = vi.fn();
+        const user = await open();
+        await toSecondStep(user);
+        await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
+        const character = () => document.querySelector<HTMLElement>('.onboarding-character')!;
+        const horizontal = () => screen.getByRole('slider', { name: 'Horizontal' });
+        const drag = (pointerType: string) => {
+            fireEvent.pointerDown(character(), { pointerType, clientX: 10, clientY: 10 });
+            fireEvent.pointerMove(character(), { pointerType, clientX: 30, clientY: 10 });
+            fireEvent.pointerUp(character(), { pointerType });
+        };
+
+        drag('touch');
+        expect(horizontal()).toHaveAttribute('aria-valuenow', '0');
+
+        // The canvas is as wide as the character here, so a pixel moved is a canvas pixel.
+        drag('mouse');
+        expect(horizontal()).toHaveAttribute('aria-valuenow', '20');
     });
 
     it('lets a phone go straight to the first form', async () => {
