@@ -1,10 +1,12 @@
 package feature_test
 
 import (
+	"os"
 	"strings"
 	"testing"
 
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/vite"
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
@@ -33,6 +35,18 @@ func TestSecurityHeadersCoverPagesAndErrorPages(t *testing.T) {
 	if !found || !strings.Contains(ok.Body, `nonce="`+nonce+`"`) {
 		t.Errorf("the page's scripts do not carry the policy's nonce %q", nonce)
 	}
+}
+
+func TestThePolicyOnlyReportsWhileViteDevelops(t *testing.T) {
+	client := tests.New(t)
+	hot := vite.From(client.Context()).HotFile
+	if err := os.WriteFile(hot, []byte("http://localhost:5173"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	page(client, "/login").AssertOK().
+		AssertHeaderContains("Content-Security-Policy-Report-Only", "default-src 'self'").
+		AssertHeaderMissing("Content-Security-Policy")
 }
 
 func TestProductionRefusesAForgedHostAndAMissingCSRFToken(t *testing.T) {
