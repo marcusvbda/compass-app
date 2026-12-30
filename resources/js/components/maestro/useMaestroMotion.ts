@@ -1,0 +1,124 @@
+import { cancelFrame, frame, type FrameData } from 'motion';
+import { type RefObject, useEffect, useRef } from 'react';
+import {
+    advance,
+    computePose,
+    type Energy,
+    gazeTowards,
+    initialState,
+    type Pose,
+} from '@/components/maestro/maestroMotion';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+
+/** How long the eyes keep following after the pointer stops, in milliseconds. */
+const holdGaze = { mouse: 10_000, touch: 4000 };
+
+const turning = ['rig', 'torso', 'shadow', 'rightArm', 'baton', 'leftArm', 'leftFoot', 'rightFoot'] as const;
+
+/** Writes a pose to the elements marked with `data-part`. */
+function poseWriter(root: HTMLElement) {
+    const all = (part: string) => [...root.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
+    const transforms = turning.map((part) => ({ part, elements: all(part) }));
+    const faded = [...all('rig'), ...all('shadow')];
+    const [tips, pupils, lids] = [all('tip'), all('pupil'), all('lid')];
+
+    return (pose: Pose) => {
+        for (const { part, elements } of transforms) {
+            for (const element of elements) {
+                element.style.transform = pose[part];
+            }
+        }
+        for (const element of faded) {
+            element.style.opacity = pose.opacity;
+        }
+        for (const element of tips) {
+            element.style.opacity = pose.tipOpacity;
+        }
+        // Left then right, in document order.
+        pupils.forEach((element, index) => (element.style.transform = pose.eyes[index].pupil));
+        lids.forEach((element, index) => (element.style.transform = pose.eyes[index].lid));
+    };
+}
+
+/**
+ * Animates the character by writing styles on Motion's frame loop, so React does
+ * not render per frame. It stops while off screen, while the tab is hidden, and
+ * entirely when the person asks for reduced motion.
+ *
+ * Returns the pose to render before the first frame.
+ */
+export function useMaestroMotion(root: RefObject<HTMLElement | null>, energy: Energy) {
+    const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const state = useRef(initialState());
+
+    useEffect(() => {
+        const element = root.current;
+
+        if (!element) {
+            return;
+        }
+
+        const write = poseWriter(element);
+
+        if (reduced) {
+            write(computePose(state.current, { energy, entering: false, still: true }));
+
+            return;
+        }
+
+        const tick = ({ delta }: FrameData) => {
+            const dt = Math.min(0.05, Math.max(0, delta / 1000));
+            state.current = advance(state.current, dt);
+            write(computePose(state.current, { energy, entering: true, still: false }));
+        };
+
+        let onScreen = true;
+        const sync = () => {
+            cancelFrame(tick);
+            if (onScreen && !document.hidden) {
+                frame.update(tick, true);
+            }
+        };
+
+        let release: ReturnType<typeof setTimeout> | undefined;
+        const lookAway = () => {
+            state.current.gaze.tw = 0;
+        };
+        const look = (event: PointerEvent) => {
+            const towards = gazeTowards({ x: event.clientX, y: event.clientY }, element.getBoundingClientRect());
+            Object.assign(state.current.gaze, { tx: towards.x, ty: towards.y, tw: 1 });
+            clearTimeout(release);
+            release = setTimeout(lookAway, event.pointerType === 'touch' ? holdGaze.touch : holdGaze.mouse);
+        };
+        const leave = (event: PointerEvent) => {
+            if (event.pointerType !== 'touch') {
+                lookAway();
+            }
+        };
+
+        const observer = new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            sync();
+        });
+        observer.observe(element);
+
+        const listeners = new AbortController();
+        const options = { passive: true, signal: listeners.signal };
+        window.addEventListener('pointermove', look, options);
+        window.addEventListener('pointerdown', look, options);
+        window.addEventListener('blur', lookAway, options);
+        document.documentElement.addEventListener('pointerleave', leave, options);
+        document.addEventListener('visibilitychange', sync, options);
+        sync();
+
+        return () => {
+            cancelFrame(tick);
+            clearTimeout(release);
+            observer.disconnect();
+            listeners.abort();
+        };
+    }, [root, energy, reduced]);
+
+    // The entrance spring ends at 2.6 s, so it only shows the first time.
+    return computePose(initialState(), { energy, entering: !reduced, still: reduced });
+}
