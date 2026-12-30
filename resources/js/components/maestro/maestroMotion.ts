@@ -68,7 +68,16 @@ export const moods = {
         baton: 34,
         leftArm: 14,
     }),
+    // The tones of voice of the onboarding. They have no baton.
+    /** Heavy eyelids, little movement. */
+    serious: expression({ energy: 0.18, tempo: 0.6, lid: 0.3, leftArm: -6, rightArm: 6 }),
+    light: expression({ energy: 0.8, leftArm: 8, rightArm: -8 }),
+    /** Both hands up, bouncing, with a wink. */
+    playful: expression({ energy: 1.7, tempo: 1.6, leftArm: 46, rightArm: -46 }),
 } satisfies Record<string, Expression>;
+
+/** How long a wink takes, in seconds. */
+export const winkSeconds = 0.55;
 
 export type Mood = keyof typeof moods;
 
@@ -102,6 +111,8 @@ export interface MotionState {
     nextBlinkAt: number;
     /** Seconds into the current blink, or null between blinks. */
     blink: number | null;
+    /** Seconds left of a wink of the right eye. */
+    wink: number;
 }
 
 export function initialState(): MotionState {
@@ -113,6 +124,7 @@ export function initialState(): MotionState {
         lid: 0,
         nextBlinkAt: 1.8,
         blink: null,
+        wink: 0,
     };
 }
 
@@ -158,6 +170,7 @@ export function advance(
         gaze: { ...gaze, x, y, w },
         lean: { x: lean.x + (x * w - lean.x) * ease(4), y: lean.y + (y * w - lean.y) * ease(4) },
         ...blink({ ...state, time }, dt, random),
+        wink: Math.max(0, state.wink - dt),
     };
 }
 
@@ -185,6 +198,8 @@ interface PoseOptions {
     entering: boolean;
     /** Reduced motion: one pose, eyes forward. */
     still: boolean;
+    /** Whether the right arm conducts. Without the baton it moves as the left one does. */
+    baton?: boolean;
 }
 
 const move = (x: number, y: number) =>
@@ -196,7 +211,10 @@ const turn = (degrees: number) => `rotate(${degrees.toFixed(3)}deg)`;
 const swing = (beat: number) => 0.72 * Math.sin(beat) + 0.34 * Math.sin(2 * beat + 0.7);
 
 /** The styles of every part at the given state. */
-export function computePose(state: MotionState, { expression = conducting, entering, still }: PoseOptions) {
+export function computePose(
+    state: MotionState,
+    { expression = conducting, entering, still, baton = true }: PoseOptions,
+) {
     const t = still ? 0 : state.time;
 
     // A damped spring from 1 to 0, evaluated directly so it plays exactly once.
@@ -227,6 +245,9 @@ export function computePose(state: MotionState, { expression = conducting, enter
         : state.gaze;
     const offsets = pupilOffsets(gaze, Math.min(1, together));
     const lid = Math.max(expression.lid, still ? 0 : state.lid);
+    // Closes fast and opens fast, staying shut in the middle.
+    const wink =
+        !still && state.wink ? Math.max(0, Math.min(1, state.wink / 0.1, (winkSeconds - state.wink) / 0.08)) : 0;
 
     return {
         opacity: String(opacity),
@@ -234,7 +255,7 @@ export function computePose(state: MotionState, { expression = conducting, enter
         torso: `${move(20 * lean.x, 13 * lean.y)} scale(${(1 - 0.006 * breath).toFixed(4)},${(1 + 0.011 * breath + 0.006 * bob).toFixed(4)})`,
         shadow: `${move((-330 * enter) / 0.59, 0)} scale(${(1 - 0.05 * bob - 0.3 * Math.abs(enter)).toFixed(4)})`,
         // The forearm leads and the baton follows: that lag is what reads as conducting.
-        rightArm: turn(swing(beat) * 10 * strength + expression.rightArm),
+        rightArm: turn((baton ? swing(beat) * 10 : -4.5 * Math.sin(beat - 0.6)) * strength + expression.rightArm),
         baton: turn(swing(beat - 0.55) * 13 * strength + expression.baton),
         tipOpacity: (0.62 + 0.38 * Math.abs(Math.cos(beat - 0.4)) * strength).toFixed(3),
         leftArm: turn(4.5 * Math.sin(beat - 0.9) * strength + expression.leftArm),
@@ -242,7 +263,8 @@ export function computePose(state: MotionState, { expression = conducting, enter
         rightFoot: turn(-1.6 * Math.sin(beat - 1.1) * strength),
         eyes: eyes.map(({ rest, size }, index) => ({
             pupil: `translate(${(((offsets[index][0] - rest[0]) / size[0]) * 100).toFixed(2)}%,${(((offsets[index][1] - rest[1]) / size[1]) * 100).toFixed(2)}%)`,
-            lid: `translateY(${((lid - 1) * 100).toFixed(2)}%)`,
+            // The wink is the right eye's.
+            lid: `translateY(${((Math.max(lid, index === 1 ? wink : 0) - 1) * 100).toFixed(2)}%)`,
         })),
     };
 }

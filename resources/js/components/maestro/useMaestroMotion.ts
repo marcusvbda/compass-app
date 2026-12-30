@@ -9,6 +9,7 @@ import {
     type Mood,
     moods,
     type Pose,
+    winkSeconds,
 } from '@/components/maestro/maestroMotion';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
@@ -49,7 +50,21 @@ function poseWriter(root: HTMLElement) {
  *
  * Returns the pose to render before the first frame.
  */
-export function useMaestroMotion(root: RefObject<HTMLElement | null>, mood: Mood) {
+export function useMaestroMotion(
+    root: RefObject<HTMLElement | null>,
+    mood: Mood,
+    {
+        baton = true,
+        still = false,
+        parts = '',
+    }: {
+        baton?: boolean;
+        /** One frozen pose, for a miniature. */
+        still?: boolean;
+        /** Changes when the animated elements are replaced, so that they are found again. */
+        parts?: string;
+    } = {},
+) {
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
     const state = useRef(initialState());
     // Kept across moods, so that the character moves from one into the next.
@@ -57,21 +72,40 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, mood: Mood
     // Rendered once: after the first frame only the effect writes to the parts. The
     // entrance spring ends at 2.6 s, so it only shows the first time.
     const [first] = useState(() =>
-        computePose(initialState(), { expression: moods[mood], entering: !reduced, still: reduced }),
+        computePose(initialState(), {
+            expression: moods[mood],
+            entering: !reduced && !still && baton,
+            still: reduced || still,
+            baton,
+        }),
     );
+    // A wink marks the moment the character turns playful.
+    const winked = useRef(mood);
 
     useEffect(() => {
         const element = root.current;
 
-        if (!element) {
+        if (!element || still) {
             return;
         }
+
+        if (mood === 'playful' && winked.current !== mood) {
+            state.current.wink = winkSeconds;
+        }
+        winked.current = mood;
 
         const write = poseWriter(element);
 
         if (reduced) {
             expression.current = moods[mood];
-            write(computePose(state.current, { expression: expression.current, entering: false, still: true }));
+            write(
+                computePose(state.current, {
+                    expression: expression.current,
+                    entering: false,
+                    still: true,
+                    baton,
+                }),
+            );
 
             return;
         }
@@ -80,7 +114,15 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, mood: Mood
             const dt = Math.min(0.05, Math.max(0, delta / 1000));
             expression.current = easeExpression(expression.current, moods[mood], dt);
             state.current = advance(state.current, dt, expression.current.tempo);
-            write(computePose(state.current, { expression: expression.current, entering: true, still: false }));
+            // The arrival is the sign-in's: the front view is already there.
+            write(
+                computePose(state.current, {
+                    expression: expression.current,
+                    entering: baton,
+                    still: false,
+                    baton,
+                }),
+            );
         };
 
         let onScreen = true;
@@ -128,7 +170,7 @@ export function useMaestroMotion(root: RefObject<HTMLElement | null>, mood: Mood
             observer.disconnect();
             listeners.abort();
         };
-    }, [root, mood, reduced]);
+    }, [root, mood, reduced, baton, still, parts]);
 
     return first;
 }

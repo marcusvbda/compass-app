@@ -34,9 +34,39 @@ export function useValidatedForm<Values extends Record<string, unknown>, Parsed>
         setErrors((current) => ({ ...current, [field]: undefined }));
     };
 
+    /** Drops every answer and error. */
+    const reset = () => {
+        setValues(initial);
+        setErrors({});
+    };
+
     const show = (form: HTMLFormElement, found: Record<string, string>) => {
         setErrors(found);
         focusFirst(form, found);
+    };
+
+    const check = () => {
+        const result = schema.safeParse(values);
+        const found: Record<string, string> = {};
+        for (const issue of result.error?.issues ?? []) {
+            found[String(issue.path[0])] ??= t(issue.message as ParseKeys) as string;
+        }
+
+        return { result, found };
+    };
+
+    /** Whether the whole form is valid. Shows each error and focuses the first. */
+    const validate = (form: HTMLFormElement) => {
+        const { result, found } = check();
+        show(form, found);
+
+        return result.success;
+    };
+
+    /** Shows the error of one field, as when the person leaves it. */
+    const validateField = (field: keyof Values & string) => {
+        const { found } = check();
+        setErrors((current) => ({ ...current, [field]: found[field] }));
     };
 
     const submit = (mutation: Submission<Parsed>) => (event: SyntheticEvent<HTMLFormElement>) => {
@@ -46,15 +76,11 @@ export function useValidatedForm<Values extends Record<string, unknown>, Parsed>
         }
 
         const form = event.currentTarget;
-        const result = schema.safeParse(values);
+        const { result, found } = check();
         // Drops the message of the previous attempt.
         mutation.reset();
 
         if (!result.success) {
-            const found: Record<string, string> = {};
-            for (const issue of result.error.issues) {
-                found[String(issue.path[0])] ??= t(issue.message as ParseKeys) as string;
-            }
             show(form, found);
 
             return;
@@ -70,5 +96,5 @@ export function useValidatedForm<Values extends Record<string, unknown>, Parsed>
         });
     };
 
-    return { values, errors, set, submit };
+    return { values, errors, set, reset, submit, validate, validateField };
 }

@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"app/database/factories"
 	"app/models"
 	"app/tests"
+	"app/workspaces"
 )
 
 // committing returns a context on a pool of its own, opened on the test
@@ -99,7 +101,6 @@ func TestTheDatabaseRefusesInvalidMemberships(t *testing.T) {
 		return model.Create(ctx, &models.Workspace{Name: " "})
 	})
 	rejects(t, ctx, "workspace_members_workspace_id_user_id_unique", insertMember(first.ID, owner.ID, models.RoleOperator))
-	rejects(t, ctx, "workspace_members_owner_user_unique", insertMember(second.ID, owner.ID, models.RoleOwner))
 	rejects(t, ctx, "workspace_members_owner_workspace_unique", insertMember(first.ID, other.ID, models.RoleOwner))
 	rejects(t, ctx, "workspace_members_role_check", insertMember(second.ID, other.ID, "admin"))
 	rejects(t, ctx, "workspace_members_user_id_foreign", insertMember(second.ID, other.ID+1_000_000, models.RoleOperator))
@@ -120,51 +121,47 @@ func TestTheDatabaseRefusesInvalidMemberships(t *testing.T) {
 	client.AssertDatabaseMissing("workspace_members", db.Values{"workspace_id": first.ID})
 }
 
-func TestAUserCannotOwnTwoWorkspacesEvenConcurrently(t *testing.T) {
+func TestTheOwnedWorkspaceLimitHoldsConcurrently(t *testing.T) {
 	// Real concurrency needs two connections, so these rows are committed and
 	// removed afterwards.
 	ctx := committing(t, tests.New(t))
 
 	user := models.User{Name: "Concurrent", Email: "concurrent-owner@example.com", Password: "hashed"}
-	workspaces := []models.Workspace{{Name: "First"}, {Name: "Second"}}
-
+	if err := model.Create(ctx, &user); err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() {
-		for _, statement := range []struct {
-			query string
-			id    int64
-		}{
-			{"delete from workspaces where id = ?", workspaces[0].ID},
-			{"delete from workspaces where id = ?", workspaces[1].ID},
-			{"delete from users where id = ?", user.ID},
+		for _, statement := range []string{
+			"delete from workspaces where id in (select workspace_id from workspace_members where user_id = ?)",
+			"delete from users where id = ?",
 		} {
-			if _, err := db.Exec(ctx, statement.query, statement.id); err != nil {
+			if _, err := db.Exec(ctx, statement, user.ID); err != nil {
 				t.Errorf("clean up: %v", err)
 			}
 		}
 	})
 
-	if err := model.Create(ctx, &user); err != nil {
-		t.Fatal(err)
-	}
-	for i := range workspaces {
-		if err := model.Create(ctx, &workspaces[i]); err != nil {
+	// One place short of the limit, so only one of the two may get it.
+	for range workspaces.MaxOwned - 1 {
+		if _, err := workspaces.Create(ctx, user.ID, "Earlier"); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	results := make(chan error, len(workspaces))
-	for _, workspace := range workspaces {
+	results := make(chan error, 2)
+	for range cap(results) {
 		go func() {
-			results <- db.Transaction(ctx, insertMember(workspace.ID, user.ID, models.RoleOwner))
+			_, err := workspaces.Create(ctx, user.ID, "Last")
+			results <- err
 		}()
 	}
 
 	succeeded, refused := 0, 0
-	for range workspaces {
+	for range cap(results) {
 		switch err := <-results; {
 		case err == nil:
 			succeeded++
-		case db.IsUniqueViolation(err):
+		case errors.Is(err, workspaces.ErrOwnedLimit):
 			refused++
 		default:
 			t.Fatal(err)
@@ -172,7 +169,7 @@ func TestAUserCannotOwnTwoWorkspacesEvenConcurrently(t *testing.T) {
 	}
 
 	if succeeded != 1 || refused != 1 {
-		t.Fatalf("expected one owner membership and one refusal, got %d and %d", succeeded, refused)
+		t.Fatalf("expected one workspace and one refusal, got %d and %d", succeeded, refused)
 	}
 }
 

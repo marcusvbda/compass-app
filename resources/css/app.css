@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './auth.css';
 @import './maestro.css';
+@import './onboarding.css';
 
 @source '../js';
 

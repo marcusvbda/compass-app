@@ -32,6 +32,52 @@ export const boxes = {
 
 export type Box = readonly [number, number, number, number];
 
+/** How much the eyes are moved from where the artwork has them, and resized. */
+export interface EyePlacement {
+    x: number;
+    y: number;
+    scale: number;
+}
+
+/**
+ * The front view: the eyes level and centered on the body, which the sign-in's
+ * three-quarter view does not do. `left` and `right` move each eye there, and
+ * `center` is the point between them.
+ */
+export const front = {
+    center: [482, 440],
+    left: [-60, -20],
+    right: [-60.5, 21],
+    /** The right arm without the baton is the left one, mirrored. */
+    armRight: [793, 560, 143, 210],
+    footRight: [571, 857, 174, 133],
+} as const;
+
+/** What each built-in shape changes: where its body sits and where the shared parts go. */
+export const shapes = {
+    ball: { body: boxes.body, eyes: { x: 0, y: 0, scale: 1 }, armLeft: [0, 0], armRight: [0, 0] },
+    triangle: {
+        body: [52, 108, 853, 792],
+        eyes: { x: -4, y: 140, scale: 0.9 },
+        armLeft: [-34, 24],
+        armRight: [28, 24],
+    },
+    square: { body: [125, 208, 715, 693], eyes: { x: 0, y: 42, scale: 1 }, armLeft: [6, -14], armRight: [-6, -14] },
+} as const satisfies Record<
+    string,
+    {
+        body: Box;
+        eyes: EyePlacement;
+        armLeft: [number, number] | readonly [number, number];
+        armRight: readonly [number, number];
+    }
+>;
+
+export type BuiltInShape = keyof typeof shapes;
+
+/** Where a person's own artwork stands, and where its eyes start. */
+export const ownShape = { body: boxes.body, eyes: { x: 0, y: 60, scale: 0.9 } } as const;
+
 /** The white of each eye and its pupil: center x, center y, radius x, radius y. */
 const eyeShapes = [
     { white: [408, 460, 87, 82], pupil: [434, 464, 51, 55], box: boxes.pupilLeft },

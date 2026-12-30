@@ -1,0 +1,63 @@
+import { useLayoutEffect } from 'react';
+import { contrast, cssColor, lchToRgb, type Lch, type Rgb, toLch } from '@/lib/color';
+
+/** The theme's own accent: `--color-brand` in tokens.css. */
+export const defaultAccent = '#ff7a1a';
+
+// `--color-ink` and `--color-panel-raised` in tokens.css, as channels.
+export const ink: Rgb = [1, 4, 15];
+export const panel: Rgb = [19, 22, 34];
+export const white: Rgb = [255, 255, 255];
+
+/**
+ * The tokens an accent replaces, or none for the default, which the style sheet
+ * already paints.
+ */
+export function accentTokens(accent: string): Record<string, string> {
+    if (accent.toLowerCase() === defaultAccent) {
+        return {};
+    }
+
+    const [l, c, h] = toLch(accent);
+    const fill: Lch = [l, c, h];
+    // As text and thin lines it must be readable on the dark panel, so a dark choice gets lighter there.
+    let bright = l;
+    while (bright < 0.95 && contrast(lchToRgb([bright, c, h]), panel) < 4.8) {
+        bright += 0.01;
+    }
+    const tone = (lightness: number, strength = 1) => cssColor([lightness, c * strength, h]);
+    const onFill = contrast(lchToRgb(fill), ink) >= contrast(lchToRgb(fill), white) ? 'ink' : 'light';
+
+    return {
+        '--color-brand': tone(bright),
+        '--color-brand-strong': cssColor(fill),
+        '--color-on-brand': `var(--color-${onFill})`,
+        '--art-glow': tone(0.44, 0.85),
+        '--art-glow-deep': tone(0.31, 0.7),
+        '--art-highlight': tone(Math.max(0.76, bright), 0.85),
+        '--art-thread': tone(Math.max(0.7, bright)),
+        '--art-floor': tone(0.5, 0.95),
+        '--art-floor-deep': tone(0.37, 0.8),
+        '--art-shadow': tone(0.12, 0.3),
+        '--art-shadow-edge': tone(0.18, 0.4),
+    };
+}
+
+/** Themes the whole page with an accent while the caller is mounted. */
+export function useAccent(accent: string | null | undefined) {
+    // A layout effect: whatever paints from the tokens in a passive effect sees the new ones.
+    useLayoutEffect(() => {
+        const tokens = Object.entries(accentTokens(accent || defaultAccent));
+        const root = document.documentElement.style;
+
+        for (const [name, value] of tokens) {
+            root.setProperty(name, value);
+        }
+
+        return () => {
+            for (const [name] of tokens) {
+                root.removeProperty(name);
+            }
+        };
+    }, [accent]);
+}

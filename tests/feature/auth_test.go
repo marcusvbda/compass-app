@@ -272,6 +272,7 @@ func TestResendingSaysNothingAboutAnUnknownAddress(t *testing.T) {
 func TestOnlyAConfirmedAccountSignsIn(t *testing.T) {
 	client := tests.New(t)
 	user := account(t, client)
+	join(t, client, user, models.RoleOwner, client.Create(factories.Workspace))
 
 	client.PostJSON("/login", signIn(strings.ToUpper(user.Email), secret)).
 		AssertNoContent().AssertAuthenticatedAs(&user)
@@ -342,6 +343,7 @@ func TestASessionOfAnUnconfirmedUserCannotOpenHomeAndDoesNotLoop(t *testing.T) {
 func TestSigningOutEndsOnlyThisDevice(t *testing.T) {
 	client := tests.New(t)
 	user := account(t, client)
+	join(t, client, user, models.RoleOwner, client.Create(factories.Workspace))
 	other := client.NewBrowser()
 
 	cookie := client.PostJSON("/login", signIn(user.Email, secret)).AssertNoContent().Cookie("app_session")

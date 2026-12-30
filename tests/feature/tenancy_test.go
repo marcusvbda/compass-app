@@ -43,12 +43,18 @@ func member(t *testing.T, client *laraveltest.Client, role models.Role, workspac
 	} else {
 		target = client.Create(factories.Workspace)
 	}
-	err := model.Create(client.Context(), &models.WorkspaceMember{WorkspaceID: target.ID, UserID: user.ID, Role: role})
+	join(t, client, user, role, target)
+
+	return user, target
+}
+
+// join adds user to workspace with role.
+func join(t *testing.T, client *laraveltest.Client, user models.User, role models.Role, workspace models.Workspace) {
+	t.Helper()
+	err := model.Create(client.Context(), &models.WorkspaceMember{WorkspaceID: workspace.ID, UserID: user.ID, Role: role})
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	return user, target
 }
 
 func TestAUserCannotChooseAnotherWorkspace(t *testing.T) {
@@ -77,7 +83,7 @@ func TestARemovedMemberLosesAccessOnTheNextRequest(t *testing.T) {
 	}
 
 	signedIn.GetJSON("/test/member").AssertForbidden()
-	signedIn.Get("/").AssertOK().AssertProp("workspace", nil)
+	signedIn.WithoutRedirects().Get("/").AssertRedirectToRoute("onboarding")
 }
 
 func TestAnOperatorFailsAnOwnerCheck(t *testing.T) {
@@ -89,15 +95,4 @@ func TestAnOperatorFailsAnOwnerCheck(t *testing.T) {
 	client.ActingAs(&operator).GetJSON("/test/owner").AssertForbidden()
 	client.ActingAs(&operator).GetJSON("/test/member").AssertOK()
 	client.AssertDatabaseHas("workspace_members", db.Values{"user_id": operator.ID, "role": "operator"})
-}
-
-func TestAUserWithoutAWorkspaceSeesHomeButNoOperationalRoute(t *testing.T) {
-	client := tests.New(t, withOperationalRoutes)
-	user := account(t, client)
-	signedIn := client.ActingAs(&user)
-
-	signedIn.Get("/").AssertOK().AssertProp("workspace", nil)
-	signedIn.GetJSON("/test/member").AssertForbidden()
-	signedIn.GetJSON("/test/owner").AssertForbidden()
-	client.GetJSON("/test/member").AssertUnauthorized()
 }
