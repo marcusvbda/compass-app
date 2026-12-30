@@ -25,6 +25,22 @@ These files contain engineering standards only. Product behavior and business ru
 
 The framework is in beta and its API changes between releases. Read the guides bundled with the installed version before using an API: `go list -m -f '{{.Dir}}/docs' go.laravel.com` prints their location once `go.mod` exists. Never infer an API from Laravel PHP or from memory.
 
+## Project layout
+
+- `bootstrap/app.go`: options, routes, middleware, drivers, migrations, seeders, commands, listeners, jobs, and services.
+- `routes/`: `web.go` and `channels.go`.
+- `handlers/`: one package per resource. `models/`: database models. `services/`: the service graph.
+- `commands/`, `jobs/`, `listeners/`: entry points, each with a list that registers them.
+- `database/`: migrations, seeders, and factories. `lang/`: backend dictionaries.
+- `resources/js/`: `pages/`, `i18n/`, `types/`, and `test/`. Tests never live under `pages/`, which is bundled.
+- `tests/feature/`: HTTP and feature tests built with `tests.New(t)`.
+
+Commands are listed in [docs/ai/testing-and-quality.md](docs/ai/testing-and-quality.md#verification-commands). Run application commands with `laravel <command>`, or `go run . <command>` without the CLI.
+
+Name handler functions after resource actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). An operation that fits none of them gets its own handler package.
+
+Framework skills are in `.agents/skills/`. Read the one for the area you touch, and where it disagrees with this file, this file wins.
+
 ## Code language
 
 - Everything in the codebase is in English: files, folders, packages, types, functions, variables, props, hooks, components, tables, columns, API fields, events, query keys, environment variables, test names, comments, and these instruction files.
@@ -73,5 +89,5 @@ Work is finished only when it meets the [definition of done](docs/ai/testing-and
 ## Maintaining these files
 
 - Each rule has one home. Link to it instead of repeating it.
-- When the framework skeleton is added, it brings its own `AGENTS.md`, `CLAUDE.md`, and `.agents/skills/`. Keep this file canonical, merge in the skeleton's project layout and commands, and keep its skills. Do not let either version overwrite the other.
+- `.agents/skills/` comes from the framework skeleton. Do not edit it to change a project rule.
 - Never document a command, path, or API that does not exist as if it did.

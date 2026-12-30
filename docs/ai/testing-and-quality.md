@@ -37,11 +37,7 @@ Do not test the framework itself.
 
 ## Verification commands
 
-**This repository has no application code yet**: there is no `go.mod`, `package.json`, CI, or script, so none of the commands below can run here today.
-
-The official Laravel for Go skeleton (checked at framework v0.7.0) provides these. When the application is added, confirm each one against the real `package.json` and `go.mod`, then delete this notice.
-
-| Check | Skeleton command |
+| Check | Command |
 | --- | --- |
 | Go tests | `go test ./...` |
 | Go tests with the race detector | `go test -race ./...` |
@@ -49,9 +45,11 @@ The official Laravel for Go skeleton (checked at framework v0.7.0) provides thes
 | Go vet | `go vet ./...` |
 | TypeScript types | `npm run types:check` |
 | Frontend lint and formatting | `npm run check` to check, `npm run check:fix` to fix |
+| Frontend tests | `npm run test` |
+| Frontend coverage | `npm run test:coverage` |
 | Frontend build | `npm run build` |
 
-The skeleton includes no frontend test runner, end-to-end tool, coverage gate, or CI workflow. Document each command here when it is added.
+Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. There is no end-to-end tool or Go coverage gate yet.
 
 Run every check relevant to your change before handing off. If one cannot run, say so and why.
 
