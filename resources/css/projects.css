@@ -1,0 +1,143 @@
+/*
+ * The projects while there are none: the words above, the land filling what is
+ * left of the screen, and what the person can do below it. A short screen
+ * scrolls. Unlayered, like shell.css.
+ */
+.projects {
+    --side: 2rem;
+    grid-area: content;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    /* The light and the field's glow are wider than their places. */
+    overflow-x: clip;
+    padding: 4.25rem var(--side) 2.75rem;
+    text-align: center;
+}
+
+.projects h1 {
+    position: relative;
+    z-index: 2;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+}
+
+.projects-lede {
+    position: relative;
+    z-index: 2;
+    max-width: 31rem;
+    margin-top: 1.25rem;
+    color: var(--color-muted);
+    font-size: 1.125rem;
+    line-height: 1.55;
+}
+
+.projects[data-role='operator'] h1 {
+    font-size: 4rem;
+}
+
+.projects[data-role='operator'] .projects-lede {
+    max-width: 34rem;
+}
+
+/* Takes what the words leave, and never less than it needs to be seen. It has no size of its own. */
+.land {
+    position: relative;
+    flex: 1 0 14rem;
+    align-self: stretch;
+    margin: -0.5rem calc(var(--side) * -1) 0;
+    pointer-events: none;
+}
+
+.land canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* It runs behind the field, and only there it fades. */
+.land[data-variant='ask'] {
+    margin-bottom: calc(var(--ask-height) * -1);
+    mask-image: linear-gradient(black calc(100% - var(--ask-height)), transparent);
+}
+
+.land[data-variant='wait'] {
+    mask-image: linear-gradient(black 62%, transparent 97%);
+}
+
+.projects[data-role='owner'] {
+    --ask-height: 5.5rem;
+}
+
+.projects .ask-field {
+    z-index: 3;
+    flex: none;
+}
+
+.projects-other {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 2rem;
+    color: var(--color-muted);
+    font-size: 1rem;
+}
+
+.projects[data-role='operator'] .projects-other {
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 767px) {
+    .projects {
+        --side: 1.25rem;
+        padding-top: 2.25rem;
+        padding-bottom: 1.75rem;
+    }
+
+    .projects[data-role='owner'] {
+        --ask-height: 5rem;
+    }
+
+    .projects h1 {
+        font-size: min(2.875rem, 11.8vw);
+    }
+
+    .projects[data-role='operator'] h1 {
+        font-size: min(2.625rem, 10.8vw);
+    }
+
+    .projects-lede {
+        margin-top: 1rem;
+        font-size: 1.0625rem;
+    }
+
+    .land {
+        margin-top: 0;
+    }
+
+    .projects .ask-field {
+        width: 100%;
+    }
+
+    .projects-other {
+        flex-direction: column;
+        gap: 0.875rem;
+        margin-top: 1.75rem;
+    }
+}
+
+@media (max-width: 389px) {
+    .projects {
+        --side: 0.75rem;
+    }
+}

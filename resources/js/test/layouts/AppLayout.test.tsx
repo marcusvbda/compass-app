@@ -70,16 +70,33 @@ describe('the frame', () => {
 
         expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
         expect(current(pages())).toEqual(['Início']);
-        expect(pages().map((link) => link.getAttribute('href'))).toEqual(['/', '/settings']);
+        expect(pages().map((link) => link.getAttribute('href'))).toEqual(['/', '/projects', '/settings']);
     });
 
-    it.each(['Projetos', 'Rotinas'])('says that %s is not there yet, and stays where it is', async (name) => {
+    it.each([
+        ['/', ['Início']],
+        ['/?from=email', ['Início']],
+        ['/projects', ['Projetos']],
+        ['/settings/account', ['Configurações']],
+        ['/onboarding/ready', []],
+    ])('lights only the page of %s', (url, lit) => {
+        window.history.replaceState(null, '', url);
+        renderPage(
+            <AppLayout>
+                <main>Conteúdo</main>
+            </AppLayout>,
+        );
+
+        expect(current(pages())).toEqual(lit);
+    });
+
+    it('says that Rotinas is not there yet, and stays where it is', async () => {
         const user = userEvent.setup();
         renderSettings(<Account account={signedIn} />);
         const toggle = screen.getByRole('button', { name: 'Abrir as páginas' });
         await user.click(toggle);
 
-        await user.click(screen.getByRole('button', { name }));
+        await user.click(screen.getByRole('button', { name: 'Rotinas' }));
 
         expect(await findToast('Ainda não implementado')).toBeVisible();
         expect(visit).not.toHaveBeenCalled();

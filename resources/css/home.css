@@ -311,64 +311,11 @@
     }
 }
 
-/* ---- the field to talk to the maestro ---- */
-.home-ask {
+/* ---- the field to talk to the maestro, painted in ask.css ---- */
+.home .ask-field {
     grid-area: ask;
-    position: relative;
     z-index: 2;
     justify-self: center;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    width: 40rem;
-    max-width: 100%;
-    height: 3.75rem;
-    padding: 0 0.5rem 0 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--color-light) 16%, transparent);
-    border-radius: 2rem;
-    background: color-mix(in srgb, var(--color-panel-raised) 82%, transparent);
-    box-shadow:
-        inset 0 1px 0 color-mix(in srgb, var(--color-light) 10%, transparent),
-        0 1.25rem 3rem color-mix(in srgb, var(--color-shade) 53%, transparent);
-    transition:
-        border-color 0.2s,
-        box-shadow 0.2s;
-}
-
-.home-ask:has(input:focus-visible) {
-    border-color: var(--color-brand);
-    box-shadow:
-        0 0 0 1px var(--color-brand),
-        0 0 0 4px color-mix(in srgb, var(--color-brand-strong) 16%, transparent);
-}
-
-.home-ask input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    outline: none;
-    background: none;
-    color: var(--color-text);
-    font-size: 1rem;
-    text-overflow: ellipsis;
-}
-
-.home-ask input::placeholder {
-    color: var(--color-muted);
-    opacity: 1;
-}
-
-.home-ask svg {
-    width: 1.25rem;
-    height: 1.25rem;
-}
-
-/* Drawn a little smaller than what a finger reaches. */
-.home-ask .home-ask-send {
-    border: 0.125rem solid transparent;
-    border-radius: 50%;
-    background: var(--color-brand) padding-box;
-    box-shadow: none;
 }
 
 /* ---- one column ---- */
@@ -467,7 +414,7 @@
         box-shadow: 0 0 1.25rem 0 color-mix(in srgb, var(--color-brand) 55%, transparent);
     }
 
-    .home-ask {
+    .home .ask-field {
         width: 100%;
     }
 }
@@ -487,11 +434,6 @@
 
     .home-pending li[data-open] h2 {
         font-size: 1.3125rem;
-    }
-
-    .home-ask {
-        height: 3.5rem;
-        padding: 0 0.25rem 0 1.25rem;
     }
 }
 

@@ -775,12 +775,31 @@
             "operator": {
                 "label": "Conte ao {{maestro}} como está indo",
                 "short": "Como está indo?"
-            },
-            "voice": "Falar em vez de digitar",
-            "send": "Enviar"
+            }
         }
     },
     "unfinished": {
         "message": "Ainda não implementado"
+    },
+    "ask": {
+        "send": "Enviar",
+        "voice": "Falar em vez de digitar"
+    },
+    "projects": {
+        "owner": {
+            "title": "Aonde você quer chegar?",
+            "description": "Você ainda não tem projetos. Conte o primeiro objetivo, e o {{maestro}} monta tudo com você.",
+            "field": "Seu primeiro objetivo",
+            "example": "Ex.: lançar a coleção de verão até fevereiro",
+            "shortExample": "Ex.: lançar a coleção de verão",
+            "manualHint": "Já sabe o que precisa ser feito?",
+            "manual": "Montar do meu jeito"
+        },
+        "operator": {
+            "title": "Seu próximo projeto aparece aqui.",
+            "description": "Por enquanto, você não está em nenhum. Quando te chamarem, você vê o objetivo do time e a sua parte nele.",
+            "photoHint": "Enquanto isso, coloque sua foto. A equipe te acha mais rápido.",
+            "completeProfile": "Completar perfil"
+        }
     }
 }

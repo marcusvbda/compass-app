@@ -41,7 +41,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
     const [askedForMenu, setAskedForMenu] = useState(false);
 
     const user = auth.user;
-    const inSettings = page.url.startsWith('/settings');
+    const path = page.url.split(/[?#]/)[0];
+    const inSettings = path.startsWith('/settings');
     const signOut = () => guard.confirm(() => logout.mutate(undefined, { onError: guard.rearm }));
 
     return (
@@ -59,8 +60,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
                             label={t('nav.pages')}
                             toggleLabel={t('nav.toggle')}
                             pages={[
-                                { href: '/', label: t('nav.home'), current: !inSettings },
-                                { label: t('nav.projects'), onSelect: () => unfinished('projects-page') },
+                                { href: '/', label: t('nav.home'), current: path === '/' },
+                                { href: '/projects', label: t('nav.projects'), current: path.startsWith('/projects') },
                                 { label: t('nav.routines'), onSelect: () => unfinished('routines-page') },
                                 { href: '/settings', label: t('settings.title'), current: inSettings },
                             ]}
