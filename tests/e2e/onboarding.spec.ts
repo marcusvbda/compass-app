@@ -43,6 +43,8 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     browserName,
     problems,
 }) => {
+    // Two people's whole journey in one test: more than the default time on a slow runner.
+    test.slow();
     // The sign-up limit counts by network, and the other specs sign up too.
     sql('delete from cache');
     await newcomer(page, browserName);
