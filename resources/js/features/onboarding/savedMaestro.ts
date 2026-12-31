@@ -14,6 +14,8 @@ export interface SavedMaestro {
     skin: string | null;
     /** Whether the person's own drawing is stored already. */
     hasDrawing: boolean;
+    /** Whether that drawing is still on its way. */
+    drawingPending?: boolean;
 }
 
 /** The saved maestro as the wizard's form and character take it. */
@@ -26,6 +28,7 @@ export function savedValues(saved: SavedMaestro): MaestroValues {
         eyeColor: saved.eyeColor,
         tone: saved.tone,
         own: hasDrawing && skin ? { image: savedDrawing, skin } : null,
+        ...(!hasDrawing && saved.drawingPending ? { awaited: true } : {}),
         eyes: shape === 'ball' || !eyes ? initialEyes : { ...initialEyes, [shape]: eyes },
     };
 }

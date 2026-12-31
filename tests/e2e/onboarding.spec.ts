@@ -35,6 +35,29 @@ const emailField = (page: Page) => page.getByRole('textbox', { name: 'Convidar p
 const brand = (page: Page) =>
     page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim());
 
+/** Records every maestro and accent the success screen paints, from before the wizard is sent. */
+const recordSuccessScreen = (page: Page) =>
+    page.evaluate(() => {
+        const seen = new Set<string>();
+        (window as unknown as { seen: Set<string> }).seen = seen;
+        const look = () => {
+            if (location.pathname !== '/onboarding/ready') {
+                return;
+            }
+            const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim();
+            for (const maestro of document.querySelectorAll('[data-testid="maestro"]')) {
+                seen.add(`${maestro.getAttribute('data-shape')} ${accent}`);
+            }
+        };
+        // Once per change of the page, and once per frame for what only a style does.
+        new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true });
+        const frame = () => {
+            look();
+            requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+    });
+
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 async function invite(page: Page, email: string) {
@@ -105,10 +128,15 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     const invitee = `bia-${browserName}-${Date.now()}@e2e.test`;
     await invite(page, invitee);
     await checkAccessibility(page);
+    const purple = await brand(page);
+    await recordSuccessScreen(page);
     await continueButton(page).click();
 
     await heading(page, 'Tudo pronto, maestro a postos.');
     await expect(page).toHaveURL('/onboarding/ready');
+    // What was chosen, from the first frame: the default maestro and accent never show.
+    const shown = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+    expect(shown).toEqual([`own ${purple}`]);
     await checkAccessibility(page);
     // The wizard is behind: going back does not return to it.
     await page.getByRole('link', { name: 'Começar' }).click();

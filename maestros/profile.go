@@ -14,6 +14,8 @@ type Profile struct {
 	Skin *string `json:"skin"`
 	// HasDrawing reports a stored drawing, which /maestro/drawing serves.
 	HasDrawing bool `json:"hasDrawing"`
+	// DrawingPending reports a first drawing still on its way to being stored.
+	DrawingPending bool `json:"drawingPending"`
 }
 
 // Point is [Eyes] as the screens take it.
@@ -29,6 +31,7 @@ func ProfileOf(maestro models.Maestro) Profile {
 	profile := Profile{
 		Name: maestro.Name, Shape: maestro.Shape, EyeColor: maestro.EyeColor, Tone: maestro.Tone,
 		Autonomy: maestro.Autonomy, Skin: maestro.SkinColor, HasDrawing: maestro.DrawingPath != nil,
+		DrawingPending: maestro.DrawingPath == nil && StateOfDrawing(maestro) == DrawingPending,
 	}
 	if maestro.EyeX != nil && maestro.EyeY != nil && maestro.EyeScale != nil && maestro.EyeSpread != nil {
 		profile.Eyes = &Point{*maestro.EyeX, *maestro.EyeY, *maestro.EyeScale, *maestro.EyeSpread}

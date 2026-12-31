@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import armLeft from '@/components/maestro/assets/arm-left.webp?no-inline';
 import armRight from '@/components/maestro/assets/arm-right.webp?no-inline';
 import ballEyelidLeft from '@/components/maestro/assets/ball-eyelid-left.webp?no-inline';
@@ -137,6 +137,8 @@ interface MaestroCharacterProps {
     still?: boolean;
     /** A person's own drawing, in place of the shape. */
     own?: Artwork;
+    /** The drawing exists but cannot be shown yet: its place is kept, and nothing stands in for it. */
+    awaited?: boolean;
     /** Where to put the eyes, in place of where the drawing has them. */
     eyes?: EyePlacement;
     className?: string;
@@ -150,10 +152,14 @@ export function MaestroCharacter({
     conducts = true,
     still = false,
     own,
+    awaited = false,
     eyes,
     className,
 }: MaestroCharacterProps) {
     const root = useRef<HTMLDivElement>(null);
+    const [loaded, setLoaded] = useState<string>();
+    // A drawing that comes over the network would leave its eyes alone on the screen meanwhile.
+    const arriving = own !== undefined && !own.source.startsWith('data:') && loaded !== own.source;
     // The one drawing that stands in for the body and limbs, when there is one.
     const art = own ?? (shape === 'ball' ? undefined : mascots[shape]);
     // The ball's lids are cut from its own fur. A drawing takes the plain ones, in its color.
@@ -168,10 +174,14 @@ export function MaestroCharacter({
     const placement = eyes ?? art?.eyes ?? ballEyes;
     const level = ([x, y]: readonly [number, number], side: -1 | 1) => shift([x + (side * placement.spread) / 2, y]);
 
+    if (awaited) {
+        return <div className={cn('maestro', className)} aria-hidden data-testid="maestro" data-awaited />;
+    }
+
     return (
         <div
             ref={root}
-            className={cn('maestro', className)}
+            className={cn('maestro', arriving && 'invisible', className)}
             aria-hidden
             data-testid="maestro"
             data-shape={own ? 'own' : shape}
@@ -190,6 +200,9 @@ export function MaestroCharacter({
                             draggable={false}
                             className="maestro-own"
                             style={place(ownShape.body)}
+                            onLoad={() => setLoaded(art.source)}
+                            // Shown as it is rather than kept hidden for ever.
+                            onError={() => setLoaded(art.source)}
                         />
                     ) : (
                         // The hands and feet lie over the ball, which is drawn whole behind them.
