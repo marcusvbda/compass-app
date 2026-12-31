@@ -105,11 +105,30 @@ Before showing the next context, cancel in-flight queries, clear the React Query
 
 A frame of the signed-in application calls `useWorkspaceAccess`, which names the page's workspace and leaves the page when the person is removed from it.
 
+## The frame
+
+Every screen of the signed-in application stands in the frame: the bar above, and a sidebar where the page has places of its own. Onboarding, authentication, and the error page frame themselves.
+
+A page declares its layouts, outermost first. They stay mounted between pages that share them:
+
+| Page | Declaration |
+| --- | --- |
+| Signed in, without a sidebar | `Page.layout = [AppLayout]` |
+| Settings | `Page.layout = settingsFrame` |
+| Authentication | `Page.layout = [AuthLayout]` |
+
+- Do not set a default layout in `app.tsx`: every layout named there is downloaded before any page, the sign-in included.
+- A new section with a sidebar gets a layout like `SettingsLayout`, which passes its places to `components/ui/Sidebar`, and a list like `settingsFrame`.
+- The bar lists only pages that exist.
+
 ## Components
 
 - One reusable component per concept, with variants through props. Never copy a modal, card, table, collapsible, button, or form into a screen.
 - Check for an existing component before creating one. Extend it with a variant when the concept is the same.
-- Build dialogs, popovers, dropdowns, and tooltips on Radix Primitives with our own styling. Use Lucide for icons.
+- Build dialogs and form controls on Radix Primitives with our own styling. Use Lucide for icons.
+- A menu that opens from a button is `components/ui/Menu`.
+- A confirmation that a button asked for is `components/ui/ConfirmPopover`, which comes out of that button, always in quick mode. Its two labels are one verb each, because the title already says what is at stake. `Dialog` is for forms and for warnings that no click asked for, such as leaving with unsaved changes.
+- Menus, confirmations, and toasts wear Liquid Glass ([ADR 0005](../adr/0005-liquid-glass.md)). Screens never import `components/liquid-glass`: they use `components/ui/` and `lib/notify.ts`.
 - The shared button supports `loading` and `disabled`, shows an indicator, sets `aria-busy` while loading, and keeps its width stable.
 - Type page props explicitly to match the handler. Avoid `any`.
 
