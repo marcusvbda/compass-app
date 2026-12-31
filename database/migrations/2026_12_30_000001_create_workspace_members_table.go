@@ -14,9 +14,12 @@ func createWorkspaceMembersTable(ctx context.Context) error {
 		table.ForeignID("workspace_id").Constrained().CascadeOnDelete()
 		table.ForeignID("user_id").Constrained().RestrictOnDelete()
 		table.String("role").Length(16)
+		table.String("position").Length(80).Nullable()
+		table.Text("responsibilities").Nullable()
 		table.TimestampsTZ()
 
 		table.Check("workspace_members_role_check", "role in ('owner', 'operator')")
+		table.Check("workspace_members_responsibilities_check", "char_length(responsibilities) <= 2000")
 		table.Unique("workspace_id", "user_id")
 		// Lets later tables reference a member together with its workspace.
 		table.Unique("workspace_id", "id")

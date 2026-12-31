@@ -11,7 +11,7 @@ var All = []db.Migration{
 	{Name: "2026_12_30_000001_create_workspace_members_table", Run: createWorkspaceMembersTable},
 	{Name: "2026_12_30_000002_create_email_verification_tokens_table", Run: createEmailVerificationTokensTable},
 	{Name: "2026_12_30_000003_create_audit_events_table", Run: createAuditEventsTable},
-	{Name: "2026_12_31_000000_add_onboarding_setup", Run: addOnboardingSetup},
-	{Name: "2026_12_31_000001_create_kanban_default_columns_table", Run: createKanbanDefaultColumnsTable},
-	{Name: "2026_12_31_000002_add_workspace_logo", Run: addWorkspaceLogo},
+	{Name: "2026_12_31_000000_create_maestros_table", Run: createMaestrosTable},
+	{Name: "2026_12_31_000001_create_workspace_invitations_table", Run: createWorkspaceInvitationsTable},
+	{Name: "2026_12_31_000002_create_kanban_default_columns_table", Run: createKanbanDefaultColumnsTable},
 }
