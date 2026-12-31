@@ -75,6 +75,12 @@ export function lchToRgb([lightness, chroma, hue]: Lch): Rgb {
     return [red, green, blue];
 }
 
+/** The color as `#rrggbb`. */
+export const hexColor = (color: Lch) =>
+    `#${lchToRgb(color)
+        .map((channel) => channel.toString(16).padStart(2, '0'))
+        .join('')}`;
+
 export const cssColor = (color: Lch) => `rgb(${lchToRgb(color).join(' ')})`;
 
 const luminance = (rgb: Rgb) => {

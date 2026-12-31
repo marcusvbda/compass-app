@@ -23,6 +23,7 @@ import {
 import { SetupFrame, SignOutButton } from '@/features/onboarding/SetupFrame';
 import { SetupProgress } from '@/features/onboarding/SetupProgress';
 import { SetupStepper } from '@/features/onboarding/SetupStepper';
+import { StepArrival } from '@/features/onboarding/StepArrival';
 import { useCreateWorkspace } from '@/features/onboarding/useCreateWorkspace';
 import { useWizardSteps } from '@/features/onboarding/useWizardSteps';
 import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';
@@ -157,6 +158,12 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
         }
         const inWorkspace = formErrors(failure.fields, workspaceFields);
         const inMaestro = formErrors(failure.fields, maestroFields);
+        const onTeam = Object.keys(failure.fields).some((field) => field.split('.')[0] === 'invitations');
+        const shown = Object.keys({ ...inWorkspace, ...inMaestro }).length > 0 || onTeam || failure.fields.autonomy;
+        // No step has the field: the failure stays on the screen instead of returning without a word.
+        if (!shown) {
+            return;
+        }
         workspace.fail(inWorkspace);
         maestro.fail(inMaestro);
         setTeamErrors({ ...failure.fields, team: failure.fields.invitations });
@@ -201,14 +208,20 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
         );
     };
 
-    const finishTeam = (answers: TeamValues, empty?: string) => {
+    const finishTeam = () => {
         if (invite.values.email.trim()) {
             invite.fail({ email: t('onboarding.team.pending') });
-        } else if (empty && answers.invitations.length === 0) {
-            setTeamErrors({ team: empty });
+        } else if (team.invitations.length === 0) {
+            setTeamErrors({ team: t('onboarding.team.nobody') });
         } else {
-            send(answers);
+            send(team);
         }
+    };
+
+    /** Goes on without inviting anyone, whatever the step holds: an address left in the field, or an error. */
+    const skipTeam = () => {
+        invite.reset();
+        send({ ...team, invitations: [] });
     };
 
     const retry = () => send(team);
@@ -286,7 +299,7 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                                     </Button>
                                 )}
                                 {step === 'team' && team.invitations.length === 0 && (
-                                    <Button variant="ghost" className="max-md:flex-1" onClick={() => finishTeam(team)}>
+                                    <Button variant="ghost" className="max-md:flex-1" onClick={skipTeam}>
                                         {t('onboarding.team.skip')}
                                     </Button>
                                 )}
@@ -348,16 +361,18 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                 ) : (
                     <main className="onboarding-panel">
                         <section className="onboarding-lead">
-                            <h1
-                                ref={heading}
-                                tabIndex={-1}
-                                className="relative z-10 text-[1.75rem] leading-tight font-medium text-balance outline-none"
-                            >
-                                {title}
-                            </h1>
-                            <p className="relative z-10 mt-2 max-w-[46ch] font-[350] text-muted">
-                                {t(`onboarding.${step}.description`, { name: maestroName })}
-                            </p>
+                            <StepArrival step={step} direction={wizard.direction}>
+                                <h1
+                                    ref={heading}
+                                    tabIndex={-1}
+                                    className="relative z-10 text-[1.75rem] leading-tight font-medium text-balance outline-none"
+                                >
+                                    {title}
+                                </h1>
+                                <p className="relative z-10 mt-2 max-w-[46ch] font-[350] text-muted">
+                                    {t(`onboarding.${step}.description`, { name: maestroName })}
+                                </p>
+                            </StepArrival>
                             {/* As on the sign-in, phones go straight to the form. Later steps keep him: he is the preview. */}
                             {!(phone && step === 'workspace') && (
                                 <OnboardingStage
@@ -373,61 +388,63 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
 
                         <div className="onboarding-form">
                             <RequestError error={logout.error} />
-                            {step === 'workspace' && (
-                                <WorkspaceStep
-                                    id={formId}
-                                    values={workspace.values}
-                                    errors={workspace.errors}
-                                    onChange={(field, value) => {
-                                        workspace.set(field, value);
-                                        setTopic(field);
-                                    }}
-                                    onBlur={workspace.validateField}
-                                    onSubmit={advance(workspace)}
-                                />
-                            )}
-                            <Suspense fallback={<MaestroStepSkeleton />}>
-                                {step === 'maestro' && (
-                                    <MaestroStep
+                            <StepArrival step={step} direction={wizard.direction} delay={0.06}>
+                                {step === 'workspace' && (
+                                    <WorkspaceStep
                                         id={formId}
-                                        values={maestro.values}
-                                        errors={maestro.errors}
-                                        onChange={maestro.set}
-                                        onBlur={maestro.validateField}
-                                        onSubmit={advance(maestro)}
+                                        values={workspace.values}
+                                        errors={workspace.errors}
+                                        onChange={(field, value) => {
+                                            workspace.set(field, value);
+                                            setTopic(field);
+                                        }}
+                                        onBlur={workspace.validateField}
+                                        onSubmit={advance(workspace)}
                                     />
                                 )}
-                                {step === 'autonomy' && (
-                                    <AutonomyStep
-                                        id={formId}
-                                        value={autonomy}
-                                        name={maestroName}
-                                        onChange={setAutonomy}
-                                        onSubmit={(event) => {
-                                            event.preventDefault();
-                                            wizard.next();
-                                        }}
-                                    />
-                                )}
-                                {step === 'team' && (
-                                    <TeamStep
-                                        id={formId}
-                                        values={team}
-                                        onChange={(next) => {
-                                            setTeam(next);
-                                            setTeamErrors({});
-                                        }}
-                                        email={invite}
-                                        errors={teamErrors}
-                                        ownerEmail={ownerEmail}
-                                        maestroName={maestroName}
-                                        onSubmit={(event) => {
-                                            event.preventDefault();
-                                            finishTeam(team, t('onboarding.team.nobody'));
-                                        }}
-                                    />
-                                )}
-                            </Suspense>
+                                <Suspense fallback={<MaestroStepSkeleton />}>
+                                    {step === 'maestro' && (
+                                        <MaestroStep
+                                            id={formId}
+                                            values={maestro.values}
+                                            errors={maestro.errors}
+                                            onChange={maestro.set}
+                                            onBlur={maestro.validateField}
+                                            onSubmit={advance(maestro)}
+                                        />
+                                    )}
+                                    {step === 'autonomy' && (
+                                        <AutonomyStep
+                                            id={formId}
+                                            value={autonomy}
+                                            name={maestroName}
+                                            onChange={setAutonomy}
+                                            onSubmit={(event) => {
+                                                event.preventDefault();
+                                                wizard.next();
+                                            }}
+                                        />
+                                    )}
+                                    {step === 'team' && (
+                                        <TeamStep
+                                            id={formId}
+                                            values={team}
+                                            onChange={(next) => {
+                                                setTeam(next);
+                                                setTeamErrors({});
+                                            }}
+                                            email={invite}
+                                            errors={teamErrors}
+                                            ownerEmail={ownerEmail}
+                                            maestroName={maestroName}
+                                            onSubmit={(event) => {
+                                                event.preventDefault();
+                                                finishTeam();
+                                            }}
+                                        />
+                                    )}
+                                </Suspense>
+                            </StepArrival>
                         </div>
                     </main>
                 )}

@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Bot, Building2, Check, CircleUserRound, Gauge, type LucideIcon, Users } from 'lucide-react';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import { useLeaveGuard } from '@/features/settings/useLeaveGuard';
 import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { WorkspaceSwitcher } from '@/features/workspace/WorkspaceSwitcher';
 import type { ApiError } from '@/lib/http';
+import { prepareToasts } from '@/lib/notify';
 import type { SharedProps } from '@/types/page';
 
 export type Section = 'workspace' | 'maestro' | 'autonomy' | 'team' | 'account';
@@ -49,14 +50,8 @@ export function SettingsFrame({ section, save, children }: SettingsFrameProps) {
     const guard = useLeaveGuard(save?.dirty ?? false);
     const owner = workspace?.role === 'owner';
     useWorkspaceAccess();
-
-    const status = () => {
-        if (save?.dirty) {
-            return t('settings.unsaved');
-        }
-
-        return save?.saved ? t('settings.saved') : t('settings.upToDate');
-    };
+    // Fetched while the person edits, so that the toast comes as soon as something is saved.
+    useEffect(() => void prepareToasts(), []);
 
     return (
         <>
@@ -102,7 +97,7 @@ export function SettingsFrame({ section, save, children }: SettingsFrameProps) {
                                     {save.saved && !save.dirty && (
                                         <Check aria-hidden className="size-4.5 text-success" />
                                     )}
-                                    {status()}
+                                    {t(save.dirty ? 'settings.unsaved' : 'settings.upToDate')}
                                 </p>
                                 <RequestError error={save.error ?? logout.error} />
                             </div>

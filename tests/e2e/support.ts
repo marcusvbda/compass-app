@@ -18,6 +18,17 @@ export const test = base.extend<{ problems: string[] }>({
 });
 
 export function watch(page: Page, problems: string[]) {
+    // Without a GPU the effects are drawn in software, which freezes the page. Playwright's Chromium and
+    // the CI have none and hide it from the page, so there it gets the look of a browser without WebGL.
+    if (process.env.CI || page.context().browser()?.browserType().name() === 'chromium') {
+        void page.addInitScript(() => {
+            const canvases = HTMLCanvasElement.prototype as { getContext: (...args: unknown[]) => unknown };
+            canvases.getContext = new Proxy(canvases.getContext, {
+                apply: (getContext, canvas, args) =>
+                    String(args[0]).startsWith('webgl') ? null : Reflect.apply(getContext, canvas, args),
+            });
+        });
+    }
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('console', (message) => {
         if (/content security policy/i.test(message.text())) {
@@ -78,8 +89,18 @@ export function addToTeam(email: string, workspace: string) {
 
 export const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name })).toBeVisible();
 
+/** The toast that says `message`, and not its announcement to screen readers. */
+export const toast = (page: Page, message: string) =>
+    page.getByRole('region', { name: 'Notificações' }).getByText(message);
+
 /** Fails on any serious or critical accessibility violation of the screen as it is now. */
 export async function checkAccessibility(page: Page) {
+    // What is still fading in has less contrast than the screen will have.
+    await page.waitForFunction(() =>
+        document
+            .getAnimations()
+            .every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity),
+    );
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''));
 

@@ -14,7 +14,9 @@ const stateKey = 'onboardingStep';
  * wizard adds entries of its own and keeps them from Inertia.
  */
 export function useWizardSteps(dirty: boolean, locked = false) {
-    const [step, setStep] = useState(0);
+    const [{ step, direction }, setPosition] = useState({ step: 0, direction: 0 });
+    const setStep = (target: number) =>
+        setPosition((current) => ({ step: target, direction: Math.sign(target - current.step) }));
     const [leaving, setLeaving] = useState<Leaving | null>(null);
     /** Whether the entry that absorbs the first "back" is there. */
     const guarded = useRef(false);
@@ -169,5 +171,5 @@ export function useWizardSteps(dirty: boolean, locked = false) {
         released.current = false;
     };
 
-    return { step, leaving, next, back, ask, stay, exit, release, rearm, finish };
+    return { step, direction, leaving, next, back, ask, stay, exit, release, rearm, finish };
 }

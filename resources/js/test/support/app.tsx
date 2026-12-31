@@ -1,11 +1,31 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { vi } from 'vitest';
+import { Toaster } from '@/components/ui/Toaster';
+import { prepareToasts } from '@/lib/notify';
 
 /** Renders a page as the app does, with a query client of its own. */
 export function renderPage(page: ReactElement, client = new QueryClient()) {
-    return { client, ...render(<QueryClientProvider client={client}>{page}</QueryClientProvider>) };
+    return {
+        client,
+        ...render(
+            <QueryClientProvider client={client}>
+                {page}
+                <Toaster />
+            </QueryClientProvider>,
+        ),
+    };
+}
+
+/** The toast that says `message`, and not its announcement to screen readers. */
+export async function findToast(message: string | RegExp) {
+    return within(await screen.findByRole('region', { name: 'Notificações' })).findByText(message);
+}
+
+/** They outlive the page, so a test that shows one clears it for the next. */
+export async function dismissToasts() {
+    (await prepareToasts())?.toast.dismiss();
 }
 
 /** A device with, or without, a mouse. */

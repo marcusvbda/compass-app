@@ -43,9 +43,12 @@ function hardcodedText(file: string): string[] {
     return found;
 }
 
-const components = ['components', 'features', 'layouts', 'pages'].flatMap((folder) =>
-    files(`resources/js/${folder}`, '.tsx'),
-);
+// Third-party code is kept as it came: see its README.
+const vendored = join('resources/js/components/liquid-glass', '/');
+
+const components = ['components', 'features', 'layouts', 'pages']
+    .flatMap((folder) => files(`resources/js/${folder}`, '.tsx'))
+    .filter((file) => !file.startsWith(vendored));
 
 describe('standards', () => {
     it.each(components)('%s has no hardcoded text', (file) => {

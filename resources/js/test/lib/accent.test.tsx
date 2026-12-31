@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppLayout } from '@/layouts/app/AppLayout';
-import { accentTokens, defaultAccent, ink, panel, white } from '@/lib/accent';
+import { accentTokens, accentWave, defaultAccent, ink, panel, white } from '@/lib/accent';
 import { contrast, parseHex, type Rgb, tones } from '@/lib/color';
 import { renderPage } from '../support/app';
 import { shared } from '../support/inertia';
@@ -42,6 +42,15 @@ describe('the accent', () => {
             expect(contrast(fill, onFill)).toBeGreaterThanOrEqual(4.5);
         },
     );
+
+    it('colors a wave from a deep tone to a pale one, with the accent itself in it', () => {
+        const wave = accentWave('#2380f5');
+        const light = wave.map((color) => contrast(parseHex(color), [0, 0, 0]));
+
+        expect(wave).toHaveLength(4);
+        expect(wave[1]).toBe('#2380f5');
+        expect(light).toEqual([...light].sort((a, b) => a - b));
+    });
 
     it('never replaces the color of the product mark', () => {
         expect(Object.keys(accentTokens('#8a3df0'))).not.toContain('--color-mark');

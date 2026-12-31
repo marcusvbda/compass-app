@@ -2,7 +2,6 @@ import { usePage } from '@inertiajs/react';
 import { MailCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
-import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TextLink } from '@/components/ui/TextLink';
@@ -53,11 +52,6 @@ export default function VerifyNotice({ email, retryAfter }: VerifyNoticeProps) {
             description={email ? t('auth.verifyNotice.sent', { email }) : t('auth.verifyNotice.unknown')}
         >
             <div className="auth-status">
-                {resend.isSuccess && (
-                    <Alert variant="success" className="mt-4">
-                        {t('auth.verifyNotice.resent')}
-                    </Alert>
-                )}
                 <RequestError error={resend.error ?? logout.error} />
                 {email ? (
                     button

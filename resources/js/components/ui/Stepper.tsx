@@ -52,7 +52,7 @@ export function Stepper({ steps, current, label, position, onSelect, complete = 
                                 <span
                                     aria-hidden
                                     className={cn(
-                                        'mx-2 h-px w-5 xl:mx-3 xl:w-7',
+                                        'mx-2 h-px w-5 transition-colors duration-500 xl:mx-3 xl:w-7',
                                         index <= current ? 'bg-brand' : 'bg-line',
                                     )}
                                 />
@@ -67,7 +67,7 @@ export function Stepper({ steps, current, label, position, onSelect, complete = 
                                 <span
                                     aria-hidden
                                     className={cn(
-                                        'grid size-6.5 place-items-center rounded-full border text-xs tabular-nums',
+                                        'grid size-6.5 place-items-center rounded-full border text-xs tabular-nums transition-[border-color,color,box-shadow] duration-500',
                                         states[state].mark,
                                     )}
                                 >
@@ -85,7 +85,10 @@ export function Stepper({ steps, current, label, position, onSelect, complete = 
                     {steps.map((step, index) => (
                         <i
                             key={step.id}
-                            className={cn('h-0.75 rounded-full', index <= current ? 'bg-brand' : 'bg-line')}
+                            className={cn(
+                                'h-0.75 rounded-full transition-colors duration-500',
+                                index <= current ? 'bg-brand' : 'bg-line',
+                            )}
                         />
                     ))}
                 </span>

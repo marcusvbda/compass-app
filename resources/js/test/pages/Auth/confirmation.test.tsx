@@ -5,15 +5,16 @@ import ForgotPasswordSent from '@/pages/Auth/ForgotPasswordSent';
 import PasswordUpdated from '@/pages/Auth/PasswordUpdated';
 import VerifyEmail from '@/pages/Auth/VerifyEmail';
 import VerifyNotice from '@/pages/Auth/VerifyNotice';
-import { renderPage, sentBody, stubFetch, stubPointer } from '../../support/app';
+import { dismissToasts, findToast, renderPage, sentBody, stubFetch, stubPointer } from '../../support/app';
 import { setLayoutProps, shared } from '../../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
 beforeEach(() => stubPointer(false));
-afterEach(() => {
-    vi.unstubAllGlobals();
+afterEach(async () => {
     vi.useRealTimers();
+    await dismissToasts();
+    vi.unstubAllGlobals();
     shared.auth.user = null;
 });
 
@@ -41,7 +42,7 @@ describe('VerifyNotice', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Reenviar e-mail' }));
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Pedido recebido.');
+        await findToast(/Pedido recebido\./);
         expect(screen.getByRole('button', { name: 'Reenviar em 60 segundos' })).toBeDisabled();
         expect(sentBody(fetch)).toEqual({});
     });
@@ -54,7 +55,7 @@ describe('VerifyNotice', () => {
         await user.type(screen.getByLabelText('E-mail'), 'ana@example.com');
         await user.click(screen.getByRole('button', { name: 'Reenviar e-mail' }));
 
-        expect(await screen.findByRole('status')).toBeInTheDocument();
+        await findToast(/Pedido recebido\./);
         expect(sentBody(fetch)).toEqual({ email: 'ana@example.com' });
     });
 
@@ -77,7 +78,9 @@ describe('VerifyEmail', () => {
         await user.click(screen.getByRole('button', { name: 'Confirmar e-mail' }));
 
         expect(await screen.findByRole('heading', { name: 'E-mail confirmado' })).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent('E-mail confirmado');
+        expect(screen.getAllByRole('status').some((status) => status.textContent.includes('E-mail confirmado'))).toBe(
+            true,
+        );
         expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
         expect(sentBody(fetch)).toEqual({ token: 't0ken' });
         // The scene beside the card follows, without a visit.

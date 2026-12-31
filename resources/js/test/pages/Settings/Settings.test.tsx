@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SavedMaestro } from '@/features/onboarding/savedMaestro';
 import type { Team as TeamData } from '@/features/team/useTeam';
+import { notify } from '@/lib/notify';
 import Account from '@/pages/Settings/Account';
 import Autonomy from '@/pages/Settings/Autonomy';
 import Maestro from '@/pages/Settings/Maestro';
 import Team from '@/pages/Settings/Team';
 import Workspace from '@/pages/Settings/Workspace';
-import { pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
+import { dismissToasts, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
 import { listeners, reload, shared, visit } from '../../support/inertia';
 
@@ -58,7 +59,8 @@ beforeEach(() => {
     window.history.replaceState(null, '', '/settings/workspace');
 });
 
-afterEach(() => {
+afterEach(async () => {
+    await dismissToasts();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.clearAllMocks();
@@ -111,7 +113,8 @@ describe('Settings', () => {
         expect(screen.getByText('Há alterações por salvar.')).toBeInTheDocument();
         await user.click(save());
 
-        await waitFor(() => expect(screen.getByText('Alterações salvas.')).toBeInTheDocument());
+        expect(await findToast('Alterações salvas.')).toBeInTheDocument();
+        expect(screen.getByText('Tudo salvo.')).toBeInTheDocument();
         expect(fetch.mock.calls[0]?.[0]).toBe('/settings/workspace');
         expect(fetch.mock.calls[0]?.[1]?.method).toBe('PUT');
         expect(sentBody(fetch)).toEqual({ workspace_name: 'Acme 2', color: '#ff7a1a', about: '' });
@@ -142,7 +145,7 @@ describe('Settings', () => {
         await user.type(screen.getByRole('textbox', { name: 'Nome do workspace' }), '!');
         await user.click(save());
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Você mudou de workspace em outra aba');
+        expect(await screen.findByText(/Você mudou de workspace em outra aba/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Ir para o workspace atual' })).toBeInTheDocument();
     });
 
@@ -196,7 +199,7 @@ describe('Settings', () => {
         await user.type(name, 'Ana P.');
         await user.click(screen.getByRole('button', { name: 'Salvar nome' }));
 
-        await screen.findByText('Nome atualizado.');
+        await findToast('Nome atualizado.');
         expect(sentBody(fetch)).toEqual({ name: 'Ana P.' });
     });
 
@@ -217,7 +220,7 @@ describe('Settings', () => {
         await waitFor(() => expect(current).toHaveAccessibleDescription('Senha atual incorreta.'));
         await user.click(submit);
 
-        await screen.findByText(/Senha alterada/);
+        await findToast(/Senha alterada/);
         expect(current).toHaveValue('');
         expect(fetch.mock.calls[1]?.[0]).toBe('/settings/account/password');
     });
@@ -258,7 +261,7 @@ describe('Settings, team', () => {
         await within(dialog).findByText('Time cheio.');
         await user.click(within(dialog).getByRole('button', { name: 'Adicionar pessoa' }));
 
-        await screen.findByText(/Convite criado/);
+        await findToast(/Convite criado/);
         expect(sentBody(fetch, 1)).toMatchObject({ email: 'duda@example.com', name: 'Duda', position: 'Mídia' });
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
     });
@@ -274,6 +277,7 @@ describe('Settings, team', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(fetch.mock.calls[0]?.[0]).toBe('/settings/team/members/3');
+        await findToast('Alterações salvas.');
 
         await user.click(screen.getByRole('button', { name: 'Editar Caio Lima' }));
         dialog = await screen.findByRole('dialog', { name: 'Editar pessoa' });
@@ -294,6 +298,7 @@ describe('Settings, team', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
+        await findToast('Convite revogado.');
     });
 
     it('removes a member only after confirming, and says so', async () => {
@@ -316,21 +321,23 @@ describe('Settings, team', () => {
         expect(request.fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
         request.finish();
 
-        await screen.findByText('Bia Souza saiu da equipe.');
+        await findToast('Bia Souza saiu da equipe.');
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
     });
 
     it('explains a removal that failed, and reads the team again', async () => {
         stubFetch({ status: 404 });
+        const success = vi.spyOn(notify, 'success');
         const user = userEvent.setup();
         show();
 
         await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
         await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remover da equipe' }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir');
+        expect(await screen.findByText(/Não foi possível concluir/)).toBeInTheDocument();
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
+        expect(success).not.toHaveBeenCalled();
     });
 
     it('saves who sees the tasks as soon as it is chosen', async () => {
@@ -341,5 +348,6 @@ describe('Settings, team', () => {
         await user.click(screen.getByRole('radio', { name: 'Todos veem tudo' }));
 
         await waitFor(() => expect(sentBody(fetch)).toEqual({ visibility: 'all' }));
+        await findToast('Alterações salvas.');
     });
 });

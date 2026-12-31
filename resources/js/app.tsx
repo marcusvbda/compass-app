@@ -6,6 +6,7 @@ import '@/lib/historyInterceptor';
 import { createInertiaApp } from '@inertiajs/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { setNonce } from 'get-nonce';
+import { Toaster } from '@/components/ui/Toaster';
 import { AppLayout } from '@/layouts/app/AppLayout';
 import { AuthLayout } from '@/layouts/auth/AuthLayout';
 import { queryClient } from '@/lib/queryClient';
@@ -33,5 +34,10 @@ void createInertiaApp({
 
         return framesItself ? undefined : AppLayout;
     },
-    withApp: (app) => <QueryClientProvider client={queryClient}>{app}</QueryClientProvider>,
+    withApp: (app) => (
+        <QueryClientProvider client={queryClient}>
+            {app}
+            <Toaster />
+        </QueryClientProvider>
+    ),
 });

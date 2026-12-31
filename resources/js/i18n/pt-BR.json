@@ -595,6 +595,7 @@
                 "expired": "Expirado"
             },
             "revoke": "Revogar convite de {{name}}",
+            "revoked": "Convite revogado.",
             "revokeDialog": {
                 "title": "Revogar convite?",
                 "description": "O link enviado para {{email}} deixa de funcionar.",
@@ -623,6 +624,12 @@
             "savePassword": "Alterar senha",
             "passwordSaved": "Senha alterada. Encerramos as outras sessões."
         }
+    },
+    "toast": {
+        "region": "Notificações",
+        "less": "Mostrar menos",
+        "clear": "Limpar",
+        "close": "Fechar notificação"
     },
     "workspaces": {
         "label": "Seus workspaces",

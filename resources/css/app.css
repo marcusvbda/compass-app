@@ -8,6 +8,9 @@
 
 @source not '../../storage';
 
+/* The interface is dark whatever the device prefers. Only the Liquid Glass components use `dark:`. */
+@custom-variant dark (&);
+
 @font-face {
     font-family: 'Inter';
     src: url('../fonts/inter.woff2') format('woff2');

@@ -2,7 +2,6 @@ import { Head } from '@inertiajs/react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
-import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
@@ -19,6 +18,7 @@ import {
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
 import { reload } from '@/features/settings/useSettingsForm';
 import { type ApiError, send } from '@/lib/http';
+import { notify } from '@/lib/notify';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 
 interface AccountData {
@@ -30,7 +30,10 @@ function ProfileForm({ account }: { account: AccountData }) {
     const { t } = useTranslation();
     const rename = useMutation<void, ApiError, NameValues>({
         mutationFn: (values) => send('/settings/account', values, 'PUT'),
-        onSuccess: () => reload(),
+        onSuccess: async () => {
+            await reload();
+            void notify.success(t('settings.account.nameSaved'));
+        },
     });
     const form = useValidatedForm(nameSchema, { name: account.name });
 
@@ -62,11 +65,6 @@ function ProfileForm({ account }: { account: AccountData }) {
                 />
             </FormField>
             <RequestError error={rename.error} />
-            {rename.isSuccess && (
-                <Alert variant="success" className="mt-4">
-                    {t('settings.account.nameSaved')}
-                </Alert>
-            )}
             <div className="mt-5 flex justify-end">
                 <Button type="submit" variant="secondary" loading={rename.isPending} className="max-md:w-full">
                     {t('settings.account.saveName')}
@@ -82,6 +80,7 @@ function PasswordForm({ email }: { email: string }) {
     const { t } = useTranslation();
     const change = useMutation<void, ApiError, PasswordChangeValues>({
         mutationFn: (values) => send('/settings/account/password', values, 'PUT'),
+        onSuccess: () => void notify.success(t('settings.account.passwordSaved')),
     });
     const form = useValidatedForm(passwordChangeSchema, noPassword);
 
@@ -117,11 +116,6 @@ function PasswordForm({ email }: { email: string }) {
             </FormField>
             <PasswordFields values={form.values} errors={form.errors} onChange={form.set} readOnly={change.isPending} />
             <RequestError error={change.error} />
-            {change.isSuccess && (
-                <Alert variant="success" className="mt-4">
-                    {t('settings.account.passwordSaved')}
-                </Alert>
-            )}
             <div className="mt-5 flex justify-end">
                 <Button type="submit" variant="secondary" loading={change.isPending} className="max-md:w-full">
                     {t('settings.account.savePassword')}
