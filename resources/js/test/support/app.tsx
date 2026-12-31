@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { vi } from 'vitest';
 import { Toaster } from '@/components/ui/Toaster';
@@ -20,7 +20,27 @@ export function renderPage(page: ReactElement, client = new QueryClient()) {
 
 /** The toast that says `message`, and not its announcement to screen readers. */
 export async function findToast(message: string | RegExp) {
+    // The first one waits for its code, which can take longer than a search does.
+    await prepareToasts();
+
     return within(await screen.findByRole('region', { name: 'Notificações' })).findByText(message);
+}
+
+/**
+ * The alert on the screen. The toasts keep an empty one in the document for screen readers, which
+ * appears whenever their code arrives.
+ */
+export function findAlert() {
+    return waitFor(() => {
+        const shown = screen.getAllByRole('alert').filter((alert) => !alert.hasAttribute('data-ui-sdk-announcer'));
+        const [alert] = shown;
+
+        if (!alert || shown.length > 1) {
+            throw new Error(`expected one alert on the screen, found ${shown.length}`);
+        }
+
+        return alert;
+    });
 }
 
 /** They outlive the page, so a test that shows one clears it for the next. */

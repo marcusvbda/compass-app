@@ -76,13 +76,4 @@
     --art-floor-deep: #78240a;
     --art-shadow: #160402;
     --art-shadow-edge: #280803;
-    /* People without a picture. White letters pass contrast on all of them. */
-    --art-avatar-1: #b4236e;
-    --art-avatar-1-deep: #4c1d95;
-    --art-avatar-2: #1d4ed8;
-    --art-avatar-2-deep: #155e75;
-    --art-avatar-3: #047857;
-    --art-avatar-3-deep: #064e3b;
-    --art-avatar-4: #9a3412;
-    --art-avatar-4-deep: #5b2110;
 }

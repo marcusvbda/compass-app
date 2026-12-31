@@ -1,22 +1,27 @@
 import { type PointerEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Slider } from '@/components/ui/Slider';
-import { type Crop, centerAt, frameOf, maxZoom, movedCrop, travelled } from '@/features/onboarding/cropFrame';
-import type { Source } from '@/features/onboarding/customShape';
+import { type Crop, centerAt, frameOf, maxZoom, movedCrop, type Size, travelled } from '@/components/crop/cropFrame';
 
-interface DrawingCropperProps {
-    source: Source;
+interface ImageCropperProps {
+    /** The image's dimensions, and an address to show it by. */
+    source: { pixels: Size; preview: string };
     crop: Crop;
     onChange: (crop: Crop) => void;
+    /** For a round result: the square stays on the image, and the frame shows the circle kept. */
+    circle?: boolean;
+    /** What shows where the image is transparent. */
+    background?: string;
 }
 
 /** Choosing the square of an image to keep: drag it, or use the sliders. */
-export function DrawingCropper({ source, crop, onChange }: DrawingCropperProps) {
+export function ImageCropper({ source, crop, onChange, circle = false, background }: ImageCropperProps) {
     const { t } = useTranslation();
     const drag = useRef<{ x: number; y: number } | null>(null);
     const { width, height } = source.pixels;
-    const { left, top, side } = frameOf(source.pixels, crop);
-    const move = (change: Partial<Crop>) => onChange(movedCrop(source.pixels, crop, change));
+    const fit = circle ? 'cover' : 'contain';
+    const { left, top, side } = frameOf(source.pixels, crop, fit);
+    const move = (change: Partial<Crop>) => onChange(movedCrop(source.pixels, crop, change, fit));
     const across = travelled(crop.x, width, side);
     const down = travelled(crop.y, height, side);
     const release = () => {
@@ -39,8 +44,10 @@ export function DrawingCropper({ source, crop, onChange }: DrawingCropperProps) 
     return (
         <>
             <div
-                className="onboarding-cropper"
+                className="ui-cropper"
                 data-testid="cropper"
+                data-circle={circle || undefined}
+                style={{ backgroundColor: background }}
                 onPointerDown={(event) => {
                     event.currentTarget.setPointerCapture?.(event.pointerId);
                     drag.current = { x: event.clientX, y: event.clientY };
@@ -63,7 +70,7 @@ export function DrawingCropper({ source, crop, onChange }: DrawingCropperProps) 
             <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
                 <div className="col-span-2">
                     <Slider
-                        label={t('onboarding.maestro.own.crop.zoom')}
+                        label={t('crop.zoom')}
                         min={100}
                         max={maxZoom * 100}
                         step={5}
@@ -72,7 +79,7 @@ export function DrawingCropper({ source, crop, onChange }: DrawingCropperProps) 
                     />
                 </div>
                 <Slider
-                    label={t('onboarding.maestro.own.crop.horizontal')}
+                    label={t('crop.horizontal')}
                     min={0}
                     max={100}
                     disabled={across === null}
@@ -80,7 +87,7 @@ export function DrawingCropper({ source, crop, onChange }: DrawingCropperProps) 
                     onChange={(share) => move({ x: centerAt(share, width, side) })}
                 />
                 <Slider
-                    label={t('onboarding.maestro.own.crop.vertical')}
+                    label={t('crop.vertical')}
                     min={0}
                     max={100}
                     disabled={down === null}

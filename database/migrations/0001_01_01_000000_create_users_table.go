@@ -14,9 +14,12 @@ func createUsersTable(ctx context.Context) error {
 		table.TimestampTZ("email_verified_at").Nullable()
 		table.String("password")
 		table.RememberToken()
+		table.String("avatar_color").Length(7).Nullable()
+		table.String("avatar_path").Nullable()
 		table.TimestampsTZ()
 
-		table.Check("users_name_check", "btrim(name) <> ''")
+		table.Check("users_name_check", "char_length(btrim(name)) >= 2")
+		table.Check("users_avatar_color_check", "avatar_color ~ '^#[0-9a-f]{6}$'")
 		// Stored lowercase so that the unique index treats addresses as one.
 		table.Check("users_email_check", "email = lower(email)")
 	})

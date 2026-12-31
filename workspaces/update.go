@@ -24,6 +24,8 @@ type Person struct {
 	Role             models.Role `json:"role"`
 	Position         string      `json:"position"`
 	Responsibilities string      `json:"responsibilities"`
+	AvatarColor      *string     `json:"avatarColor"`
+	AvatarURL        *string     `json:"avatarUrl"`
 }
 
 // Get returns the workspace.
@@ -99,6 +101,7 @@ func Members(ctx context.Context, workspaceID int64) ([]Person, error) {
 		people[i] = Person{
 			ID: member.ID, Name: user.Name, Email: user.Email, Role: member.Role,
 			Position: value(member.Position), Responsibilities: value(member.Responsibilities),
+			AvatarColor: user.AvatarColor, AvatarURL: user.AvatarURL(),
 		}
 	}
 

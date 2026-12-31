@@ -5,74 +5,15 @@ import { RequestError } from '@/components/form/RequestError';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
-import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { PasswordFields } from '@/features/auth/PasswordFields';
-import {
-    limits,
-    nameSchema,
-    type NameValues,
-    type PasswordChangeValues,
-    passwordChangeSchema,
-} from '@/features/auth/schemas';
+import { ProfileForm } from '@/features/account/ProfileForm';
+import { type AccountData, useProfileForm } from '@/features/account/useProfileForm';
+import { type PasswordChangeValues, passwordChangeSchema } from '@/features/auth/schemas';
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
-import { reload } from '@/features/settings/useSettingsForm';
 import { type ApiError, send } from '@/lib/http';
 import { notify } from '@/lib/notify';
 import { useValidatedForm } from '@/lib/useValidatedForm';
-
-interface AccountData {
-    name: string;
-    email: string;
-}
-
-function ProfileForm({ account }: { account: AccountData }) {
-    const { t } = useTranslation();
-    const rename = useMutation<void, ApiError, NameValues>({
-        mutationFn: (values) => send('/settings/account', values, 'PUT'),
-        onSuccess: async () => {
-            await reload();
-            void notify.success(t('settings.account.nameSaved'));
-        },
-    });
-    const form = useValidatedForm(nameSchema, { name: account.name });
-
-    return (
-        <form noValidate onSubmit={form.submit(rename)} aria-labelledby="account-profile">
-            <h2 id="account-profile" className="mb-4 text-base font-medium">
-                {t('settings.account.profile')}
-            </h2>
-            <FormField label={t('auth.fields.name')} error={form.errors.name}>
-                <Input
-                    name="name"
-                    autoComplete="name"
-                    maxLength={limits.name}
-                    value={form.values.name}
-                    onChange={(event) => {
-                        rename.reset();
-                        form.set('name', event.target.value);
-                    }}
-                />
-            </FormField>
-            <FormField label={t('auth.fields.email')} hint={t('settings.account.emailHint')}>
-                <Input
-                    type="email"
-                    autoComplete="username"
-                    value={account.email}
-                    readOnly
-                    // Set apart from the fields that can be edited.
-                    className="border-dashed text-muted hover:border-control-border focus:border-control-border-hover focus:bg-field focus:shadow-none focus-visible:outline-2"
-                />
-            </FormField>
-            <RequestError error={rename.error} />
-            <div className="mt-5 flex justify-end">
-                <Button type="submit" variant="secondary" loading={rename.isPending} className="max-md:w-full">
-                    {t('settings.account.saveName')}
-                </Button>
-            </div>
-        </form>
-    );
-}
 
 const noPassword = { current_password: '', password: '', password_confirmation: '' };
 
@@ -127,6 +68,8 @@ function PasswordForm({ email }: { email: string }) {
 
 export default function Account({ account }: { account: AccountData }) {
     const { t } = useTranslation();
+    // Held here: the preview beside the form follows it before it is saved.
+    const profile = useProfileForm(account);
 
     return (
         <SettingsFrame section="account">
@@ -136,15 +79,21 @@ export default function Account({ account }: { account: AccountData }) {
                 description={t('settings.account.description')}
                 aside={
                     <div className="grid flex-1 content-center justify-items-center gap-4 py-10 text-center">
-                        <Avatar name={account.name} seed={account.email} className="size-32 text-4xl shadow-2xl" />
-                        <div className="grid gap-1">
-                            <p className="text-xl font-medium text-light">{account.name}</p>
+                        <Avatar
+                            name={profile.values.name}
+                            seed={account.email}
+                            color={profile.color}
+                            photo={profile.photo}
+                            className="size-32 text-4xl shadow-2xl"
+                        />
+                        <div className="grid max-w-full gap-1">
+                            <p className="text-xl font-medium break-words text-light">{profile.values.name}</p>
                             <p className="text-muted">{account.email}</p>
                         </div>
                     </div>
                 }
             >
-                <ProfileForm account={account} />
+                <ProfileForm account={account} profile={profile} />
                 <PasswordForm email={account.email} />
             </SettingsPanel>
         </SettingsFrame>

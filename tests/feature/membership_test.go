@@ -186,7 +186,7 @@ func TestSomeoneRemovedFromTheirOnlyWorkspaceStartsOver(t *testing.T) {
 	owner.DeleteJSON(place(t, client, models.Workspace{ID: setup.id}, account)).AssertNoContent()
 
 	bia.WithoutRedirects().Get("/").AssertRedirectToRoute("onboarding")
-	bia.PutJSON("/settings/account", map[string]any{"name": "B"}).AssertForbidden()
+	bia.PutJSON("/settings/account", map[string]any{"name": "Bia"}).AssertForbidden()
 
 	// Inviting them again is how they come back.
 	owner.PostJSON("/settings/team/invitations", person("bia@example.com")).AssertStatus(201)

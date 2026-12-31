@@ -21,6 +21,7 @@ import (
 	"app/handlers/auth/registration"
 	"app/handlers/auth/session"
 	"app/handlers/auth/verification"
+	"app/handlers/avatar"
 	"app/handlers/currentworkspace"
 	"app/handlers/home"
 	"app/handlers/invitation"
@@ -49,6 +50,8 @@ import (
 func Web(route *routing.Router, _ *config.Config) {
 	route.Middleware(auth.Authenticate{}, auth.RequireVerifiedEmail{}).Group(func(route *routing.Router) {
 		route.Get("/continue", continuation.Show).Name("auth.continue")
+		// One's own needs no workspace. Anyone else's is checked against it.
+		route.Get("/avatars/{user}", avatar.Show).Name("avatars.show")
 
 		// Everything operational goes in here: it needs a workspace.
 		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
@@ -119,7 +122,10 @@ func Web(route *routing.Router, _ *config.Config) {
 func settings(route *routing.Router) {
 	route.Get("/settings", settingsindex.Show).Name("settings")
 	route.Get("/settings/account", account.Edit).Name("settings.account")
-	route.Put("/settings/account", account.Update).Name("settings.account.update")
+	route.Put("/settings/account", account.Update).Name("settings.account.update").
+		Middleware(middleware.ThrottlePerMinute(20).WithBucket("profile")).
+		// The photo travels in it, already cut small.
+		Limits(web.Limits{Body: 256 << 10})
 	route.Put("/settings/account/password", settingspassword.Update).Name("settings.password.update").
 		Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-change"))
 

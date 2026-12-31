@@ -3,6 +3,8 @@
  * its content, drawn on a canvas, and kept as a new image holding only its pixels.
  */
 
+import type { Frame } from '@/components/crop/cropFrame';
+
 export const maxBytes = 5 * 1024 * 1024;
 
 /** The longest side of the kept image, enough for the largest preview on a dense screen. */
@@ -20,13 +22,6 @@ type Cut = { image: string; skin: string; width: number; height: number };
 export interface Source {
     pixels: ImageData;
     preview: string;
-}
-
-/** A square over an image, in its pixels. It may reach past the edges. */
-export interface Frame {
-    left: number;
-    top: number;
-    side: number;
 }
 
 /** The part of an image that shows: left, top, width, and height. */

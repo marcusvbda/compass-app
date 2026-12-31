@@ -14,6 +14,9 @@ export const ink: Rgb = [1, 4, 15];
 export const panel: Rgb = [23, 23, 25];
 export const white: Rgb = [255, 255, 255];
 
+/** Which of the two text colors reads better on a color. */
+export const readsBetterInInk = (color: Rgb) => contrast(color, ink) > contrast(color, white);
+
 /**
  * The tokens an accent replaces, or none for the default, which the style sheet
  * already paints.

@@ -3,6 +3,8 @@
 package account
 
 import (
+	"errors"
+
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/lang"
@@ -12,16 +14,24 @@ import (
 
 	"app/accounts"
 	"app/audit"
+	"app/handlers/forms"
 	"app/models"
 )
 
 type form struct {
-	Name string `json:"name"`
+	Name        string  `json:"name"`
+	AvatarColor *string `json:"avatar_color" transform:"lowercase"`
+	// Photo is left out to keep it, and null to remove it.
+	Photo validation.Sometimes[*string] `json:"photo"`
 }
 
-// Rules implements the validation of the name.
+// Rules implements the validation of the profile. The photo is checked by its
+// content, once the rest has passed.
 func (f *form) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(120)))
+	return validation.For(f,
+		forms.NameField(&f.Name),
+		rule.Field(&f.AvatarColor, forms.Color),
+	)
 }
 
 // Edit shows the account.
@@ -30,17 +40,31 @@ func Edit(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
 	return inertia.Render("Settings/Account", inertia.Props{
-		"account": map[string]any{"name": user.Name, "email": user.Email},
+		"account": map[string]any{
+			"name": user.Name, "email": user.Email,
+			"avatarColor": user.AvatarColor, "avatarUrl": user.AvatarURL(),
+		},
 	})
 }
 
-// Update saves the name.
+// Update saves the name, the avatar's color, and the photo.
 func Update(r *web.Request) *web.Response {
 	input, err := r.Validate[form]()
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := accounts.Rename(r, models.CurrentUser(r).ID, input.Name, audit.OriginOf(r)); err != nil {
+
+	profile := accounts.Profile{Name: input.Name, Color: input.AvatarColor}
+	if photo, sent := input.Photo.Get(); sent {
+		if photo == nil {
+			profile.RemovePhoto = true
+		} else if profile.Photo, err = accounts.DecodePhoto(*photo); errors.Is(err, accounts.ErrPhoto) {
+			return web.Invalid("photo", lang.Get(r, "account.photo"))
+		} else if err != nil {
+			return web.Fail(err)
+		}
+	}
+	if err := accounts.UpdateProfile(r, models.CurrentUser(r).ID, profile, audit.OriginOf(r)); err != nil {
 		return web.Fail(err)
 	}
 

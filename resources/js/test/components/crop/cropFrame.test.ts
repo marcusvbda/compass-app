@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centerAt, frameOf, maxZoom, movedCrop, travelled, wholeImage } from '@/features/onboarding/cropFrame';
+import { centerAt, frameOf, maxZoom, movedCrop, travelled, wholeImage } from '@/components/crop/cropFrame';
 
 const wide = { width: 800, height: 400 };
 
@@ -26,5 +26,25 @@ describe('the square over a chosen image', () => {
         expect(travelled(600, 800, 400)).toBe(100);
         expect(centerAt(50, 800, 400)).toBe(400);
         expect(travelled(400, 800, 800)).toBeNull();
+    });
+});
+
+describe('a crop that fills a circle', () => {
+    const wide = { width: 800, height: 600 };
+
+    it('starts as the largest square the image covers, in its middle', () => {
+        expect(frameOf(wide, wholeImage(wide), 'cover')).toEqual({ left: 100, top: 0, side: 600 });
+    });
+
+    it('never leaves the image, however it is moved or zoomed', () => {
+        for (const change of [{ x: -5000, y: -5000 }, { x: 5000, y: 5000 }, { zoom: 0.1 }, { zoom: 99, x: 5000 }]) {
+            const crop = movedCrop(wide, wholeImage(wide), change, 'cover');
+            const { left, top, side } = frameOf(wide, crop, 'cover');
+
+            expect(left).toBeGreaterThanOrEqual(0);
+            expect(top).toBeGreaterThanOrEqual(0);
+            expect(left + side).toBeLessThanOrEqual(wide.width);
+            expect(top + side).toBeLessThanOrEqual(wide.height);
+        }
     });
 });

@@ -1,14 +1,14 @@
 import { Download } from 'lucide-react';
 import { Fragment, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { type Crop, frameOf, wholeImage } from '@/components/crop/cropFrame';
+import { ImageCropper } from '@/components/crop/ImageCropper';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
 import type { EyePlacement } from '@/components/maestro/maestroRig';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { FileDrop } from '@/components/ui/FileDrop';
-import { type Crop, frameOf, wholeImage } from '@/features/onboarding/cropFrame';
 import { type CustomShapeError, cutDrawing, openDrawing, type Source } from '@/features/onboarding/customShape';
-import { DrawingCropper } from '@/features/onboarding/DrawingCropper';
 import { EyeControls } from '@/features/onboarding/EyeControls';
 import { startingEyes } from '@/features/onboarding/eyePlacement';
 import type { OwnShape } from '@/features/onboarding/schemas';
@@ -97,7 +97,7 @@ export function CustomShapeDialog({ initial, eyes, eyeColor, onClose, onUse }: C
                     </Fragment>
                 }
             >
-                <DrawingCropper
+                <ImageCropper
                     source={cutting.source}
                     crop={cutting.crop}
                     onChange={(crop) => setCutting({ source: cutting.source, crop })}

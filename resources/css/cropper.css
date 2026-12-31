@@ -1,0 +1,35 @@
+/* The square that says what is kept of a chosen image, which moves and grows underneath. */
+.ui-cropper {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 18rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border: 1px dashed var(--color-control-border);
+    border-radius: 0.75rem;
+    cursor: grab;
+    touch-action: none;
+}
+
+.ui-cropper:active {
+    cursor: grabbing;
+}
+
+.ui-cropper img {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* The circle that is kept, with the corners outside it dimmed. */
+.ui-cropper[data-circle]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--color-light) 75%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-shade) 65%, transparent);
+    pointer-events: none;
+}

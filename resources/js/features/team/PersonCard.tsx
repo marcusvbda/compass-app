@@ -13,7 +13,8 @@ const tones = {
 };
 
 interface PersonCardProps {
-    person: Person;
+    /** Someone invited has chosen no avatar yet. */
+    person: Person & { avatarColor?: string | null; avatarUrl?: string | null };
     badge: { label: string; icon: ReactNode; tone?: keyof typeof tones };
     onEdit: () => void;
     /** Without it, the person cannot be removed. */
@@ -32,7 +33,13 @@ export function PersonCard({ person, badge, onEdit, onRemove, removeLabel, remov
         <li>
             <div className="relative flex items-center gap-1 rounded-xl border border-line bg-field pr-1 transition-colors hover:border-control-border/70">
                 <div id={detailsId} className="flex min-w-0 flex-1 items-center gap-3 p-2.5">
-                    <Avatar name={person.name} seed={person.email} className="size-10 text-sm" />
+                    <Avatar
+                        name={person.name}
+                        seed={person.email}
+                        color={person.avatarColor}
+                        photo={person.avatarUrl}
+                        className="size-10 text-sm"
+                    />
                     <span className="grid min-w-0 flex-1">
                         <span className="truncate font-medium text-light">{person.name}</span>
                         <span className="truncate text-xs text-muted">{person.position}</span>

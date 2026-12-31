@@ -38,6 +38,7 @@ Security is a product and engineering requirement from the first commit, not a f
 - Limit size, and allow-list types by inspecting content, not the extension or the client's `Content-Type`.
 - Generate the stored name. Never use the client's file name in a path.
 - Store files privately, under a tenant-specific prefix. Authorize first, then serve through a signed, expiring URL.
+- The exception is a file that belongs to a person and not to a tenant, such as their photo: a person may be in several workspaces, so it goes under a prefix of their own (`users/{id}/...`), as `users` is already an exception among [the tables](engineering.md#multi-tenancy). Each request for it is still authorized: the person, and members of the viewer's current workspace.
 
 ## Secrets and sensitive data
 

@@ -5,6 +5,7 @@
         "other": "(e mais :count erros)"
     },
     "All rights reserved.": "Todos os direitos reservados.",
+    "account.photo": "Não foi possível usar essa foto. Escolha outra imagem.",
     "auth.email_unverified": "Confirme seu e-mail para entrar.",
     "email": "e-mail",
     "If the button doesn't work, paste this URL into your browser:": "Se o botão não funcionar, copie e cole este endereço no navegador:",
@@ -211,5 +212,6 @@
     "team.full": "A equipe chegou ao limite de :max pessoas.",
     "team.own_email": "Esse é o seu e-mail. Convide outra pessoa.",
     "team.repeated": "Essa pessoa já está na equipe ou já foi convidada.",
-    "invitation.changed": "Este convite mudou desde que a página foi aberta."
+    "invitation.changed": "Este convite mudou desde que a página foi aberta.",
+    "validation.name_letters": "Use pelo menos 2 letras."
 }

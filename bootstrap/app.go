@@ -117,7 +117,9 @@ func share(r *web.Request) (inertia.Props, error) {
 		"canCreateWorkspace": workspaces.CanOwnAnother(memberships),
 	}
 	if user := models.CurrentUser(r); user != nil {
-		props["auth"] = map[string]any{"user": map[string]any{"id": user.ID, "name": user.Name}}
+		props["auth"] = map[string]any{"user": map[string]any{
+			"id": user.ID, "name": user.Name, "avatarColor": user.AvatarColor, "avatarUrl": user.AvatarURL(),
+		}}
 	}
 	if current := workspaces.Current(r.Context()); current != nil {
 		props["workspace"] = map[string]any{

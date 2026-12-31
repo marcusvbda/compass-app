@@ -3,6 +3,8 @@
 @import './auth.css';
 @import './maestro.css';
 @import './onboarding.css';
+@import './cropper.css';
+@import './account.css';
 
 @source '../js';
 
