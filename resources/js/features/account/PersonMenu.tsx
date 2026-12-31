@@ -8,14 +8,20 @@ interface PersonMenuProps {
     account: PersonAccount;
     signingOut: boolean;
     onSignOut: () => void;
+    defaultOpen: boolean;
 }
 
 /** Who is signed in, the way to their account, and out. */
-export function PersonMenu({ account, signingOut, onSignOut }: PersonMenuProps) {
+export function PersonMenu({ account, signingOut, onSignOut, defaultOpen }: PersonMenuProps) {
     const { t } = useTranslation();
 
     return (
-        <Menu label={account.email} align="end" trigger={<PersonButton account={account} disabled={signingOut} />}>
+        <Menu
+            label={account.email}
+            align="end"
+            defaultOpen={defaultOpen}
+            trigger={<PersonButton account={account} disabled={signingOut} />}
+        >
             <MenuItem>
                 <Link href="/settings/account">
                     <CircleUserRound aria-hidden />

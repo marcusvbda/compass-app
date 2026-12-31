@@ -1,4 +1,4 @@
-import { lazy, type ReactElement, Suspense } from 'react';
+import { cloneElement, type ComponentProps, lazy, type ReactElement, Suspense, useState } from 'react';
 import type { AnchorProps } from '@/components/ui/GlassAnchor';
 import type { ApiError } from '@/lib/http';
 
@@ -26,9 +26,13 @@ export interface ConfirmPopoverProps {
 
 /** A question about the button that was just pressed. Forms and warnings that no click asked for use `Dialog`. */
 export function ConfirmPopover(props: ConfirmPopoverProps) {
+    // A press that comes before the glass is kept, and asks once it arrives.
+    const [asked, setAsked] = useState(false);
+    const early = props.trigger as ReactElement<Pick<ComponentProps<'button'>, 'onClick'>>;
+
     return (
-        <Suspense fallback={props.trigger}>
-            <Glass {...props} />
+        <Suspense fallback={cloneElement(early, { onClick: () => setAsked(true) })}>
+            <Glass {...props} defaultOpen={asked} />
         </Suspense>
     );
 }

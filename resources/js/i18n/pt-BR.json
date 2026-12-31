@@ -604,7 +604,7 @@
                 "title": "Revogar convite?",
                 "description": "O link enviado para {{email}} deixa de funcionar.",
                 "confirm": "Revogar",
-                "cancel": "Manter convite"
+                "cancel": "Manter"
             },
             "invited": "Convite criado. O e-mail está a caminho.",
             "remove": "Remover {{name}} da equipe",
@@ -612,8 +612,8 @@
             "removeDialog": {
                 "title": "Remover {{name}}?",
                 "description": "{{name}} perde o acesso a {{workspace}} agora mesmo. A conta e os outros workspaces dessa pessoa continuam como estão.",
-                "confirm": "Remover da equipe",
-                "cancel": "Manter na equipe"
+                "confirm": "Remover",
+                "cancel": "Manter"
             }
         },
         "account": {

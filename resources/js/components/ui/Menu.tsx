@@ -19,15 +19,17 @@ interface MenuProps {
     label: string;
     children: ReactNode;
     align?: 'start' | 'center' | 'end';
+    /** Its button was pressed before the menu had arrived. */
+    defaultOpen?: boolean;
 }
 
 /** A list of actions or choices that opens from a button. */
-export function Menu({ trigger, label, children, align = 'start' }: MenuProps) {
+export function Menu({ trigger, label, children, align = 'start', defaultOpen = false }: MenuProps) {
     // The menu takes its trigger's name, so what it says at the top is its description.
     const description = useId();
 
     return (
-        <GlassDropdownMenu>
+        <GlassDropdownMenu tempo="quick" defaultOpen={defaultOpen}>
             <GlassDropdownMenuTrigger asChild>
                 <Anchor trigger={trigger} />
             </GlassDropdownMenuTrigger>

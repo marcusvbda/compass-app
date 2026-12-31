@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { ChevronsUpDown } from 'lucide-react';
-import { type ComponentProps, lazy, Suspense } from 'react';
+import { type ComponentProps, lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +13,7 @@ const WorkspaceMenu = lazy(() =>
     import('@/features/workspace/WorkspaceMenu').then((loaded) => ({ default: loaded.WorkspaceMenu })),
 );
 
-type TriggerProps = Pick<ComponentProps<typeof Button>, 'loading' | 'disabled' | 'underlay'> & {
+type TriggerProps = Pick<ComponentProps<typeof Button>, 'loading' | 'onClick' | 'underlay'> & {
     workspace: WorkspaceAccess;
 };
 
@@ -46,6 +46,8 @@ interface WorkspaceSwitcherProps {
 export function WorkspaceSwitcher({ confirm, onFailure }: WorkspaceSwitcherProps) {
     const { workspace, workspaces, canCreateWorkspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const change = useSwitchWorkspace();
+    // A press that comes before the menu is kept, and opens it once it arrives.
+    const [asked, setAsked] = useState(false);
 
     if (!workspace || (workspaces.length < 2 && !canCreateWorkspace)) {
         return null;
@@ -59,13 +61,14 @@ export function WorkspaceSwitcher({ confirm, onFailure }: WorkspaceSwitcherProps
 
     return (
         <div className="relative min-w-0">
-            <Suspense fallback={<Trigger workspace={workspace} disabled />}>
+            <Suspense fallback={<Trigger workspace={workspace} onClick={() => setAsked(true)} />}>
                 <WorkspaceMenu
                     trigger={<Trigger workspace={workspace} loading={change.isPending} />}
                     current={workspace}
                     workspaces={workspaces}
                     canCreate={canCreateWorkspace}
                     onChoose={choose}
+                    defaultOpen={asked}
                 />
             </Suspense>
             {change.isError && (

@@ -23,8 +23,9 @@ export function ConfirmPopoverGlass({
     error,
     onConfirm,
     onOpen,
-}: ConfirmPopoverProps) {
-    const [open, setOpen] = useState(false);
+    defaultOpen,
+}: ConfirmPopoverProps & { defaultOpen: boolean }) {
+    const [open, setOpen] = useState(defaultOpen);
     const cancel = useRef<HTMLButtonElement>(null);
 
     const change = (next: boolean, details?: { cancel: () => void }) => {

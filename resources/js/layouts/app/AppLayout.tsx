@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { LazyMotion, MotionConfig } from 'motion/react';
-import { lazy, type ReactNode, Suspense } from 'react';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { AppLogo } from '@/components/brand/AppLogo';
@@ -35,6 +35,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
     const guard = useLeaveGuard();
     useAccent(workspace?.accentColor, 'frame');
     useWorkspaceAccess();
+    // A press on the avatar that comes before its menu is kept, and opens it once it arrives.
+    const [askedForMenu, setAskedForMenu] = useState(false);
 
     const user = auth.user;
     const inSettings = page.url.startsWith('/settings');
@@ -56,8 +58,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
                             ]}
                             end={
                                 user && (
-                                    <Suspense fallback={<PersonButton account={user} disabled />}>
-                                        <PersonMenu account={user} signingOut={logout.isPending} onSignOut={signOut} />
+                                    <Suspense
+                                        fallback={<PersonButton account={user} onClick={() => setAskedForMenu(true)} />}
+                                    >
+                                        <PersonMenu
+                                            account={user}
+                                            signingOut={logout.isPending}
+                                            onSignOut={signOut}
+                                            defaultOpen={askedForMenu}
+                                        />
                                     </Suspense>
                                 )
                             }

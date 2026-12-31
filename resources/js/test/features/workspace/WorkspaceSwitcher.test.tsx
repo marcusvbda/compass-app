@@ -45,7 +45,7 @@ const trigger = () => screen.getByRole('button', { name: /Trocar de workspace/ }
 
 /** The menu comes in a file of its own. */
 async function openMenu(user: ReturnType<typeof userEvent.setup>) {
-    await waitFor(() => expect(trigger()).toBeEnabled());
+    await waitFor(() => expect(trigger()).toHaveAttribute('aria-haspopup'));
     await user.click(trigger());
 }
 

@@ -94,18 +94,37 @@ for (const size of [
         };
 
         await open(page, ana);
+        // The values beside each section stay inside the sidebar, however long the names are.
+        if (size.width >= 1280) {
+            await expect(section(page, 'Kanban').getByText('3')).toBeInViewport({ ratio: 1 });
+        }
+        await checkAccessibility(page);
         await fits('kanban');
         await page.getByRole('button', { name: 'Adicionar etapa antes de começar' }).click();
         await page.getByRole('button', { name: 'Adicionar etapa antes de concluir' }).click();
         // The column just added is whole on screen, inside the row that slides.
         await expect(column(page, 'Em revisão')).toBeInViewport({ ratio: 1 });
-        await fits('kanban-five');
+        // It waits for what is still moving, so the picture is taken of the screen at rest.
         await checkAccessibility(page);
+        await fits('kanban-five');
 
         await personButton(page).click();
         await expect(page.getByRole('menuitem', { name: 'Sua conta' })).toBeVisible();
-        await fits('person-menu');
+        // Without WebGL too, the menu is a dark panel: its text is light.
+        const painted = await page
+            .locator('[data-glass-popup]')
+            .evaluate((popup) => getComputedStyle(popup).backgroundColor);
+        expect(
+            Math.max(
+                ...painted
+                    .match(/[\d.]+/g)!
+                    .slice(0, 3)
+                    .map(Number),
+            ),
+            painted,
+        ).toBeLessThan(96);
         await checkAccessibility(page);
+        await fits('person-menu');
         await page.keyboard.press('Escape');
         await expect(personButton(page)).toBeFocused();
 

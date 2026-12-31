@@ -77,6 +77,11 @@
     background: var(--color-line);
 }
 
+/* Nothing to divide: there is nowhere else to work. */
+.navbar-divider:last-child {
+    display: none;
+}
+
 .navbar-nav {
     margin-left: 1.75rem;
 }
@@ -178,6 +183,23 @@ body:has(.navbar) [data-slot='toast-region'] {
     top: calc(env(safe-area-inset-top, 0px) + var(--navbar) * 0.9 + 0.75rem) !important;
 }
 
+/*
+ * A button that opens something keeps the look of the system's buttons: the glass
+ * is for what opens.
+ */
+[data-glass-anchor] > canvas {
+    visibility: hidden;
+}
+
+/* The same ring of focus as the rest of the system, over the glass's own. */
+:root [data-glass-host]:focus-visible {
+    outline-color: var(--color-brand);
+}
+
+.navbar [data-glass-anchor][data-open] svg {
+    color: var(--color-light);
+}
+
 /* ---- the places of a page ---- */
 .sidebar {
     grid-area: sidebar;
@@ -202,6 +224,8 @@ body:has(.navbar) [data-slot='toast-region'] {
 .sidebar-list {
     position: relative;
     display: grid;
+    /* A long name is cut, and does not widen the column past the sidebar. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
     padding: 1.75rem 1rem 0;
 }
@@ -217,6 +241,7 @@ body:has(.navbar) [data-slot='toast-region'] {
 
 .sidebar ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.125rem;
 }
 
@@ -280,6 +305,7 @@ body:has(.navbar) [data-slot='toast-region'] {
 }
 
 .sidebar-value {
+    min-width: 0;
     overflow: hidden;
     margin-left: auto;
     color: var(--color-subtle);
@@ -436,8 +462,10 @@ body:has(.navbar) [data-slot='toast-region'] {
         display: contents;
     }
 
+    /* All in view from 340px, and the strip scrolls below that. */
     .sidebar li {
-        flex: 1 0 4.25rem;
+        flex: 1 0 auto;
+        min-width: 3rem;
     }
 
     .sidebar a {
@@ -445,7 +473,7 @@ body:has(.navbar) [data-slot='toast-region'] {
         justify-content: center;
         gap: 0.25rem;
         height: 3.625rem;
-        padding: 0;
+        padding: 0 0.25rem;
         border-radius: 0;
         font-size: 0.6875rem;
     }

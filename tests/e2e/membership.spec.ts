@@ -68,9 +68,11 @@ test('works in several workspaces, and leaves one the moment they are removed @c
     await page.getByRole('button', { name: 'Remover Bia Souza da equipe' }).click();
     await heading(page, 'Remover Bia Souza?');
     await checkAccessibility(page);
-    await page.getByRole('button', { name: 'Remover da equipe' }).click();
+    await page.getByRole('button', { name: 'Remover', exact: true }).click();
     await expect(page.getByText('Bia Souza saiu da equipe.')).toBeVisible();
     await expect(page.getByText('Ninguém além de você por enquanto.')).toBeVisible();
+    // The sidebar counts who is left.
+    await expect(section(page, 'Equipe')).toHaveAccessibleName(/^Equipe\s*0$/);
 
     // The open tab leaves by itself, for the workspace that is still theirs.
     await expect(settingsButton(guest)).toBeVisible();

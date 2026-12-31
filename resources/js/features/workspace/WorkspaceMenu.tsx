@@ -13,14 +13,15 @@ interface WorkspaceMenuProps {
     workspaces: WorkspaceAccess[];
     canCreate: boolean;
     onChoose: (id: number) => void;
+    defaultOpen: boolean;
 }
 
 /** The person's workspaces, and the way to one of their own. */
-export function WorkspaceMenu({ trigger, current, workspaces, canCreate, onChoose }: WorkspaceMenuProps) {
+export function WorkspaceMenu({ trigger, current, workspaces, canCreate, onChoose, defaultOpen }: WorkspaceMenuProps) {
     const { t } = useTranslation();
 
     return (
-        <Menu label={t('workspaces.label')} trigger={trigger}>
+        <Menu label={t('workspaces.label')} trigger={trigger} defaultOpen={defaultOpen}>
             <MenuChoices value={String(current.id)} onChange={(value) => onChoose(Number(value))}>
                 {workspaces.map((item) => (
                     <MenuChoice key={item.id} value={String(item.id)}>

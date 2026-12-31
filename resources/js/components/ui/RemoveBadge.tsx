@@ -16,13 +16,21 @@ export function RemoveBadge({ underlay, className, ...props }: RemoveBadgeProps)
             type="button"
             {...props}
             className={cn(
-                'absolute -top-3 -right-3 z-10 grid size-6 cursor-pointer place-items-center rounded-full bg-remove text-white shadow-md shadow-shade/40',
+                'absolute -top-3 -right-3 z-10 grid size-6 cursor-pointer place-items-center rounded-full text-white',
                 // A target of 44px around the 24px that are seen.
                 "before:absolute before:-inset-2.5 before:rounded-full before:content-['']",
                 className,
             )}
         >
-            {underlay}
+            {/* The glass takes what it is drawn in as the control, and colours the popup after
+                it and what is behind it. So it has a bare layer of its own, and the red is a
+                sibling: painted on the button, the whole popup would turn red. */}
+            {underlay && (
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full">
+                    {underlay}
+                </span>
+            )}
+            <span aria-hidden className="absolute inset-0 rounded-full bg-remove shadow-md shadow-shade/40" />
             <X aria-hidden className="relative size-3.5 stroke-[2.5]" />
         </button>
     );
