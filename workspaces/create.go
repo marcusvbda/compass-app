@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/kanban"
 	"app/models"
 )
 
@@ -99,7 +100,7 @@ func Create(ctx context.Context, ownerID int64, key string, details Details) (mo
 			return fmt.Errorf("add owner: %w", err)
 		}
 
-		return nil
+		return kanban.Seed(ctx, workspace.ID)
 	})
 	if err != nil {
 		return models.Workspace{}, err

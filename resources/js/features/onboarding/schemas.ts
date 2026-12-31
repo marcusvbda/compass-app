@@ -49,6 +49,8 @@ export const maestroSchema = z
         eyeColor: color,
         tone: z.enum(toneNames),
         own: z.nullable(ownShape),
+        // A saved drawing that is not stored yet: nothing stands in for it meanwhile.
+        awaited: z.optional(z.boolean()),
         // Kept for each shape, so that trying another one does not undo the work.
         eyes: z.object({ blue: eyePlacement, pink: eyePlacement, own: eyePlacement }),
     })

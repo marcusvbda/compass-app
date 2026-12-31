@@ -33,9 +33,11 @@ import (
 	"app/handlers/settings/autonomy"
 	settingsindex "app/handlers/settings/index"
 	teaminvitation "app/handlers/settings/invitation"
+	"app/handlers/settings/kanban"
 	"app/handlers/settings/maestro"
 	"app/handlers/settings/member"
 	settingspassword "app/handlers/settings/password"
+	"app/handlers/settings/summary"
 	"app/handlers/settings/team"
 	"app/handlers/settings/visibility"
 	"app/handlers/settings/workspace"
@@ -120,6 +122,10 @@ func Web(route *routing.Router, _ *config.Config) {
 
 // settings declares the screens that change what the onboarding chose, and more.
 func settings(route *routing.Router) {
+	route.Middleware(web.MiddlewareFunc(summary.Share)).Group(settingsScreens)
+}
+
+func settingsScreens(route *routing.Router) {
 	route.Get("/settings", settingsindex.Show).Name("settings")
 	route.Get("/settings/account", account.Edit).Name("settings.account")
 	route.Put("/settings/account", account.Update).Name("settings.account.update").
@@ -139,6 +145,9 @@ func settings(route *routing.Router) {
 			Limits(web.Limits{Body: 4 << 20})
 		route.Get("/settings/autonomy", autonomy.Edit).Name("settings.autonomy")
 		route.Put("/settings/autonomy", autonomy.Update).Name("settings.autonomy.update")
+
+		route.Get("/settings/kanban", kanban.Edit).Name("settings.kanban")
+		route.Put("/settings/kanban", kanban.Update).Name("settings.kanban.update")
 
 		route.Get("/settings/team", team.Show).Name("settings.team")
 		route.Put("/settings/team/visibility", visibility.Update).Name("settings.visibility.update")

@@ -41,6 +41,8 @@ export async function prepareToasts() {
 }
 
 export const notify = {
+    /** Takes away what was said about a context the person left. */
+    clear: () => void loading?.then((toasts) => toasts.toast.dismiss()).catch(() => undefined),
     /** `message` is already translated. */
     success: async (message: string) => {
         const toasts = await prepareToasts();

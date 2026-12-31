@@ -5,6 +5,7 @@ import {
     checkAccessibility,
     giveWorkspace,
     heading,
+    section,
     settingsButton,
     signIn,
     sql,
@@ -75,7 +76,8 @@ test('a photo is sent, cut, saved, and seen by the team @cross-browser', async (
     await expect(page.locator('img[src^="data:image/jpeg"]')).toHaveCount(2);
     await page.getByRole('button', { name: 'Salvar perfil' }).click();
     await expect(toast(page, 'Perfil salvo.')).toBeVisible();
-    await expect(saved(page)).toHaveCount(2);
+    // Saved, it is also the person's button in the bar.
+    await expect(saved(page)).toHaveCount(3);
     await decoded(page);
     await checkAccessibility(page);
 
@@ -83,7 +85,7 @@ test('a photo is sent, cut, saved, and seen by the team @cross-browser', async (
     const host = await owners.newPage();
     watch(host, problems);
     await open(host, ana);
-    await host.getByRole('navigation').getByRole('link', { name: 'Equipe' }).click();
+    await section(host, 'Equipe').click();
     await expect(host.getByText('Bia Souza')).toBeVisible();
     await expect(saved(host)).toHaveCount(1);
     await decoded(host);

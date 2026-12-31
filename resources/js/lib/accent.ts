@@ -10,7 +10,7 @@ export const artworkEyeColor = '#7a3b1e';
 export const defaultEyeColor = '#17b765';
 
 // `--color-ink` and `--color-panel-raised` in tokens.css, as channels.
-export const ink: Rgb = [1, 4, 15];
+export const ink: Rgb = [14, 14, 16];
 export const panel: Rgb = [23, 23, 25];
 export const white: Rgb = [255, 255, 255];
 
@@ -59,22 +59,36 @@ export function accentWave(accent: string) {
     return [shade, mid, hi, pale].map(hexColor);
 }
 
+/** Who asked for an accent. A page's, which may be a preview, stands over the frame's. */
+const asked: { frame?: string; page?: string } = {};
+let painted: string[] = [];
+
+function paint() {
+    const root = document.documentElement;
+    for (const name of painted) {
+        root.style.removeProperty(name);
+    }
+    const tokens = Object.entries(accentTokens(asked.page ?? asked.frame ?? defaultAccent));
+    for (const [name, value] of tokens) {
+        root.style.setProperty(name, value);
+    }
+    painted = tokens.map(([name]) => name);
+}
+
 /** Themes the whole page with an accent while the caller is mounted. */
-export function useAccent(accent: string | null | undefined) {
+export function useAccent(accent: string | null | undefined, as: keyof typeof asked = 'page') {
     const mounted = useRef(false);
 
     // A layout effect: whatever paints from the tokens in a passive effect sees the new ones.
     useLayoutEffect(() => {
-        const tokens = Object.entries(accentTokens(accent || defaultAccent));
         const root = document.documentElement;
         // A page arriving must not fade in from the default orange: a chosen color may fade.
         const arriving = !mounted.current;
         mounted.current = true;
         root.toggleAttribute('data-accent-arriving', arriving);
 
-        for (const [name, value] of tokens) {
-            root.style.setProperty(name, value);
-        }
+        asked[as] = accent || defaultAccent;
+        paint();
         if (arriving) {
             // Styles are computed now, while nothing may animate.
             // A call, which a minifier cannot drop as it does an unused property read.
@@ -83,9 +97,8 @@ export function useAccent(accent: string | null | undefined) {
         }
 
         return () => {
-            for (const [name] of tokens) {
-                root.style.removeProperty(name);
-            }
+            delete asked[as];
+            paint();
         };
-    }, [accent]);
+    }, [accent, as]);
 }

@@ -5,6 +5,7 @@ const variants = {
         'border-brand bg-linear-to-b from-brand-strong to-brand-strong text-on-brand shadow-[0_0_1.5rem_color-mix(in_srgb,var(--color-brand-strong)_38%,transparent)] hover:brightness-110 active:brightness-95 focus-visible:outline-light',
     secondary: 'border-control-border bg-panel text-text hover:border-control-border-hover',
     ghost: 'border-transparent bg-transparent text-muted hover:text-light',
+    danger: 'border-remove bg-remove text-white hover:brightness-110 active:brightness-95 focus-visible:outline-light',
 };
 
 const sizes = {

@@ -12,6 +12,7 @@ import { EmailField } from '@/features/auth/EmailField';
 import { loginSchema } from '@/features/auth/schemas';
 import { useLogin } from '@/features/auth/useLogin';
 import { useValidatedForm } from '@/lib/useValidatedForm';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 export default function Login({ canRegister = false }: { canRegister?: boolean }) {
     const { t } = useTranslation();
@@ -84,3 +85,5 @@ export default function Login({ canRegister = false }: { canRegister?: boolean }
         </Card>
     );
 }
+
+Login.layout = [AuthLayout];

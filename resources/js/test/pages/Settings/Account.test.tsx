@@ -64,28 +64,28 @@ describe('Settings, account', () => {
         show();
         // Not chosen yet: the color of the address is shown as the one in use.
         const colors = screen.getByRole('radiogroup', { name: 'Cor' });
-        expect(within(colors).getAllByRole('radio')).toHaveLength(6);
+        expect(within(colors).getAllByRole('radio')).toHaveLength(5);
         expect(within(colors).getByRole('radio', { checked: true })).toBeInTheDocument();
 
         await user.clear(name());
         await user.type(name(), 'Bruno Lima');
-        await user.click(within(colors).getByRole('radio', { name: 'Violeta' }));
+        await user.click(within(colors).getByRole('radio', { name: 'Verde' }));
 
-        const violet = circles().map((circle) => (circle as HTMLElement).style.backgroundImage);
+        const green = circles().map((circle) => (circle as HTMLElement).style.backgroundImage);
         expect(circles().map((circle) => circle.textContent)).toEqual(['BL', 'BL']);
-        expect(violet[0]).toBe(violet[1]);
+        expect(green[0]).toBe(green[1]);
         expect(screen.getByText('Bruno Lima')).toBeInTheDocument();
         expect(fetch).not.toHaveBeenCalled();
 
         await user.click(save());
         await findToast('Perfil salvo.');
-        expect(sentBody(fetch)).toEqual({ name: 'Bruno Lima', avatar_color: '#6d28d9' });
+        expect(sentBody(fetch)).toEqual({ name: 'Bruno Lima', avatar_color: '#17b765' });
     });
 
     it('takes any color beyond the ready ones', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
-        show({ ...account, avatarColor: '#1d4ed8' });
+        show({ ...account, avatarColor: '#2380f5' });
         expect(screen.getByRole('radio', { name: 'Azul' })).toBeChecked();
 
         fireEvent.input(screen.getByLabelText('Outra cor', { selector: 'input' }), { target: { value: '#fdf6b2' } });
@@ -98,17 +98,17 @@ describe('Settings, account', () => {
     it('cuts a chosen photo, shows it at once, and sends it with the rest, blocked while it goes', async () => {
         const request = pendingFetch();
         const user = userEvent.setup();
-        show({ ...account, avatarColor: '#047857' });
+        show({ ...account, avatarColor: '#17b765' });
         expect(screen.queryByRole('button', { name: 'Remover foto' })).not.toBeInTheDocument();
 
         await cutAPhoto(user);
-        expect(images()).toEqual(['data:image/jpeg;base64,#047857', 'data:image/jpeg;base64,#047857']);
+        expect(images()).toEqual(['data:image/jpeg;base64,#17b765', 'data:image/jpeg;base64,#17b765']);
         expect(screen.getByRole('button', { name: 'Trocar foto' })).toBeInTheDocument();
         expect(screen.getByText('A cor aparece quando não há foto.')).toBeInTheDocument();
 
         // What is transparent follows the color until it is saved.
         await user.click(screen.getByRole('radio', { name: 'Azul' }));
-        expect(images()[0]).toBe('data:image/jpeg;base64,#1d4ed8');
+        expect(images()[0]).toBe('data:image/jpeg;base64,#2380f5');
 
         await user.click(save());
         expect(save()).toHaveAttribute('aria-busy', 'true');
@@ -121,8 +121,8 @@ describe('Settings, account', () => {
         expect(request.fetch).toHaveBeenCalledTimes(1);
         expect(JSON.parse(request.fetch.mock.calls[0]?.[1]?.body as string)).toEqual({
             name: 'Ana Prado',
-            avatar_color: '#1d4ed8',
-            photo: 'data:image/jpeg;base64,#1d4ed8',
+            avatar_color: '#2380f5',
+            photo: 'data:image/jpeg;base64,#2380f5',
         });
 
         request.finish();

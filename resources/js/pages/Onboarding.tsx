@@ -8,6 +8,7 @@ import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { useLogout } from '@/features/auth/useLogout';
+import { keepCreatedDrawing } from '@/features/onboarding/createdDrawing';
 import { drawing, initialEyes } from '@/features/onboarding/eyePlacement';
 import { MaestroStepSkeleton } from '@/features/onboarding/MaestroStepSkeleton';
 import { OnboardingStage, Threads } from '@/features/onboarding/OnboardingStage';
@@ -201,6 +202,7 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                 onSuccess: async () => {
                     await wizard.finish();
                     await clearClientState(client);
+                    keepCreatedDrawing(client, maestro.values);
                     await visit('/onboarding/ready');
                 },
                 onError: showRefusal,

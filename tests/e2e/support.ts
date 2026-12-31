@@ -130,4 +130,22 @@ export async function signUp(page: Page, account: { name: string; email: string;
 /** What the home has for now. */
 export const settingsButton = (page: Page) => page.getByRole('button', { name: 'Configurações' });
 
+/** Of the screens outside the application's frame. */
 export const signOutButton = (page: Page) => page.getByRole('button', { name: 'Sair' });
+
+/** The person's avatar in the frame's bar, which opens their menu. */
+export const personButton = (page: Page) => page.getByRole('button', { name: /^Menu de / });
+
+/** Signed in, inside the frame or out of it. */
+export const signedIn = (page: Page) => expect(signOutButton(page).or(personButton(page))).toBeVisible();
+
+/** Signs out from the person's menu. */
+export async function signOutFromMenu(page: Page) {
+    await personButton(page).click();
+    await page.getByRole('menuitem', { name: 'Sair' }).click();
+}
+
+/** A section of the settings, whose value is part of the link's name. */
+export const section = (page: Page, name: string) => sections(page).getByRole('link', { name: new RegExp(`^${name}`) });
+
+export const sections = (page: Page) => page.getByRole('navigation', { name: 'Seções das configurações' });

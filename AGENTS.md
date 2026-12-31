@@ -20,7 +20,7 @@ These files contain engineering standards only. Product behavior and business ru
 - PostgreSQL in production.
 - React Query for server state, Zustand for client UI state only.
 - Zod for every form's validation, in addition to server validation.
-- Motion (`motion/react`), dnd-kit, Lucide, and Radix Primitives under our own visual components.
+- Motion (`motion/react`), dnd-kit, Lucide, and Radix Primitives under our own visual components. Menus and popovers are UI SDK under Liquid Glass ([ADR 0005](docs/adr/0005-liquid-glass.md)).
 - WebSocket for realtime.
 
 The framework is in beta and its API changes between releases. Read the guides bundled with the installed version before using an API: `go list -m -f '{{.Dir}}/docs' go.laravel.com` prints their location once `go.mod` exists. Never infer an API from Laravel PHP or from memory.

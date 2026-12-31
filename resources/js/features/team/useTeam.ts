@@ -28,9 +28,11 @@ export interface Team {
 /** Every change the settings make to the team. */
 export function useTeam() {
     const { t } = useTranslation();
+    /** The team and the sidebar's count of it, as they are now. */
+    const refresh = () => reload(['team', 'summary']);
     /** Shows the team as it is now, and then says what was done. */
     const done = async (message: string) => {
-        await reload(['team']);
+        await refresh();
         void notify.success(message);
     };
 
@@ -47,7 +49,7 @@ export function useTeam() {
         mutationFn: (id) => send(`/settings/team/invitations/${id}`, undefined, 'DELETE'),
         onSuccess: () => done(t('settings.team.revoked')),
         // Someone may have accepted it meanwhile: show the team as it is.
-        onError: () => void reload(['team']),
+        onError: () => void refresh(),
     });
     const updateMember = useMutation<void, ApiError, Member>({
         mutationFn: ({ id, position, responsibilities }) =>
@@ -58,7 +60,7 @@ export function useTeam() {
         mutationFn: ({ id }) => send(`/settings/team/members/${id}`, undefined, 'DELETE'),
         onSuccess: (_, { name }) => done(t('settings.team.removed', { name })),
         // Another tab may have removed them already: show the team as it is.
-        onError: () => void reload(['team']),
+        onError: () => void refresh(),
     });
     const visibility = useMutation<void, ApiError, Visibility>({
         mutationFn: (choice) => send('/settings/team/visibility', { visibility: choice }, 'PUT'),

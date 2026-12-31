@@ -5,9 +5,9 @@ import { FieldGroup } from '@/components/ui/FieldGroup';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
-import { workspaceColors } from '@/features/onboarding/palette';
 import type { WorkspaceValues } from '@/features/onboarding/schemas';
 import { useMediaQuery } from '@/lib/useMediaQuery';
+import { readyColors } from '@/lib/readyColors';
 
 interface WorkspaceStepProps {
     id: string;
@@ -44,7 +44,7 @@ export function WorkspaceStep({ id, values, errors, onChange, onBlur, onSubmit }
                 {(aria) => (
                     <ColorPicker
                         {...aria}
-                        options={workspaceColors.map(({ id: color, value }) => ({
+                        options={readyColors.map(({ id: color, value }) => ({
                             value,
                             label: t(`onboarding.colors.${color}`),
                         }))}

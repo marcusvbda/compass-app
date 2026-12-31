@@ -12,8 +12,8 @@ export function useSwitchWorkspace() {
         mutationFn: (id) => send('/current-workspace', { workspace_id: id }, 'PUT'),
         onSuccess: async () => {
             await clearClientState(client);
-            // Opens the first section the person may see there.
-            await visit('/settings');
+            // The same place in the other workspace: its settings open where the person may go.
+            await visit(window.location.pathname.startsWith('/settings') ? '/settings' : '/');
         },
         // They may have been removed from it meanwhile.
         onError: () => router.reload({ only: ['workspaces', 'canCreateWorkspace'] }),

@@ -12,6 +12,7 @@ import { useResendVerification } from '@/features/auth/useResendVerification';
 import { useCountdown } from '@/lib/useCountdown';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 interface VerifyNoticeProps {
     /** Masked, or empty when the session no longer knows the address. */
@@ -79,3 +80,5 @@ export default function VerifyNotice({ email, retryAfter }: VerifyNoticeProps) {
         </Card>
     );
 }
+
+VerifyNotice.layout = [AuthLayout];

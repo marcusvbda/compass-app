@@ -99,7 +99,8 @@ func configure(cfg *config.Config, _ *config.Env) {
 	}
 }
 
-// share holds the props every page receives. Send nothing sensitive here.
+// share holds the props every page receives. Send nothing sensitive here: of an
+// account, only the signed-in person's own.
 func share(r *web.Request) (inertia.Props, error) {
 	memberships := workspaces.All(r.Context())
 	choices := make([]map[string]any, len(memberships))
@@ -118,7 +119,7 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 	if user := models.CurrentUser(r); user != nil {
 		props["auth"] = map[string]any{"user": map[string]any{
-			"id": user.ID, "name": user.Name, "avatarColor": user.AvatarColor, "avatarUrl": user.AvatarURL(),
+			"id": user.ID, "name": user.Name, "email": user.Email, "avatarColor": user.AvatarColor, "avatarUrl": user.AvatarURL(),
 		}}
 	}
 	if current := workspaces.Current(r.Context()); current != nil {

@@ -29,6 +29,7 @@ const (
 	InvitationAccepted            = "invitation.accepted"
 	MemberUpdated                 = "member.updated"
 	MemberRemoved                 = "member.removed"
+	KanbanUpdated                 = "kanban.updated"
 )
 
 // Origin is where an action came from.

@@ -1,30 +1,27 @@
-/*
- * The avatar's colors are one more than the other choices: one row where they
- * fit, and two tidy ones where they do not.
- */
+/* The avatar's colors: one row where they fit, and two tidy ones where they do not. */
 .account-colors {
     container-type: inline-size;
 }
 
 .onboarding-form .account-colors .ui-colors {
     display: grid;
-    grid-template-columns: repeat(7, 2.75rem);
+    grid-template-columns: repeat(6, 2.75rem);
     justify-content: start;
     gap: 0.5rem 0.75rem;
     margin: 0;
 }
 
-@container (max-width: 23.74rem) {
+@container (max-width: 20.24rem) {
     .onboarding-form .account-colors .ui-colors {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         justify-items: center;
         gap: 0.5rem 0;
     }
 }
 
-@container (max-width: 19.24rem) {
+@container (max-width: 16.49rem) {
     .onboarding-form .account-colors .ui-colors {
-        grid-template-columns: repeat(4, 2.75rem);
+        grid-template-columns: repeat(3, 2.75rem);
         justify-items: start;
         gap: 0.5rem 0.75rem;
     }

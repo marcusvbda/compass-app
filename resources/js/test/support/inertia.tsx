@@ -35,12 +35,21 @@ interface Workspace {
     accentColor?: string;
 }
 
+interface User {
+    id: number;
+    name: string;
+    email: string;
+    avatarColor: string | null;
+    avatarUrl: string | null;
+}
+
 export const shared: {
     appName: string;
-    auth: { user: { id: number; name: string } | null };
+    auth: { user: User | null };
     workspace: Workspace | null;
     workspaces: Workspace[];
     canCreateWorkspace: boolean;
+    summary?: { maestroName: string; autonomy: string; columns: number; people: number };
 } = {
     appName: 'Sample',
     auth: { user: null },
@@ -49,11 +58,19 @@ export const shared: {
     canCreateWorkspace: false,
 };
 
+export const signedIn: User = {
+    id: 1,
+    name: 'Ana Prado',
+    email: 'ana@example.com',
+    avatarColor: null,
+    avatarUrl: null,
+};
+
 /** Stands in for `@inertiajs/react`, which needs a running app. */
 export const inertia = {
     router: { visit, replace, reload, on },
     setLayoutProps,
     Head,
-    usePage: () => ({ props: shared }),
+    usePage: () => ({ props: shared, url: window.location.pathname }),
     Link: (props: ComponentProps<'a'>) => <a {...props} />,
 };

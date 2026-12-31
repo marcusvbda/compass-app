@@ -5,6 +5,8 @@ import {
     checkAccessibility,
     giveWorkspace,
     heading,
+    section,
+    sections,
     settingsButton,
     signIn,
     sql,
@@ -52,7 +54,7 @@ test('works in several workspaces, and leaves one the moment they are removed @c
     // A guest there: only their account, and none of the other workspace's pages behind.
     await heading(guest, 'Sua conta');
     await expect(switcher(guest)).toContainText(studio);
-    await expect(guest.getByRole('navigation').getByRole('link')).toHaveCount(1);
+    await expect(sections(guest).getByRole('link')).toHaveCount(1);
     await checkAccessibility(guest);
 
     // A tab that waits for the news, on a channel of its own.
@@ -62,13 +64,15 @@ test('works in several workspaces, and leaves one the moment they are removed @c
 
     await open(page, ana);
     await expect(switcher(page)).toHaveCount(0);
-    await page.getByRole('navigation').getByRole('link', { name: 'Equipe' }).click();
+    await section(page, 'Equipe').click();
     await page.getByRole('button', { name: 'Remover Bia Souza da equipe' }).click();
     await heading(page, 'Remover Bia Souza?');
     await checkAccessibility(page);
-    await page.getByRole('button', { name: 'Remover da equipe' }).click();
+    await page.getByRole('button', { name: 'Remover', exact: true }).click();
     await expect(page.getByText('Bia Souza saiu da equipe.')).toBeVisible();
     await expect(page.getByText('Ninguém além de você por enquanto.')).toBeVisible();
+    // The sidebar counts who is left.
+    await expect(section(page, 'Equipe')).toHaveAccessibleName(/^Equipe\s*0$/);
 
     // The open tab leaves by itself, for the workspace that is still theirs.
     await expect(settingsButton(guest)).toBeVisible();

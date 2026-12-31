@@ -4,6 +4,8 @@ import {
     checkAccessibility,
     emailedLink,
     heading,
+    section,
+    sections,
     settingsButton,
     signIn,
     signUp,
@@ -34,6 +36,29 @@ const maestroName = (page: Page) => page.getByRole('textbox', { name: 'Nome do m
 const emailField = (page: Page) => page.getByRole('textbox', { name: 'Convidar por e-mail' });
 const brand = (page: Page) =>
     page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim());
+
+/** Records every maestro and accent the success screen paints, from before the wizard is sent. */
+const recordSuccessScreen = (page: Page) =>
+    page.evaluate(() => {
+        const seen = new Set<string>();
+        (window as unknown as { seen: Set<string> }).seen = seen;
+        const look = () => {
+            if (location.pathname !== '/onboarding/ready') {
+                return;
+            }
+            const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim();
+            for (const maestro of document.querySelectorAll('[data-testid="maestro"]')) {
+                seen.add(`${maestro.getAttribute('data-shape')} ${accent}`);
+            }
+        };
+        // Once per change of the page, and once per frame for what only a style does.
+        new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true });
+        const frame = () => {
+            look();
+            requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+    });
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -105,24 +130,30 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     const invitee = `bia-${browserName}-${Date.now()}@e2e.test`;
     await invite(page, invitee);
     await checkAccessibility(page);
+    const purple = await brand(page);
+    await recordSuccessScreen(page);
     await continueButton(page).click();
 
     await heading(page, 'Tudo pronto, maestro a postos.');
     await expect(page).toHaveURL('/onboarding/ready');
+    // What was chosen, from the first frame: the default maestro and accent never show.
+    const shown = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+    expect(shown).toEqual([`own ${purple}`]);
     await checkAccessibility(page);
     // The wizard is behind: going back does not return to it.
     await page.getByRole('link', { name: 'Começar' }).click();
     await settingsButton(page).click();
     await heading(page, 'Seu workspace');
 
-    for (const [section, title] of [
+    for (const [name, title] of [
         ['Maestro', 'Nina, do seu jeito'],
         ['Autonomia', 'Até onde o Nina vai sozinho'],
+        ['Kanban', 'Seu Kanban padrão'],
         ['Equipe', 'Sua equipe'],
         ['Conta', 'Sua conta'],
         ['Workspace', 'Seu workspace'],
     ]) {
-        await page.getByRole('navigation').getByRole('link', { name: section }).click();
+        await section(page, name).click();
         await heading(page, title);
         await checkAccessibility(page);
     }
@@ -144,12 +175,12 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await expect(joining).toHaveURL('/');
 
     // The owner sees them in, live or on the next visit.
-    await page.getByRole('navigation').getByRole('link', { name: 'Equipe' }).click();
+    await section(page, 'Equipe').click();
     await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Bia Lima');
 
     await settingsButton(joining).click();
     await heading(joining, 'Sua conta');
-    await expect(joining.getByRole('navigation').getByRole('link')).toHaveCount(1);
+    await expect(sections(joining).getByRole('link')).toHaveCount(1);
     await theirs.close();
 });
 
@@ -186,7 +217,7 @@ for (const size of [
         await heading(page, 'Tudo pronto, maestro a postos.');
         await fits('ready');
 
-        for (const section of ['workspace', 'maestro', 'autonomy', 'team', 'account']) {
+        for (const section of ['workspace', 'maestro', 'autonomy', 'kanban', 'team', 'account']) {
             await page.goto(`/settings/${section}`);
             await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
             await fits(`settings-${section}`);

@@ -134,7 +134,7 @@ func TestAStagedDrawingIsStoredByTheQueueOnce(t *testing.T) {
 	setup := ownDrawing(t)
 	ctx := setup.client.Context()
 	staged := *maestroOf(t, setup).StagedDrawingPath
-	setup.client.Get("/onboarding/ready").AssertProp("setup.drawing", "pending")
+	setup.client.Get("/onboarding/ready").AssertProp("setup.drawing", "pending").AssertProp("maestro.drawingPending", true)
 
 	processDrawing(setup.client)
 
@@ -142,7 +142,8 @@ func TestAStagedDrawingIsStoredByTheQueueOnce(t *testing.T) {
 	if stored.DrawingPath == nil || stored.StagedDrawingPath != nil {
 		t.Fatalf("maestro = %+v, want a stored drawing", stored)
 	}
-	setup.client.Get("/onboarding/ready").AssertProp("setup.drawing", "stored")
+	setup.client.Get("/onboarding/ready").AssertProp("setup.drawing", "stored").
+		AssertProp("maestro.drawingPending", false)
 
 	// Run again, it finds another drawing in place and changes nothing.
 	if err := (maestros.StoreDrawing{WorkspaceID: setup.id, Staged: staged}).Handle(ctx); err != nil {

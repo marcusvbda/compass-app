@@ -7,9 +7,10 @@ import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { pageWorkspace } from '@/lib/pageWorkspace';
 import Account from '@/pages/Settings/Account';
 import Workspace from '@/pages/Settings/Workspace';
-import { findAlert, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
+import { findAlert, pendingFetch, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
-import { listeners, reload, shared, visit } from '../../support/inertia';
+import { renderSettings } from '../../support/frame';
+import { listeners, reload, shared, signedIn, visit } from '../../support/inertia';
 
 const live = vi.hoisted(() => ({ channel: '' as string | null, event: '', receive: () => {} }));
 
@@ -25,7 +26,7 @@ const guest = { id: 8, name: 'Agência Exemplo', role: 'operator', accentColor: 
 
 beforeEach(() => {
     stubBrowser();
-    shared.auth = { user: { id: 1, name: 'Ana Prado' } };
+    shared.auth = { user: signedIn };
     shared.workspace = own;
     shared.workspaces = [own, guest];
     window.history.replaceState(null, '', '/settings/account');
@@ -44,12 +45,11 @@ const trigger = () => screen.getByRole('button', { name: /Trocar de workspace/ }
 
 /** The menu comes in a file of its own. */
 async function openMenu(user: ReturnType<typeof userEvent.setup>) {
-    await waitFor(() => expect(trigger()).toBeEnabled());
+    await waitFor(() => expect(trigger()).toHaveAttribute('aria-haspopup'));
     await user.click(trigger());
 }
 
-const show = () =>
-    renderPage(<Account account={{ name: 'Ana', email: 'ana@example.com', avatarColor: null, avatarUrl: null }} />);
+const show = () => renderSettings(<Account account={signedIn} />);
 
 describe('WorkspaceSwitcher', () => {
     it('stays hidden while there is nowhere to go', () => {
@@ -108,7 +108,7 @@ describe('WorkspaceSwitcher', () => {
     it('asks before losing what was not saved', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
-        renderPage(
+        renderSettings(
             <Workspace
                 settings={{ name: 'Acme', color: '#ff7a1a', about: '' }}
                 maestro={{

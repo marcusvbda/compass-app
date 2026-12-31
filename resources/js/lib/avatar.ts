@@ -1,24 +1,12 @@
 import { ink, readsBetterInInk, white } from '@/lib/accent';
 import { parseHex, type Rgb } from '@/lib/color';
-
-/** The ready colors of an avatar, in the order of the picker. */
-export const avatarColors = [
-    { id: 'magenta', value: '#b4236e' },
-    { id: 'blue', value: '#1d4ed8' },
-    { id: 'green', value: '#047857' },
-    { id: 'rust', value: '#9a3412' },
-    { id: 'violet', value: '#6d28d9' },
-    { id: 'gold', value: '#a16207' },
-] as const;
-
-/** How many of them, from the first, are given to whoever has not chosen. Changing it would repaint people. */
-const assigned = 4;
+import { readyColors } from '@/lib/readyColors';
 
 /** The color of someone who has not chosen one. The same `seed` always gets the same. */
 export function defaultAvatarColor(seed: string): string {
     const sum = Array.from(seed).reduce((total, character) => total + (character.codePointAt(0) ?? 0), 0);
 
-    return avatarColors[sum % assigned].value;
+    return readyColors[sum % readyColors.length].value;
 }
 
 const black: Rgb = [0, 0, 0];

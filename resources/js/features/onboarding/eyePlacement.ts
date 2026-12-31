@@ -45,12 +45,17 @@ export function startingEyes(width: number, height: number): EyePlacement {
 }
 
 /** What to tell the character so that it draws `shape`, with the eyes where the person left them. */
-export function drawing({ own, eyes }: MaestroValues, shape: MaestroValues['shape']) {
+export function drawing({ own, eyes, awaited }: MaestroValues, shape: MaestroValues['shape']) {
     if (shape === 'ball') {
         return { shape };
     }
     if (shape === 'own') {
-        return own ? { own: { source: own.image, skin: own.skin, eyes: eyes.own } } : {};
+        if (own) {
+            return { own: { source: own.image, skin: own.skin, eyes: eyes.own } };
+        }
+
+        // The ball would show for a moment as if it had been chosen.
+        return awaited ? { awaited } : {};
     }
 
     return { shape, eyes: eyes[shape] };

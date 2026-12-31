@@ -1,4 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Bot, Building2, Gauge, Sparkles, Users } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -8,6 +9,7 @@ import { RequestError } from '@/components/form/RequestError';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useLogout } from '@/features/auth/useLogout';
+import { createdDrawing } from '@/features/onboarding/createdDrawing';
 import { drawing } from '@/features/onboarding/eyePlacement';
 import { Threads } from '@/features/onboarding/OnboardingStage';
 import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
@@ -60,6 +62,8 @@ export default function OnboardingReady({ maestro, setup }: { maestro: SavedMaes
     const { workspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const { t } = useTranslation();
     const logout = useLogout();
+    const client = useQueryClient();
+    const [drawingSent] = useState(() => createdDrawing(client));
     const waited = useWaited();
     const accent = workspace?.accentColor || defaultAccent;
     useAccent(accent);
@@ -70,7 +74,14 @@ export default function OnboardingReady({ maestro, setup }: { maestro: SavedMaes
     const settled = setup.drawing !== 'pending' && handled >= total;
     // Stays finished: a later event must not send the person back to the progress.
     const ready = useSweptIn(waited === 'too-long' || (waited === 'enough' && settled), accent);
-    const values = savedValues({ ...maestro, hasDrawing: setup.drawing === 'stored' });
+    const saved = savedValues({
+        ...maestro,
+        hasDrawing: setup.drawing === 'stored',
+        drawingPending: setup.drawing === 'pending',
+    });
+    // The browser's own copy, so that nothing else shows while the server's is on its way.
+    const values =
+        drawingSent && maestro.shape === 'own' && setup.drawing !== 'failed' ? { ...saved, own: drawingSent } : saved;
     const character = (mood: 'conducting' | 'cheerful') => (
         <MaestroCharacter mood={mood} eyeColor={values.eyeColor} {...drawing(values, values.shape)} />
     );

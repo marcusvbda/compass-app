@@ -5,9 +5,9 @@
     --color-mark: #ff7a1a;
     --color-brand-strong: color-mix(in srgb, var(--color-brand) 80%, #f00);
     /* Text on the brand color. White fails contrast there. */
-    --color-on-brand: #01040f;
+    --color-on-brand: #0e0e10;
 
-    --color-ink: #01040f;
+    --color-ink: #0e0e10;
     --color-panel: #101012;
     --color-panel-raised: #171719;
     --color-field: #111113;
@@ -23,6 +23,8 @@
 
     --color-danger: #ff9d7a;
     --color-success: #86e0ab;
+    /* Fills what takes something away. White reads on it. */
+    --color-remove: #d92d3a;
     --color-light: #fff;
     --color-shade: #000;
 
@@ -34,10 +36,10 @@
 :root {
     --art-glow: #963408;
     --art-glow-deep: #5a1e08;
-    --art-sky: #02050f;
-    --art-sky-low: #020715;
-    --art-ground: #01040d;
-    --art-weave: #5c76aa;
+    --art-sky: #101012;
+    --art-sky-low: #101012;
+    --art-ground: #0e0e10;
+    --art-weave: #77777f;
     --art-headline-warm: #ffe9d6;
     --art-headline: #f9f6f4;
     --art-ember: #ff6a10;
@@ -50,18 +52,18 @@
     --art-arc-fade: #8a5a50;
     --art-arc-dim: #8a7064;
     --art-arc-dash: #c45a22;
-    --art-hill: #141d33;
-    --art-hill-edge: #33405f;
-    --art-node: #0c0f1b;
+    --art-hill: #1d1d20;
+    --art-hill-edge: #404046;
+    --art-node: #121214;
     --art-node-warm: #120f18;
-    --art-node-cool: #0a0f1c;
-    --art-node-ring: #474c60;
-    --art-cool-start: #3b3a52;
-    --art-cool-end: #5d5672;
-    --art-tail: #5a5672;
-    --art-wave-start: #47507a;
-    --art-wave-mid: #77768a;
-    --art-wave-end: #7d7a88;
+    --art-node-cool: #111113;
+    --art-node-ring: #4b4b52;
+    --art-cool-start: #404045;
+    --art-cool-end: #626268;
+    --art-tail: #606066;
+    --art-wave-start: #55555c;
+    --art-wave-mid: #7a7a80;
+    --art-wave-end: #7e7e84;
     --art-label: #a5a0a8;
     --art-remember: #cbc8cf;
     --art-halo-core: #963810;

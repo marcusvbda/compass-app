@@ -9,6 +9,8 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'aria-label'> & {
     loading?: boolean;
     /** An icon at the right edge, outside the centered label. */
     trailingIcon?: ReactNode;
+    /** Drawn behind the label, as a direct child of the button: the glass of a popup that comes out of it. */
+    underlay?: ReactNode;
 } & ({ size: 'icon'; 'aria-label': string } | { size?: 'md' | 'lg'; 'aria-label'?: string });
 
 export function Button({
@@ -17,6 +19,7 @@ export function Button({
     loading = false,
     disabled = false,
     trailingIcon,
+    underlay,
     className,
     children,
     type = 'button',
@@ -30,6 +33,7 @@ export function Button({
             aria-busy={loading || undefined}
             className={cn(buttonStyles(variant, size), !loading && 'disabled:opacity-55', className)}
         >
+            {underlay}
             {/* Stays in place while loading so that the width and the accessible name do not change. */}
             <span className={cn('inline-flex items-center gap-2', loading && 'opacity-0')}>{children}</span>
             {trailingIcon && (

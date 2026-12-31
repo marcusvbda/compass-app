@@ -7,8 +7,6 @@ import { createInertiaApp } from '@inertiajs/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { setNonce } from 'get-nonce';
 import { Toaster } from '@/components/ui/Toaster';
-import { AppLayout } from '@/layouts/app/AppLayout';
-import { AuthLayout } from '@/layouts/auth/AuthLayout';
 import { queryClient } from '@/lib/queryClient';
 import { configureRealtime } from '@/lib/realtime';
 
@@ -23,17 +21,6 @@ void createInertiaApp({
     serverHead: true,
     nonce,
     live: configureRealtime(),
-    // Kept mounted between the authentication pages, so the scene does not restart.
-    layout: (name) => {
-        if (name.startsWith('Auth/')) {
-            return AuthLayout;
-        }
-
-        // The onboarding and the settings frame themselves, and theme themselves with what is being chosen.
-        const framesItself = name.startsWith('Onboarding') || name.startsWith('Settings/') || name === 'Error';
-
-        return framesItself ? undefined : AppLayout;
-    },
     withApp: (app) => (
         <QueryClientProvider client={queryClient}>
             {app}

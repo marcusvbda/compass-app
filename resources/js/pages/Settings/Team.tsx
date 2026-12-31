@@ -3,8 +3,8 @@ import { CircleCheck, CircleDashed, Clock, Mail, TriangleAlert } from 'lucide-re
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { ConfirmPopover } from '@/components/ui/ConfirmPopover';
+import { RemoveBadge } from '@/components/ui/RemoveBadge';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
@@ -18,6 +18,7 @@ import { defaultAccent, useAccent } from '@/lib/accent';
 import { useReloadOnSubscribe } from '@/lib/realtime';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 const badges = {
     sending: { icon: CircleDashed, tone: 'brand' },
@@ -31,9 +32,6 @@ type Asking =
     | { kind: 'new'; person: Person }
     | { kind: 'invitation'; person: Pending }
     | { kind: 'member'; person: Member };
-
-/** Who is about to lose their place: someone invited, or someone in the team. */
-type Leaving = { kind: 'invitation'; person: Pending } | { kind: 'member'; person: Member };
 
 interface TeamProps {
     ownerEmail: string;
@@ -52,7 +50,6 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
     const email = useValidatedForm(inviteEmailSchema, { email: '' });
     const { invite, updateInvitation, revoke, updateMember, removeMember, visibility } = useTeam();
     const [asking, setAsking] = useState<Asking | null>(null);
-    const [leaving, setLeaving] = useState<Leaving | null>(null);
     const [character] = useState(() => savedValues(maestro));
     const form = useRef<HTMLDivElement>(null);
 
@@ -100,32 +97,22 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
         }
     };
 
-    const askToRemove = (next: Leaving) => {
+    const forgetFailures = () => {
         invite.reset();
         revoke.reset();
         removeMember.reset();
-        setLeaving(next);
     };
 
-    const removing = revoke.isPending || removeMember.isPending;
+    // The button that was pressed is gone, so the focus would fall to the page.
+    const focusInvite = () => form.current?.querySelector('input')?.focus();
 
-    const confirmRemoval = () => {
-        const onSettled = () => {
-            setLeaving(null);
-            // Its button is gone, so the focus would fall to the page.
-            form.current?.querySelector('input')?.focus();
-        };
-        if (leaving?.kind === 'invitation') {
-            revoke.mutate(leaving.person.id, { onSettled });
-        } else if (leaving?.kind === 'member') {
-            removeMember.mutate(leaving.person, { onSettled });
-        }
-    };
-
-    const dialog = leaving?.kind === 'member' ? 'removeDialog' : 'revokeDialog';
+    // A failure is shown where it was asked for, unless that person is no longer there.
+    const revokeGone = !invitations.some((person) => person.id === revoke.variables);
+    const removeGone = !members.some((person) => person.id === removeMember.variables?.id);
+    const lost = (revokeGone ? revoke.error : null) ?? (removeGone ? removeMember.error : null);
 
     return (
-        <SettingsFrame section="team">
+        <SettingsFrame>
             <Head title={t('settings.title')} />
             <SettingsPanel
                 title={t('settings.team.title')}
@@ -158,7 +145,7 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                 <p className="mt-2 text-right text-xs text-subtle tabular-nums">
                     {t('settings.team.seats', { used, max: teamLimits.invitations })}
                 </p>
-                <RequestError error={revoke.error ?? removeMember.error} />
+                <RequestError error={lost} />
 
                 {used === 0 && (
                     <p className="mt-4 rounded-xl border border-dashed border-control-border/60 px-4 py-8 text-center text-muted">
@@ -171,7 +158,7 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                         <h2 className="mt-4 mb-2.5 text-[0.8125rem] font-medium text-muted">
                             {t('settings.team.members')}
                         </h2>
-                        <ul aria-label={t('settings.team.members')} className="grid gap-2.5">
+                        <ul aria-label={t('settings.team.members')} className="grid gap-3.5">
                             {members.map((person) => (
                                 <PersonCard
                                     key={person.id}
@@ -182,9 +169,27 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                                         tone: 'success',
                                     }}
                                     onEdit={() => open({ kind: 'member', person })}
-                                    onRemove={() => askToRemove({ kind: 'member', person })}
-                                    removeLabel={t('settings.team.remove', { name: person.name })}
-                                    removing={removeMember.isPending && removeMember.variables.id === person.id}
+                                    remove={
+                                        <ConfirmPopover
+                                            trigger={
+                                                <RemoveBadge
+                                                    aria-label={t('settings.team.remove', { name: person.name })}
+                                                />
+                                            }
+                                            title={t('settings.team.removeDialog.title', { name: person.name })}
+                                            description={t('settings.team.removeDialog.description', {
+                                                name: person.name,
+                                                workspace: workspace?.name ?? '',
+                                            })}
+                                            confirmLabel={t('settings.team.removeDialog.confirm')}
+                                            cancelLabel={t('settings.team.removeDialog.cancel')}
+                                            tone="danger"
+                                            pending={removeMember.isPending && removeMember.variables.id === person.id}
+                                            error={removeMember.variables?.id === person.id ? removeMember.error : null}
+                                            onOpen={forgetFailures}
+                                            onConfirm={() => removeMember.mutateAsync(person).then(focusInvite)}
+                                        />
+                                    }
                                 />
                             ))}
                         </ul>
@@ -196,7 +201,7 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                         <h2 className="mt-5 mb-2.5 text-[0.8125rem] font-medium text-muted">
                             {t('settings.team.pending')}
                         </h2>
-                        <ul aria-label={t('settings.team.pending')} className="grid gap-2.5">
+                        <ul aria-label={t('settings.team.pending')} className="grid gap-3.5">
                             {invitations.map((person) => {
                                 const { icon: Icon, tone } = badges[person.status];
 
@@ -210,9 +215,27 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                                             tone,
                                         }}
                                         onEdit={() => open({ kind: 'invitation', person })}
-                                        onRemove={() => askToRemove({ kind: 'invitation', person })}
-                                        removeLabel={t('settings.team.revoke', { name: person.name })}
-                                        removing={revoke.isPending && revoke.variables === person.id}
+                                        remove={
+                                            <ConfirmPopover
+                                                trigger={
+                                                    <RemoveBadge
+                                                        aria-label={t('settings.team.revoke', { name: person.name })}
+                                                    />
+                                                }
+                                                title={t('settings.team.revokeDialog.title')}
+                                                description={t('settings.team.revokeDialog.description', {
+                                                    name: person.name,
+                                                    email: person.email,
+                                                })}
+                                                confirmLabel={t('settings.team.revokeDialog.confirm')}
+                                                cancelLabel={t('settings.team.revokeDialog.cancel')}
+                                                tone="danger"
+                                                pending={revoke.isPending && revoke.variables === person.id}
+                                                error={revoke.variables === person.id ? revoke.error : null}
+                                                onOpen={forgetFailures}
+                                                onConfirm={() => revoke.mutateAsync(person.id).then(focusInvite)}
+                                            />
+                                        }
                                     />
                                 );
                             })}
@@ -239,28 +262,8 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                     onClose={() => setAsking(null)}
                 />
             )}
-
-            <Dialog
-                open={leaving !== null}
-                onClose={() => setLeaving(null)}
-                title={t(`settings.team.${dialog}.title`, { name: leaving?.person.name ?? '' })}
-                description={t(`settings.team.${dialog}.description`, {
-                    name: leaving?.person.name ?? '',
-                    email: leaving?.person.email ?? '',
-                    workspace: workspace?.name ?? '',
-                })}
-                closeLabel={t('settings.close')}
-                footer={
-                    <>
-                        <Button variant="secondary" disabled={removing} onClick={() => setLeaving(null)}>
-                            {t(`settings.team.${dialog}.cancel`)}
-                        </Button>
-                        <Button loading={removing} onClick={confirmRemoval}>
-                            {t(`settings.team.${dialog}.confirm`)}
-                        </Button>
-                    </>
-                }
-            />
         </SettingsFrame>
     );
 }
+
+Team.layout = settingsFrame;

@@ -2,6 +2,7 @@ import { Mail } from 'lucide-react';
 import { type SyntheticEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/Alert';
+import { RemoveBadge } from '@/components/ui/RemoveBadge';
 import type { TeamValues } from '@/features/onboarding/schemas';
 import { type EmailForm, InviteForm } from '@/features/team/InviteForm';
 import { PersonCard } from '@/features/team/PersonCard';
@@ -66,7 +67,8 @@ export function TeamStep({ id, values, onChange, email, errors, ownerEmail, maes
                     <ul
                         aria-label={t('team.list')}
                         // Scrolls inside itself, so a large team does not stretch the page.
-                        className="mt-5 -mr-1 grid max-h-64 gap-2.5 overflow-y-auto pr-1"
+                        // The room above and at the side is for the half of each mark that is out.
+                        className="mt-2 -mr-3 grid max-h-64 gap-3.5 overflow-y-auto pt-3 pr-3"
                     >
                         {values.invitations.map((person, index) => (
                             <PersonCard
@@ -74,7 +76,12 @@ export function TeamStep({ id, values, onChange, email, errors, ownerEmail, maes
                                 person={person}
                                 badge={{ label: t('onboarding.team.badge'), icon: <Mail aria-hidden /> }}
                                 onEdit={() => setAsking({ person, editing: true })}
-                                onRemove={() => remove(person.email)}
+                                remove={
+                                    <RemoveBadge
+                                        aria-label={t('team.remove', { name: person.name })}
+                                        onClick={() => remove(person.email)}
+                                    />
+                                }
                                 error={
                                     Object.entries(errors).find(([key]) => key.startsWith(`invitations.${index}.`))?.[1]
                                 }

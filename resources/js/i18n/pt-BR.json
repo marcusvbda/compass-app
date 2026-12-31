@@ -550,6 +550,7 @@
             "workspace": "Workspace",
             "maestro": "Maestro",
             "autonomy": "Autonomia",
+            "kanban": "Kanban",
             "team": "Equipe",
             "account": "Conta"
         },
@@ -603,7 +604,7 @@
                 "title": "Revogar convite?",
                 "description": "O link enviado para {{email}} deixa de funcionar.",
                 "confirm": "Revogar",
-                "cancel": "Manter convite"
+                "cancel": "Manter"
             },
             "invited": "Convite criado. O e-mail está a caminho.",
             "remove": "Remover {{name}} da equipe",
@@ -611,8 +612,8 @@
             "removeDialog": {
                 "title": "Remover {{name}}?",
                 "description": "{{name}} perde o acesso a {{workspace}} agora mesmo. A conta e os outros workspaces dessa pessoa continuam como estão.",
-                "confirm": "Remover da equipe",
-                "cancel": "Manter na equipe"
+                "confirm": "Remover",
+                "cancel": "Manter"
             }
         },
         "account": {
@@ -642,15 +643,53 @@
             "color": {
                 "label": "Cor",
                 "behindPhoto": "A cor aparece quando não há foto.",
-                "custom": "Outra cor",
-                "names": {
-                    "magenta": "Magenta",
-                    "blue": "Azul",
-                    "green": "Verde",
-                    "rust": "Ferrugem",
-                    "violet": "Violeta",
-                    "gold": "Dourado"
-                }
+                "custom": "Outra cor"
+            }
+        },
+        "you": "Você",
+        "kanban": {
+            "title": "Seu Kanban padrão",
+            "description": "Todo quadro novo começa assim, e dá para ajustar na hora de criar. Os que já existem não mudam.",
+            "reset": "Voltar ao original",
+            "board": "Colunas do quadro",
+            "previous": "Ver colunas anteriores",
+            "next": "Ver próximas colunas",
+            "unnamed": "Sem nome",
+            "name": "Nome da coluna",
+            "color": "Cor",
+            "workspaceColor": "Cor do workspace",
+            "about": "O que acontece aqui?",
+            "removeStage": "Remover etapa",
+            "remove": "Remover a etapa {{name}}",
+            "add": {
+                "ready": "Adicionar etapa antes de começar",
+                "review": "Adicionar etapa antes de concluir"
+            },
+            "meanings": {
+                "todo": "Não começou",
+                "ready": "Antes de começar",
+                "doing": "Em andamento",
+                "review": "Antes de concluir",
+                "done": "Concluído"
+            },
+            "placeholders": {
+                "ready": "Ex.: o briefing está pronto e a tarefa pode começar.",
+                "review": "Ex.: o cliente avalia a arte. Se passar de dois dias, cobre uma resposta."
+            },
+            "fixed": "Esta coluna é fixa: o nome e a cor são seus, a posição e o significado não mudam. Para uma etapa a mais, use os botões + entre as colunas.",
+            "errors": {
+                "name": "Dê um nome à coluna.",
+                "nameLong": "Use até 24 caracteres.",
+                "nameTaken": "Já existe uma coluna com esse nome.",
+                "description": "Use até 240 caracteres."
+            },
+            "say": {
+                "thisColumn": "esta coluna",
+                "todo": "Pode chamar do que quiser. Pra mim, card em “{{name}}” é trabalho que ainda não começou.",
+                "doing": "Em “{{name}}”, tem alguém trabalhando agora. É aqui que eu fico de olho no prazo.",
+                "done": "Chegou em “{{name}}”, acabou. Eu paro de cobrar e conto como entregue.",
+                "described": "Entendi. Quando um card parar em “{{name}}”, eu sigo o que você escreveu.",
+                "undescribed": "O que acontece em “{{name}}”? Me conta, que aí eu sei como agir com os cards."
             }
         }
     },
@@ -671,5 +710,12 @@
         "zoom": "Zoom",
         "horizontal": "Horizontal",
         "vertical": "Vertical"
+    },
+    "nav": {
+        "account": "Sua conta",
+        "home": "Início",
+        "pages": "Páginas",
+        "person": "Menu de {{name}}",
+        "toggle": "Abrir as páginas"
     }
 }

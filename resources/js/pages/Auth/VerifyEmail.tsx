@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { type LinkState, useConfirmEmail } from '@/features/auth/useConfirmEmail';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 interface VerifyEmailProps {
     state: LinkState;
@@ -54,3 +55,5 @@ export default function VerifyEmail({ state: opened, token = '' }: VerifyEmailPr
         </Card>
     );
 }
+
+VerifyEmail.layout = [AuthLayout];

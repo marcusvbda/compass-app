@@ -1,10 +1,13 @@
-import { act, screen } from '@testing-library/react';
+import { QueryClient } from '@tanstack/react-query';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { keepCreatedDrawing } from '@/features/onboarding/createdDrawing';
 import type { SavedMaestro } from '@/features/onboarding/savedMaestro';
+import type { MaestroValues } from '@/features/onboarding/schemas';
 import OnboardingReady, { type Setup } from '@/pages/OnboardingReady';
 import { renderPage } from '../support/app';
 import { stubBrowser } from '../support/dom';
-import { shared } from '../support/inertia';
+import { shared, signedIn } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
@@ -28,7 +31,7 @@ const setup = (change: Partial<Setup> = {}): Setup => ({
 beforeEach(() => {
     stubBrowser();
     vi.useFakeTimers();
-    shared.auth = { user: { id: 1, name: 'Ana' } };
+    shared.auth = { user: { ...signedIn, name: 'Ana' } };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner', accentColor: '#112233' };
 });
 
@@ -77,6 +80,38 @@ describe('OnboardingReady', () => {
         const alerts = screen.getAllByRole('alert').map((alert) => alert.textContent);
         expect(alerts.join(' ')).toContain('bia@example.com');
         expect(alerts).toHaveLength(2);
+    });
+
+    it('never stands the ball in for a drawing that is on its way', () => {
+        const own = { ...maestro, shape: 'own' as const, skin: '#00a040' };
+        renderPage(<OnboardingReady maestro={own} setup={setup({ drawing: 'pending' })} />);
+
+        expect(screen.getByTestId('maestro')).toHaveAttribute('data-awaited');
+        expect(screen.getByTestId('maestro')).toBeEmptyDOMElement();
+    });
+
+    it('draws what the wizard sent without waiting for the server', () => {
+        const client = new QueryClient();
+        const own = { image: 'data:image/png;base64,AA==', skin: '#00a040' };
+        keepCreatedDrawing(client, { shape: 'own', own } as MaestroValues);
+        const page = <OnboardingReady maestro={{ ...maestro, shape: 'own' }} setup={setup({ drawing: 'pending' })} />;
+        renderPage(page, client);
+
+        const character = screen.getByTestId('maestro');
+        expect(character).toHaveAttribute('data-shape', 'own');
+        expect(character).not.toHaveClass('invisible');
+        expect(character.querySelector('.maestro-own')).toHaveAttribute('src', own.image);
+    });
+
+    it('keeps the maestro hidden until a stored drawing has arrived', () => {
+        const own = { ...maestro, shape: 'own' as const, skin: '#00a040' };
+        renderPage(<OnboardingReady maestro={own} setup={setup({ drawing: 'stored' })} />);
+        const character = screen.getByTestId('maestro');
+        expect(character).toHaveClass('invisible');
+
+        fireEvent.load(character.querySelector('.maestro-own') as HTMLImageElement);
+
+        expect(character).not.toHaveClass('invisible');
     });
 
     it('says the owner is alone when nobody was invited', () => {
