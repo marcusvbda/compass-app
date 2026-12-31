@@ -146,12 +146,12 @@
     cursor: pointer;
 }
 
-.navbar-person > span {
+.navbar-person > span:not(.sr-only) {
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-light) 14%, transparent);
     transition: box-shadow 0.2s;
 }
 
-.navbar-person:is(:hover, [data-open]) > span {
+.navbar-person:is(:hover, [data-open]) > span:not(.sr-only) {
     box-shadow:
         0 0 0 2px var(--color-ink),
         0 0 0 3px color-mix(in srgb, var(--color-light) 55%, transparent);

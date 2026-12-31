@@ -6,6 +6,7 @@ import {
     heading,
     settingsButton,
     signIn,
+    signedIn,
     signOutButton,
     signUp,
     sql,
@@ -69,7 +70,7 @@ test('refuses an unconfirmed account and resends from there', async ({ page }) =
     await page.getByRole('button', { name: 'Confirmar e-mail' }).click();
     await page.getByRole('link', { name: 'Entrar' }).click();
     await signIn(page, account);
-    await expect(signOutButton(page)).toBeVisible();
+    await signedIn(page);
 });
 
 test('recovers the password and signs the other browser out', async ({ page, browser, problems }) => {
@@ -77,7 +78,7 @@ test('recovers the password and signs the other browser out', async ({ page, bro
     watch(other, problems);
     await other.goto('/login');
     await signIn(other, operator);
-    await expect(signOutButton(other)).toBeVisible();
+    await signedIn(other);
 
     await page.goto('/forgot-password');
     await checkAccessibility(page);
@@ -105,7 +106,7 @@ test('recovers the password and signs the other browser out', async ({ page, bro
     await expect(page.getByLabel('E-mail')).toHaveAttribute('aria-invalid', 'true');
     await checkAccessibility(page);
     await signIn(page, { email: operator.email, password: replacement });
-    await expect(signOutButton(page)).toBeVisible();
+    await signedIn(page);
 });
 
 test('lands on the page that asked for the sign-in', async ({ page }) => {

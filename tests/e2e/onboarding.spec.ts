@@ -4,6 +4,8 @@ import {
     checkAccessibility,
     emailedLink,
     heading,
+    section,
+    sections,
     settingsButton,
     signIn,
     signUp,
@@ -143,14 +145,15 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await settingsButton(page).click();
     await heading(page, 'Seu workspace');
 
-    for (const [section, title] of [
+    for (const [name, title] of [
         ['Maestro', 'Nina, do seu jeito'],
         ['Autonomia', 'Até onde o Nina vai sozinho'],
+        ['Kanban', 'Seu Kanban padrão'],
         ['Equipe', 'Sua equipe'],
         ['Conta', 'Sua conta'],
         ['Workspace', 'Seu workspace'],
     ]) {
-        await page.getByRole('navigation').getByRole('link', { name: section }).click();
+        await section(page, name).click();
         await heading(page, title);
         await checkAccessibility(page);
     }
@@ -172,12 +175,12 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await expect(joining).toHaveURL('/');
 
     // The owner sees them in, live or on the next visit.
-    await page.getByRole('navigation').getByRole('link', { name: 'Equipe' }).click();
+    await section(page, 'Equipe').click();
     await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Bia Lima');
 
     await settingsButton(joining).click();
     await heading(joining, 'Sua conta');
-    await expect(joining.getByRole('navigation').getByRole('link')).toHaveCount(1);
+    await expect(sections(joining).getByRole('link')).toHaveCount(1);
     await theirs.close();
 });
 
@@ -214,7 +217,7 @@ for (const size of [
         await heading(page, 'Tudo pronto, maestro a postos.');
         await fits('ready');
 
-        for (const section of ['workspace', 'maestro', 'autonomy', 'team', 'account']) {
+        for (const section of ['workspace', 'maestro', 'autonomy', 'kanban', 'team', 'account']) {
             await page.goto(`/settings/${section}`);
             await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
             await fits(`settings-${section}`);

@@ -17,8 +17,10 @@ export function PersonButton({ account, underlay, ...props }: PersonButtonProps)
     const { t } = useTranslation();
 
     return (
-        <button type="button" {...props} className="navbar-person" aria-label={t('nav.person', { name: account.name })}>
+        // Named by text of its own: a label would have to contain the initials that are drawn.
+        <button type="button" {...props} className="navbar-person">
             {underlay}
+            <span className="sr-only">{t('nav.person', { name: account.name })}</span>
             <Avatar
                 name={account.name}
                 seed={account.email}
