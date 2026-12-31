@@ -59,8 +59,23 @@ jobs:
             - name: Refuse a build that carries a secret
               run: '! grep -rEl "re_[A-Za-z0-9_]{20,}|RESEND_API_KEY|APP_KEY|postgres://" public/build'
 
+    # One job per group of browsers, each with a server and a database of its own, so that they run at
+    # the same time. A project added to tests/e2e/playwright.config.ts has to be added here too, or CI
+    # never runs it.
     e2e:
+        name: e2e (${{ matrix.name }})
         runs-on: ubuntu-latest
+        strategy:
+            # A failure in one browser must not hide what the others find.
+            fail-fast: false
+            matrix:
+                include:
+                    - name: chromium
+                      browsers: chromium
+                      projects: --project=chromium
+                    - name: firefox-webkit
+                      browsers: firefox webkit
+                      projects: --project=firefox --project=webkit
         services:
             postgres:
                 image: postgres:17
@@ -81,13 +96,13 @@ jobs:
                   node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
-            - run: npx playwright install --with-deps chromium firefox webkit
-            - run: npm run test:e2e
+            - run: npx playwright install --with-deps ${{ matrix.browsers }}
+            - run: npm run test:e2e -- ${{ matrix.projects }}
             # The screenshots the owner approves, and the traces of a failure.
             - uses: actions/upload-artifact@v7
               if: always()
               with:
-                  name: e2e-report
+                  name: e2e-report-${{ matrix.name }}
                   path: |
                       playwright-report
                       storage/framework/e2e.log
