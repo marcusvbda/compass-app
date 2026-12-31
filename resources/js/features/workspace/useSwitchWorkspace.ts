@@ -13,7 +13,8 @@ export function useSwitchWorkspace() {
         onSuccess: async () => {
             await clearClientState(client);
             // The same place in the other workspace: its settings open where the person may go.
-            await visit(window.location.pathname.startsWith('/settings') ? '/settings' : '/');
+            const { pathname } = window.location;
+            await visit(pathname.startsWith('/settings') ? '/settings' : pathname === '/projects' ? '/projects' : '/');
         },
         // They may have been removed from it meanwhile.
         onError: () => router.reload({ only: ['workspaces', 'canCreateWorkspace'] }),

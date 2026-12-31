@@ -8,7 +8,10 @@
 @import './kanban.css';
 @import './cropper.css';
 @import './account.css';
+/* Before the screens that place it. */
+@import './ask.css';
 @import './home.css';
+@import './projects.css';
 
 @source '../js';
 

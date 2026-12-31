@@ -104,6 +104,22 @@ describe('WorkspaceSwitcher', () => {
         expect(client.getQueryData(['workspaces', '7'])).toBeUndefined();
     });
 
+    it.each([
+        ['/', '/'],
+        ['/projects', '/projects'],
+    ])('stays on the same place from %s', async (from, to) => {
+        window.history.replaceState(null, '', from);
+        const request = stubFetch({ status: 204 });
+        const user = userEvent.setup();
+        show();
+
+        await openMenu(user);
+        await user.click(screen.getAllByRole('menuitemradio')[1]!);
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith(to, expect.anything()));
+        expect(request).toHaveBeenCalledOnce();
+    });
+
     it('does nothing when the workspace in use is chosen', async () => {
         const fetch = stubFetch();
         const user = userEvent.setup();

@@ -74,6 +74,6 @@ export const inertia = {
     router: { visit, replace, reload, on },
     setLayoutProps,
     Head,
-    usePage: () => ({ props: shared, url: window.location.pathname }),
+    usePage: () => ({ props: shared, url: window.location.pathname + window.location.search }),
     Link: (props: ComponentProps<'a'>) => <a {...props} />,
 };

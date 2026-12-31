@@ -8,7 +8,6 @@
  * nothing.
  */
 export const unfinished = {
-    'projects-page': 'Open the projects of the workspace, which do not exist yet.',
     'routines-page': 'Open the routines of the workspace, which do not exist yet.',
     'home-example-data':
         'Send what needs the person, and their day, from the server. Until then features/home/exampleBriefing.ts stands in for it.',
@@ -19,6 +18,10 @@ export const unfinished = {
         'Tell the maestro that the person is stuck. Open idea, not decided: ask for the reason and tell the maestro. The owner hears of it only if the maestro cannot solve it, or at once when the task is critical.',
     'home-send-message': 'Send what the person wrote to the maestro, and show the answer.',
     'home-voice-message': 'Let the person speak to the maestro in place of typing.',
+    'project-start-conversation':
+        'Start a project from the goal the owner wrote: the maestro asks what it still needs and sets the project up with them.',
+    'project-start-voice': 'Let the owner say the goal of a new project in place of typing it.',
+    'project-start-manual': 'Let the owner set a project up by hand, without the maestro: its goal, people, and tasks.',
 } as const satisfies Record<string, string>;
 
 export type Unfinished = keyof typeof unfinished;

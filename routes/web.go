@@ -29,6 +29,7 @@ import (
 	"app/handlers/maestrodrawing"
 	"app/handlers/onboarding"
 	"app/handlers/onboardingready"
+	"app/handlers/projects"
 	"app/handlers/settings/account"
 	"app/handlers/settings/autonomy"
 	settingsindex "app/handlers/settings/index"
@@ -61,6 +62,7 @@ func Web(route *routing.Router, _ *config.Config) {
 		// Everything operational goes in here: it needs a workspace.
 		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
 			route.Get("/", home.Show).Name(workspaces.HomeRoute)
+			route.Get("/projects", projects.Index).Name("projects")
 			route.Get("/maestro/drawing", maestrodrawing.Show).Name("maestro.drawing")
 
 			settings(route)

@@ -103,7 +103,7 @@ for (const size of [
             expect(await sideways(theirs), role).toBeLessThanOrEqual(0);
             await info.attach(role, { body: await theirs.screenshot({ fullPage: true }), contentType: 'image/png' });
 
-            await (await openPages(theirs)).getByRole('button', { name: 'Projetos' }).click();
+            await (await openPages(theirs)).getByRole('button', { name: 'Rotinas' }).click();
             await expect(toast(theirs, 'Ainda não implementado')).toBeVisible();
             await expect(theirs).toHaveURL('/');
             expect(await sideways(theirs), `${role} with a toast`).toBeLessThanOrEqual(0);
