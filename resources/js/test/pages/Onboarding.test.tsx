@@ -51,6 +51,8 @@ async function toSecondStep(user: ReturnType<typeof userEvent.setup>) {
     await user.type(workspaceName(), 'Agência Exemplo');
     await user.click(continueButton());
     await title('Escolha o nome do seu maestro');
+    // Its fields come in a file of their own.
+    await screen.findByRole('textbox', { name: 'Nome do maestro' });
 }
 
 describe('Onboarding', () => {

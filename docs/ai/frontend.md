@@ -82,6 +82,7 @@ export const documentKeys = {
 Every form is validated with a Zod schema before its mutation runs.
 
 - Define one schema per form, in its feature, and derive the form's type from it with `z.infer`. Do not declare the same shape twice.
+- Import Zod as `import * as z from 'zod/mini'`. The `zod` entry point adds about 17 KB to the first load.
 - `useValidatedForm` in `lib/` holds the values and errors and focuses the first invalid field. `RequestError` explains a failure that belongs to no field.
 - Do not write field checks by hand in a component or a hook.
 - Error messages are translation keys from the dictionary, never literal text.

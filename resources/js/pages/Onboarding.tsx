@@ -1,7 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import { ArrowRight, LogOut, Sparkles } from 'lucide-react';
 import { LazyMotion, MotionConfig } from 'motion/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLogo } from '@/components/brand/AppLogo';
 import { RequestError } from '@/components/form/RequestError';
@@ -10,7 +10,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Stepper } from '@/components/ui/Stepper';
 import { useLogout } from '@/features/auth/useLogout';
 import { initialEyes } from '@/features/onboarding/eyePlacement';
-import { MaestroStep } from '@/features/onboarding/MaestroStep';
+import { MaestroStepSkeleton } from '@/features/onboarding/MaestroStepSkeleton';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import {
     type MaestroValues,
@@ -25,6 +25,9 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
 
+// Not part of the first load: each step after the first comes in a file of its own.
+const loadMaestroStep = () => import('@/features/onboarding/MaestroStep');
+const MaestroStep = lazy(() => loadMaestroStep().then((loaded) => ({ default: loaded.MaestroStep })));
 const motionFeatures = () => import('@/features/onboarding/motionFeatures').then((loaded) => loaded.default);
 
 /** Every step of the onboarding. Only the first two exist. */
@@ -60,6 +63,9 @@ export default function Onboarding() {
     useAccent(workspace.values.color);
 
     const step = wizard.step === 0 ? 'workspace' : 'maestro';
+
+    // Fetched while the first step is being filled, so that moving on does not wait.
+    useEffect(() => void loadMaestroStep(), []);
 
     // The heading of a new step takes the focus, but not the first one shown.
     const heading = useRef<HTMLHeadingElement>(null);
@@ -173,15 +179,17 @@ export default function Onboarding() {
                                     }}
                                 />
                             ) : (
-                                <MaestroStep
-                                    id={formId}
-                                    values={maestro.values}
-                                    errors={maestro.errors}
-                                    onChange={maestro.set}
-                                    onBlur={maestro.validateField}
-                                    // There is no next step yet.
-                                    onSubmit={(event) => event.preventDefault()}
-                                />
+                                <Suspense fallback={<MaestroStepSkeleton />}>
+                                    <MaestroStep
+                                        id={formId}
+                                        values={maestro.values}
+                                        errors={maestro.errors}
+                                        onChange={maestro.set}
+                                        onBlur={maestro.validateField}
+                                        // There is no next step yet.
+                                        onSubmit={(event) => event.preventDefault()}
+                                    />
+                                </Suspense>
                             )}
                         </div>
                     </main>

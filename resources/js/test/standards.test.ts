@@ -59,6 +59,15 @@ describe('standards', () => {
         },
     );
 
+    it('takes Zod from its light entry point, which the first load can afford', () => {
+        const classic = ['.ts', '.tsx']
+            .flatMap((extension) => files('resources/js', extension))
+            .filter((file) => !file.startsWith(join('resources/js', 'test')))
+            .filter((file) => /from 'zod'/.test(read(file)));
+
+        expect(classic).toEqual([]);
+    });
+
     it('paints the favicon and the browser chrome with the tokens', () => {
         const tokens = read('resources/css/tokens.css');
         const token = (name: string) => new RegExp(`--color-${name}: (#[0-9a-f]+);`).exec(tokens)?.[1];

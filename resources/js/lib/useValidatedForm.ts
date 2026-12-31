@@ -1,7 +1,7 @@
 import type { ParseKeys } from 'i18next';
 import { type SyntheticEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 import type { ApiError } from '@/lib/http';
 
 interface Submission<Values> {
@@ -22,7 +22,7 @@ function focusFirst(form: HTMLFormElement, errors: Record<string, string>) {
  * keys, and the server's are already translated; both end up on their field.
  */
 export function useValidatedForm<Values extends Record<string, unknown>, Parsed>(
-    schema: z.ZodType<Parsed, Values>,
+    schema: z.ZodMiniType<Parsed, Values>,
     initial: Values,
 ) {
     const { t } = useTranslation();
