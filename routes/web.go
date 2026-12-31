@@ -41,6 +41,7 @@ import (
 	"app/handlers/settings/team"
 	"app/handlers/settings/visibility"
 	"app/handlers/settings/workspace"
+	"app/handlers/workspacelogo"
 	"app/models"
 	"app/workspaces"
 )
@@ -54,6 +55,8 @@ func Web(route *routing.Router, _ *config.Config) {
 		route.Get("/continue", continuation.Show).Name("auth.continue")
 		// One's own needs no workspace. Anyone else's is checked against it.
 		route.Get("/avatars/{user}", avatar.Show).Name("avatars.show")
+		// The switcher shows every workspace one belongs to, not only the one in use.
+		route.Get("/workspaces/{workspace}/logo", workspacelogo.Show).Name("workspaces.logo")
 
 		// Everything operational goes in here: it needs a workspace.
 		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
@@ -139,7 +142,10 @@ func settingsScreens(route *routing.Router) {
 		route.Get("/onboarding/ready", onboardingready.Show).Name("onboarding.ready")
 
 		route.Get("/settings/workspace", workspace.Edit).Name("settings.workspace")
-		route.Put("/settings/workspace", workspace.Update).Name("settings.workspace.update")
+		route.Put("/settings/workspace", workspace.Update).Name("settings.workspace.update").
+			Middleware(middleware.ThrottlePerMinute(20).WithBucket("workspace")).
+			// The logo travels in it, already cut small.
+			Limits(web.Limits{Body: 256 << 10})
 		route.Get("/settings/maestro", maestro.Edit).Name("settings.maestro")
 		route.Put("/settings/maestro", maestro.Update).Name("settings.maestro.update").
 			Limits(web.Limits{Body: 4 << 20})

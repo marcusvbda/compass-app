@@ -8,12 +8,14 @@ import { type ApiError, send } from '@/lib/http';
 import { notify } from '@/lib/notify';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 
-interface Target<Parsed> {
+interface Target<Values, Parsed> {
     url: string;
     /** The request's body, under the server's names. */
     body: (values: Parsed) => object;
     /** The form's name of each of the server's fields. */
     names: Readonly<Record<string, string>>;
+    /** What the form holds once saved, for what is sent but not kept, such as a new file. */
+    settle?: (values: Values) => Values;
 }
 
 /** Reloads the page's props, and resolves when they are here. */
@@ -24,7 +26,7 @@ export const reload = (only?: string[]) =>
 export function useSettingsForm<Values extends Record<string, unknown>, Parsed>(
     schema: z.ZodMiniType<Parsed, Values>,
     initial: Values,
-    { url, body, names }: Target<Parsed>,
+    { url, body, names, settle }: Target<Values, Parsed>,
 ) {
     const { t } = useTranslation();
     const form = useValidatedForm(schema, initial);
@@ -32,9 +34,15 @@ export function useSettingsForm<Values extends Record<string, unknown>, Parsed>(
     const save = useMutation<void, ApiError, { sent: object; values: Values }>({
         mutationFn: ({ sent }) => send(url, sent, 'PUT'),
         onSuccess: async (_, { values }) => {
-            setSaved(values);
-            // The workspace's name and color are shared by every page.
+            const kept = settle ? settle(values) : values;
+            setSaved(kept);
+            // The workspace's name, color, and logo are shared by every page.
             await reload();
+            for (const field of Object.keys(kept) as (keyof Values & string)[]) {
+                if (kept[field] !== values[field]) {
+                    form.set(field, kept[field]);
+                }
+            }
             void notify.success(t('settings.saved'));
         },
         onError: ({ failure }) => {

@@ -1,26 +1,60 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { CropText } from '@/components/picture/PhotoDialog';
+import { openPhoto, type PhotoError, type PhotoSource } from '@/components/picture/photo';
+import type { Picture } from '@/components/picture/usePicture';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ColorPicker } from '@/components/ui/ColorPicker';
 import { FieldGroup } from '@/components/ui/FieldGroup';
-import { openPhoto, type PhotoError, type PhotoSource } from '@/features/account/photo';
-import type { ProfileFormState } from '@/features/account/useProfileForm';
 import { readyColors } from '@/lib/readyColors';
 
-// Loaded when asked for: a photo is chosen once in a long while.
+// Loaded when asked for: an image is chosen once in a long while.
 const PhotoDialog = lazy(() =>
-    import('@/features/account/PhotoDialog').then((loaded) => ({ default: loaded.PhotoDialog })),
+    import('@/components/picture/PhotoDialog').then((loaded) => ({ default: loaded.PhotoDialog })),
 );
 
-/** How the person appears: the photo or the initials, and the color behind them. */
-export function AvatarField({ profile, email }: { profile: ProfileFormState; email: string }) {
+export interface PictureText {
+    label: string;
+    limit: string;
+    upload: string;
+    replace: string;
+    remove: string;
+    color: string;
+    /** Said of the color while an image covers it. */
+    behindImage: string;
+    customColor: string;
+    crop: CropText;
+}
+
+interface PictureFieldProps {
+    /** Whose initials stand in without an image. */
+    name: string;
+    picture: Picture;
+    text: PictureText;
+    disabled?: boolean;
+    error?: string;
+    colorError?: string;
+    onColor: (color: string) => void;
+    className?: string;
+}
+
+/** How someone, or a workspace, appears in a circle: an image or initials, and the color behind them. */
+export function PictureField({
+    name,
+    picture,
+    text,
+    disabled = false,
+    error,
+    colorError,
+    onColor,
+    className,
+}: PictureFieldProps) {
     const { t } = useTranslation();
     const picker = useRef<HTMLInputElement>(null);
     const [cutting, setCutting] = useState<PhotoSource | null>(null);
     const [problem, setProblem] = useState<PhotoError | null>(null);
-    const { values, errors, color, photo } = profile;
-    const busy = profile.save.isPending;
+    const { url, color } = picture;
 
     const choose = async (file: File) => {
         const source = await openPhoto(file);
@@ -37,36 +71,30 @@ export function AvatarField({ profile, email }: { profile: ProfileFormState; ema
     return (
         <>
             <FieldGroup
-                label={t('settings.account.photo.label')}
-                hint={t('settings.account.photo.limit')}
-                error={problem ? t(`validation.photo.${problem}`) : errors.photo}
-                className="mt-0"
+                label={text.label}
+                hint={text.limit}
+                error={problem ? t(`validation.photo.${problem}`) : error}
+                className={className}
             >
                 {(aria) => (
                     <div role="group" {...aria} className="flex flex-wrap items-center gap-4">
-                        <Avatar
-                            name={values.name}
-                            seed={email}
-                            color={color}
-                            photo={photo}
-                            className="size-16 text-xl"
-                        />
+                        <Avatar name={name} seed={name} color={color} photo={url} className="size-16 text-xl" />
                         <div className="flex flex-wrap gap-2">
-                            <Button variant="secondary" disabled={busy} onClick={() => picker.current?.click()}>
-                                {t(photo ? 'settings.account.photo.replace' : 'settings.account.photo.upload')}
+                            <Button variant="secondary" disabled={disabled} onClick={() => picker.current?.click()}>
+                                {url ? text.replace : text.upload}
                             </Button>
-                            {photo && (
+                            {url && (
                                 <Button
                                     variant="ghost"
-                                    disabled={busy}
+                                    disabled={disabled}
                                     onClick={() => {
                                         setProblem(null);
-                                        profile.removePhoto();
-                                        // This button leaves with the photo.
+                                        picture.remove();
+                                        // This button leaves with the image.
                                         picker.current?.parentElement?.querySelector('button')?.focus();
                                     }}
                                 >
-                                    {t('settings.account.photo.remove')}
+                                    {text.remove}
                                 </Button>
                             )}
                             <input
@@ -87,23 +115,19 @@ export function AvatarField({ profile, email }: { profile: ProfileFormState; ema
                     </div>
                 )}
             </FieldGroup>
-            <FieldGroup
-                label={t('settings.account.color.label')}
-                hint={photo ? t('settings.account.color.behindPhoto') : undefined}
-                error={errors.avatar_color}
-            >
+            <FieldGroup label={text.color} hint={url ? text.behindImage : undefined} error={colorError}>
                 {(aria) => (
-                    <fieldset disabled={busy} className="min-w-0">
-                        <div className="account-colors">
+                    <fieldset disabled={disabled} className="min-w-0">
+                        <div className="color-row">
                             <ColorPicker
                                 {...aria}
                                 options={readyColors.map(({ id, value }) => ({
                                     value,
                                     label: t(`onboarding.colors.${id}`),
                                 }))}
-                                customLabel={t('settings.account.color.custom')}
+                                customLabel={text.customColor}
                                 value={color}
-                                onChange={profile.changeColor}
+                                onChange={onColor}
                             />
                         </div>
                     </fieldset>
@@ -114,9 +138,10 @@ export function AvatarField({ profile, email }: { profile: ProfileFormState; ema
                     <PhotoDialog
                         source={cutting}
                         color={color}
+                        text={text.crop}
                         onClose={() => setCutting(null)}
                         onUse={(cut) => {
-                            profile.choosePhoto(cut);
+                            picture.choose(cut);
                             setCutting(null);
                         }}
                     />

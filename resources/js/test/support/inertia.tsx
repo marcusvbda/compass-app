@@ -33,6 +33,8 @@ interface Workspace {
     name: string;
     role: string;
     accentColor?: string;
+    logoColor?: string | null;
+    logoUrl?: string | null;
 }
 
 interface User {

@@ -17,8 +17,9 @@ export function RemoveBadge({ underlay, className, ...props }: RemoveBadgeProps)
             {...props}
             className={cn(
                 'absolute -top-3 -right-3 z-10 grid size-6 cursor-pointer place-items-center rounded-full text-white',
-                // A target of 44px around the 24px that are seen.
-                "before:absolute before:-inset-2.5 before:rounded-full before:content-['']",
+                // A target of 44px around the 24px that are seen. It grows inwards, never past
+                // the mark: beyond it, a list that scrolls would also scroll sideways.
+                "before:absolute before:-inset-y-2.5 before:right-0 before:-left-5 before:rounded-full before:content-['']",
                 className,
             )}
         >

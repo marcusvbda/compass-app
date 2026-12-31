@@ -25,7 +25,7 @@ interface AvatarProps {
     className?: string;
 }
 
-/** A person: their photo, or their initials over their color. */
+/** A person, or a workspace: the image, or the initials over the color. */
 export function Avatar({ name, seed, color, photo, className }: AvatarProps) {
     // By address, so that another photo is tried again.
     const [broken, setBroken] = useState<string | null>(null);
@@ -39,7 +39,8 @@ export function Avatar({ name, seed, color, photo, className }: AvatarProps) {
                 className,
             )}
         >
-            {initials(name)}
+            {/* A workspace may have a name with no letter in it: its start stands in. */}
+            {initials(name) || Array.from(name.trim()).slice(0, 2).join('')}
             {photo && broken !== photo && (
                 <img
                     src={photo}

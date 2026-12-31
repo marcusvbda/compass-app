@@ -45,7 +45,7 @@ async function openPersonMenu(user: ReturnType<typeof userEvent.setup>) {
 
 const workspace = () => (
     <Workspace
-        settings={{ name: 'Acme', color: '#ff7a1a', about: '' }}
+        settings={{ name: 'Acme', color: '#ff7a1a', about: '', logoColor: null, logoUrl: null }}
         maestro={{
             name: 'Nina',
             shape: 'ball',

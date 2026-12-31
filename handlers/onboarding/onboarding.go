@@ -19,6 +19,7 @@ import (
 	"app/maestros"
 	"app/models"
 	"app/onboarding"
+	"app/photos"
 	"app/services"
 	"app/workspaces"
 )
@@ -26,6 +27,8 @@ import (
 type form struct {
 	forms.Workspace
 	forms.Maestro
+	// Logo may be left out: the initials stand in for it.
+	Logo        *string         `json:"logo"`
 	CreationKey string          `json:"creation_key"`
 	Autonomy    string          `json:"autonomy"`
 	Visibility  string          `json:"visibility"`
@@ -75,6 +78,15 @@ func Store(r *web.Request) *web.Response {
 	answers := onboarding.Answers{Key: input.CreationKey, Workspace: details, Maestro: settings, Autonomy: input.Autonomy}
 	for _, invitee := range input.Invitations {
 		answers.People = append(answers.People, invitee.Person())
+	}
+	if input.Logo != nil {
+		answers.Logo, err = photos.Decode(*input.Logo)
+		if errors.Is(err, photos.ErrPhoto) {
+			return web.Invalid("logo", lang.Get(r, "workspace.logo"))
+		}
+		if err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	workspaceID, err := services.From(r).Onboarding.Complete(r, models.CurrentUser(r).ID, answers, audit.OriginOf(r))

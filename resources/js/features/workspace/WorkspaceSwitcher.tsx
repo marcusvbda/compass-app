@@ -13,6 +13,16 @@ const WorkspaceMenu = lazy(() =>
     import('@/features/workspace/WorkspaceMenu').then((loaded) => ({ default: loaded.WorkspaceMenu })),
 );
 
+/** The workspace's logo and name, as the bar shows them. */
+function Identity({ workspace }: { workspace: WorkspaceAccess }) {
+    return (
+        <>
+            <WorkspaceMark workspace={workspace} />
+            <span className="max-w-40 truncate text-light max-md:max-w-24">{workspace.name}</span>
+        </>
+    );
+}
+
 type TriggerProps = Pick<ComponentProps<typeof Button>, 'loading' | 'onClick' | 'underlay'> & {
     workspace: WorkspaceAccess;
 };
@@ -22,15 +32,13 @@ function Trigger({ workspace, ...props }: TriggerProps) {
     const { t } = useTranslation();
 
     return (
-        <Button
-            {...props}
-            variant="ghost"
-            className="max-w-full px-3 [&>span]:max-w-full"
-            aria-label={t('workspaces.current', { name: workspace.name })}
-        >
-            <WorkspaceMark workspace={workspace} />
-            <span className="max-w-40 truncate text-light max-md:max-w-24">{workspace.name}</span>
-            <ChevronsUpDown aria-hidden className="size-4 shrink-0" />
+        <Button {...props} variant="ghost" className="max-w-full px-3 [&>span]:max-w-full">
+            {/* Text rather than a label, which would have to hold the logo's initials. */}
+            <span className="sr-only">{t('workspaces.current', { name: workspace.name })}</span>
+            <span aria-hidden className="flex min-w-0 items-center gap-2">
+                <Identity workspace={workspace} />
+                <ChevronsUpDown className="size-4 shrink-0" />
+            </span>
         </Button>
     );
 }
@@ -42,15 +50,22 @@ interface WorkspaceSwitcherProps {
     onFailure: () => void;
 }
 
-/** The workspace in use, and the way to the person's others. Hidden while there is nowhere to go. */
+/** The workspace in use, and the way to the person's others, when there is anywhere to go. */
 export function WorkspaceSwitcher({ confirm, onFailure }: WorkspaceSwitcherProps) {
     const { workspace, workspaces, canCreateWorkspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const change = useSwitchWorkspace();
     // A press that comes before the menu is kept, and opens it once it arrives.
     const [asked, setAsked] = useState(false);
 
-    if (!workspace || (workspaces.length < 2 && !canCreateWorkspace)) {
+    if (!workspace) {
         return null;
+    }
+    if (workspaces.length < 2 && !canCreateWorkspace) {
+        return (
+            <p className="flex min-w-0 items-center gap-2 px-3 text-sm font-medium">
+                <Identity workspace={workspace} />
+            </p>
+        );
     }
 
     const choose = (id: number) => {

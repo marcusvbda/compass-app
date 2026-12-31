@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { photoCanvas } from '@/features/account/photo';
+import { photoCanvas } from '@/components/picture/photo';
 import type { AccountData } from '@/features/account/useProfileForm';
 import Account from '@/pages/Settings/Account';
 import { dismissToasts, findAlert, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';

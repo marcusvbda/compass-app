@@ -25,7 +25,9 @@ type Details struct {
 	Name        string
 	AccentColor string
 	// About may be empty.
-	About          string
+	About string
+	// LogoColor is nil for a logo that follows the accent color.
+	LogoColor      *string
 	TaskVisibility models.TaskVisibility
 }
 
@@ -77,6 +79,7 @@ func Create(ctx context.Context, ownerID int64, key string, details Details) (mo
 		Name:            details.Name,
 		AccentColor:     details.AccentColor,
 		About:           optional(details.About),
+		LogoColor:       details.LogoColor,
 		TaskVisibility:  details.TaskVisibility,
 	}
 

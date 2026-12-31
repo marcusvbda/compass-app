@@ -2,12 +2,12 @@ package models
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"strconv"
 	"time"
 
 	"go.laravel.com/auth"
+
+	"app/photos"
 )
 
 type User struct {
@@ -59,8 +59,7 @@ func (u User) AvatarURL() *string {
 	if u.AvatarPath == nil {
 		return nil
 	}
-	sum := sha256.Sum256([]byte(*u.AvatarPath))
-	url := "/avatars/" + u.AuthIdentifier() + "?v=" + hex.EncodeToString(sum[:8])
+	url := "/avatars/" + u.AuthIdentifier() + "?v=" + photos.Version(*u.AvatarPath)
 
 	return &url
 }

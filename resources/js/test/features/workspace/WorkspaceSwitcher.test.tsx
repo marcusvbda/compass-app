@@ -2,7 +2,7 @@ import { act, renderHook, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { pageWorkspace } from '@/lib/pageWorkspace';
 import Account from '@/pages/Settings/Account';
@@ -23,6 +23,12 @@ vi.mock('@/lib/realtime', () => ({
 
 const own = { id: 7, name: 'Acme', role: 'owner' };
 const guest = { id: 8, name: 'Agência Exemplo', role: 'operator', accentColor: '#17b765' };
+
+// The menu comes in a file of its own. Read ahead, so that a busy machine does
+// not take longer than a test waits for it.
+beforeAll(async () => {
+    await import('@/features/workspace/WorkspaceMenu');
+});
 
 beforeEach(() => {
     stubBrowser();
@@ -52,11 +58,28 @@ async function openMenu(user: ReturnType<typeof userEvent.setup>) {
 const show = () => renderSettings(<Account account={signedIn} />);
 
 describe('WorkspaceSwitcher', () => {
-    it('stays hidden while there is nowhere to go', () => {
+    it('only says where the person is while there is nowhere to go', () => {
         shared.workspaces = [own];
         show();
 
         expect(screen.queryByRole('button', { name: /Trocar de workspace/ })).not.toBeInTheDocument();
+        expect(within(screen.getByRole('banner')).getByText('Acme')).toBeInTheDocument();
+    });
+
+    it('shows each workspace by its logo, or its initials', async () => {
+        const withLogo = { ...own, logoUrl: '/workspaces/7/logo?v=saved' };
+        shared.workspace = withLogo;
+        shared.workspaces = [withLogo, { ...guest, logoColor: '#8a3df0' }];
+        const user = userEvent.setup();
+        show();
+        const image = () => trigger().querySelector('img');
+        expect(image()).toHaveAttribute('src', withLogo.logoUrl);
+
+        await openMenu(user);
+        const [first, second] = screen.getAllByRole('menuitemradio');
+        expect(first?.querySelector('img')).toHaveAttribute('src', withLogo.logoUrl);
+        expect(second?.querySelector('img')).toBeNull();
+        expect(second?.querySelector('span[aria-hidden]')).toHaveTextContent('AE');
     });
 
     it('enters another workspace with nothing left of the previous one', async () => {
@@ -110,7 +133,7 @@ describe('WorkspaceSwitcher', () => {
         const user = userEvent.setup();
         renderSettings(
             <Workspace
-                settings={{ name: 'Acme', color: '#ff7a1a', about: '' }}
+                settings={{ name: 'Acme', color: '#ff7a1a', about: '', logoColor: null, logoUrl: null }}
                 maestro={{
                     name: 'Tom',
                     shape: 'ball',

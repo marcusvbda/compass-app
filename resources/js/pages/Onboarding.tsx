@@ -27,6 +27,7 @@ import { SetupStepper } from '@/features/onboarding/SetupStepper';
 import { StepArrival } from '@/features/onboarding/StepArrival';
 import { useCreateWorkspace } from '@/features/onboarding/useCreateWorkspace';
 import { useWizardSteps } from '@/features/onboarding/useWizardSteps';
+import { useWorkspaceLogo } from '@/features/onboarding/useWorkspaceLogo';
 import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';
 import { inviteEmailSchema } from '@/features/team/schemas';
 import { defaultAccent, defaultEyeColor, useAccent } from '@/lib/accent';
@@ -67,7 +68,13 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
     const create = useCreateWorkspace();
 
     const [initial] = useState(() => ({
-        workspace: { name: '', color: defaultAccent, about: '' } as WorkspaceValues,
+        workspace: {
+            name: '',
+            color: defaultAccent,
+            logoColor: null,
+            logo: undefined,
+            about: '',
+        } as WorkspaceValues,
         maestro: {
             name: t('onboarding.maestro.defaultName'),
             shape: 'ball',
@@ -81,6 +88,8 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
         invite: { email: '' },
     }));
     const workspace = useValidatedForm(workspaceSchema, initial.workspace);
+    // Here, so that the image chosen outlives the step it was chosen on.
+    const logo = useWorkspaceLogo(workspace.values, null, workspace.set);
     const maestro = useValidatedForm(maestroSchema, initial.maestro);
     const invite = useValidatedForm(inviteEmailSchema, initial.invite);
     const [autonomy, setAutonomy] = useState(initial.autonomy);
@@ -396,9 +405,13 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                                         id={formId}
                                         values={workspace.values}
                                         errors={workspace.errors}
+                                        logo={logo.picture}
                                         onChange={(field, value) => {
-                                            workspace.set(field, value);
-                                            setTopic(field);
+                                            logo.change(field, value);
+                                            // The maestro has nothing to say of the logo's color.
+                                            if (field !== 'logoColor') {
+                                                setTopic(field);
+                                            }
                                         }}
                                         onBlur={workspace.validateField}
                                         onSubmit={advance(workspace)}

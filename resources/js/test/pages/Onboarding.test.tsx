@@ -116,20 +116,20 @@ describe('Onboarding', () => {
         const user = await open();
         expect(theme()).toBe('');
 
-        await user.click(screen.getByRole('radio', { name: 'Roxo' }));
+        await user.click(swatch('Cor do workspace', 'Roxo'));
         expect(theme()).toMatch(/^rgb\(/);
         expect(screen.getByTestId('logo-dot')).toHaveClass('bg-mark');
 
-        fireEvent.change(screen.getByLabelText('Outra cor'), { target: { value: '#12b5b0' } });
-        expect(screen.getByRole('radio', { name: 'Roxo' })).not.toBeChecked();
+        fireEvent.change(screen.getByLabelText('Outra cor', { selector: 'input' }), { target: { value: '#12b5b0' } });
+        expect(swatch('Cor do workspace', 'Roxo')).not.toBeChecked();
 
-        await user.click(screen.getByRole('radio', { name: 'Laranja' }));
+        await user.click(swatch('Cor do workspace', 'Laranja'));
         expect(theme()).toBe('');
     });
 
     it('keeps every answer in memory when going back and forth', async () => {
         const user = await open();
-        await user.click(screen.getByRole('radio', { name: 'Verde' }));
+        await user.click(swatch('Cor do workspace', 'Verde'));
         await user.type(screen.getByRole('textbox', { name: /Sobre o seu negócio/ }), 'Fazemos sites.');
         await toSecondStep(user);
 
@@ -145,7 +145,7 @@ describe('Onboarding', () => {
         await title('Vamos criar seu workspace');
         expect(workspaceName()).toHaveValue('Agência Exemplo');
         expect(screen.getByRole('textbox', { name: /Sobre o seu negócio/ })).toHaveValue('Fazemos sites.');
-        expect(screen.getByRole('radio', { name: 'Verde' })).toBeChecked();
+        expect(swatch('Cor do workspace', 'Verde')).toBeChecked();
 
         await user.click(continueButton());
         await title('Escolha o nome do seu maestro');

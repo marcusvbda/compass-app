@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
+import { PictureField } from '@/components/picture/PictureField';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
-import { AvatarField } from '@/features/account/AvatarField';
 import type { AccountData, ProfileFormState } from '@/features/account/useProfileForm';
 import { limits } from '@/features/auth/schemas';
 
@@ -16,7 +16,31 @@ export function ProfileForm({ account, profile }: { account: AccountData; profil
             <h2 id="account-profile" className="mb-4 text-base font-medium">
                 {t('settings.account.profile')}
             </h2>
-            <AvatarField profile={profile} email={account.email} />
+            <PictureField
+                name={profile.values.name}
+                picture={profile.picture}
+                disabled={save.isPending}
+                error={profile.errors.photo}
+                colorError={profile.errors.avatar_color}
+                onColor={profile.changeColor}
+                className="mt-0"
+                text={{
+                    label: t('settings.account.photo.label'),
+                    limit: t('settings.account.photo.limit'),
+                    upload: t('settings.account.photo.upload'),
+                    replace: t('settings.account.photo.replace'),
+                    remove: t('settings.account.photo.remove'),
+                    color: t('settings.account.color.label'),
+                    behindImage: t('settings.account.color.behindPhoto'),
+                    customColor: t('settings.account.color.custom'),
+                    crop: {
+                        title: t('settings.account.photo.crop.title'),
+                        hint: t('settings.account.photo.crop.hint'),
+                        confirm: t('settings.account.photo.crop.confirm'),
+                        cancel: t('settings.account.photo.crop.cancel'),
+                    },
+                }}
+            />
             <FormField label={t('auth.fields.name')} error={profile.errors.name}>
                 <Input
                     name="name"

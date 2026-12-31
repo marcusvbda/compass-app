@@ -149,3 +149,17 @@ export async function signOutFromMenu(page: Page) {
 export const section = (page: Page, name: string) => sections(page).getByRole('link', { name: new RegExp(`^${name}`) });
 
 export const sections = (page: Page) => page.getByRole('navigation', { name: 'Seções das configurações' });
+
+/** A wide PNG with a transparent half, made by the browser itself. */
+export async function picture(page: Page) {
+    const url = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 240;
+        canvas.getContext('2d')?.fillRect(0, 0, 160, 240);
+
+        return canvas.toDataURL('image/png');
+    });
+
+    return { name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(url.slice(url.indexOf(',') + 1), 'base64') };
+}
