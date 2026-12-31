@@ -624,7 +624,7 @@
         },
         "account": {
             "title": "Sua conta",
-            "description": "Como você aparece para o time, e sua senha. O e-mail é por onde você entra, por isso não muda.",
+            "description": "Atualize seu nome, sua foto e sua senha.",
             "profile": "Perfil",
             "emailHint": "Não pode ser alterado.",
             "saveProfile": "Salvar perfil",
