@@ -17,3 +17,10 @@ if (typeof Element !== 'undefined' && !('getAnimations' in Element.prototype)) {
 }
 
 afterEach(cleanup);
+
+// jsdom hides every popover and cannot show one, so the menus and popovers would be out of reach.
+if (typeof document !== 'undefined') {
+    const popovers = document.createElement('style');
+    popovers.textContent = '[popover] { display: block }';
+    document.head.append(popovers);
+}

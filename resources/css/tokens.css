@@ -23,6 +23,8 @@
 
     --color-danger: #ff9d7a;
     --color-success: #86e0ab;
+    /* Fills what takes something away. White reads on it. */
+    --color-remove: #d92d3a;
     --color-light: #fff;
     --color-shade: #000;
 

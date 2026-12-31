@@ -13,7 +13,9 @@ const WorkspaceMenu = lazy(() =>
     import('@/features/workspace/WorkspaceMenu').then((loaded) => ({ default: loaded.WorkspaceMenu })),
 );
 
-type TriggerProps = Pick<ComponentProps<typeof Button>, 'loading' | 'disabled'> & { workspace: WorkspaceAccess };
+type TriggerProps = Pick<ComponentProps<typeof Button>, 'loading' | 'disabled' | 'underlay'> & {
+    workspace: WorkspaceAccess;
+};
 
 /** Whatever opens the menu gives it the rest of its properties. */
 function Trigger({ workspace, ...props }: TriggerProps) {

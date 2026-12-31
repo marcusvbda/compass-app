@@ -1,13 +1,14 @@
 import { Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AnchorProps } from '@/components/ui/GlassAnchor';
 import { Menu, MenuChoice, MenuChoices, MenuItem, MenuSeparator } from '@/components/ui/Menu';
 import { WorkspaceMark } from '@/features/workspace/WorkspaceMark';
 import type { WorkspaceAccess } from '@/types/page';
 
 interface WorkspaceMenuProps {
-    trigger: ReactNode;
+    trigger: ReactElement<AnchorProps>;
     current: WorkspaceAccess;
     workspaces: WorkspaceAccess[];
     canCreate: boolean;

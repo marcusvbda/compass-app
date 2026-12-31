@@ -1,73 +1,108 @@
+import { MenuItem as SdkMenuItem, MenuItemIndicator, MenuRadioGroup, MenuRadioItem } from '@ui-sdk/react/menu';
 import { Check } from 'lucide-react';
-import { DropdownMenu } from 'radix-ui';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import {
+    GlassDropdownMenu,
+    GlassDropdownMenuContent,
+    GlassDropdownMenuSeparator,
+    GlassDropdownMenuTrigger,
+} from '@/components/liquid-glass/glass-dropdown-menu';
+import { type AnchorProps, Anchor } from '@/components/ui/GlassAnchor';
+import { cn } from '@/lib/cn';
 
 const itemStyles =
-    'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text outline-none data-highlighted:bg-control-border/25 data-highlighted:text-light';
+    'h-auto! min-h-11 w-full gap-3 rounded-2xl px-3 py-2 text-left text-sm whitespace-normal! text-text data-highlighted:text-light';
 
 interface MenuProps {
     /** The button that opens it. */
-    trigger: ReactNode;
+    trigger: ReactElement<AnchorProps>;
     label: string;
     children: ReactNode;
+    align?: 'start' | 'center' | 'end';
 }
 
 /** A list of actions or choices that opens from a button. */
-export function Menu({ trigger, label, children }: MenuProps) {
+export function Menu({ trigger, label, children, align = 'start' }: MenuProps) {
     return (
-        // Not modal: that hides the page from assistive technology while its controls can still take the focus.
-        <DropdownMenu.Root modal={false}>
-            <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-                <DropdownMenu.Content
-                    align="start"
-                    sideOffset={6}
-                    collisionPadding={16}
-                    className="ui-menu z-50 max-h-(--radix-dropdown-menu-content-available-height) w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-control-border/60 bg-panel-raised p-1.5 shadow-2xl shadow-shade/55"
-                >
-                    <DropdownMenu.Label className="px-3 pt-2 pb-1.5 text-xs text-muted">{label}</DropdownMenu.Label>
-                    {children}
-                </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <GlassDropdownMenu>
+            <GlassDropdownMenuTrigger asChild>
+                <Anchor trigger={trigger} />
+            </GlassDropdownMenuTrigger>
+            <GlassDropdownMenuContent
+                aria-label={label}
+                align={align}
+                collisionPadding={16}
+                className="z-50 w-72 max-w-[calc(100vw-2rem)]"
+            >
+                <p aria-hidden className="px-3 pt-2 pb-1.5 text-xs text-muted">
+                    {label}
+                </p>
+                {children}
+            </GlassDropdownMenuContent>
+        </GlassDropdownMenu>
     );
 }
 
-interface MenuChoicesProps {
+/** A place in the menu's arrival, which the list gives each of its children. */
+interface Placed {
+    style?: CSSProperties;
+}
+
+interface MenuChoicesProps extends Placed {
     value: string;
     onChange: (value: string) => void;
     children: ReactNode;
 }
 
 /** Choices of which one is in use. */
-export function MenuChoices({ value, onChange, children }: MenuChoicesProps) {
+export function MenuChoices({ value, onChange, children, style }: MenuChoicesProps) {
     return (
-        <DropdownMenu.RadioGroup value={value} onValueChange={onChange}>
+        <MenuRadioGroup value={value} onValueChange={onChange} style={style}>
             {children}
-        </DropdownMenu.RadioGroup>
+        </MenuRadioGroup>
     );
 }
 
 export function MenuChoice({ value, children }: { value: string; children: ReactNode }) {
     return (
-        <DropdownMenu.RadioItem value={value} className={itemStyles}>
+        <MenuRadioItem
+            value={value}
+            closeOnSelect
+            data-glass-item=""
+            className={cn(
+                'relative flex cursor-pointer items-center font-medium outline-none select-none data-highlighted:bg-current/10',
+                itemStyles,
+            )}
+        >
             {children}
-            <DropdownMenu.ItemIndicator className="ml-auto shrink-0">
+            <MenuItemIndicator className="ml-auto shrink-0">
                 <Check aria-hidden className="size-4 text-brand" />
-            </DropdownMenu.ItemIndicator>
-        </DropdownMenu.RadioItem>
+            </MenuItemIndicator>
+        </MenuRadioItem>
     );
 }
 
-/** An action, such as a link, that takes the look of the menu. */
-export function MenuItem({ children }: { children: ReactNode }) {
+interface MenuItemProps extends Placed {
+    /** A link or a button, which takes the look of the menu. */
+    children: ReactElement;
+    onSelect?: () => void;
+}
+
+/** An action of the menu. */
+export function MenuItem({ children, onSelect, style }: MenuItemProps) {
     return (
-        <DropdownMenu.Item asChild className={itemStyles}>
-            {children}
-        </DropdownMenu.Item>
+        <SdkMenuItem
+            render={children}
+            onSelect={onSelect}
+            className={cn(
+                'relative flex cursor-pointer items-center font-medium outline-none select-none data-highlighted:bg-current/10 [&_svg]:size-4 [&_svg]:shrink-0',
+                itemStyles,
+            )}
+            style={style}
+        />
     );
 }
 
-export function MenuSeparator() {
-    return <DropdownMenu.Separator className="mx-2 my-1.5 h-px bg-line" />;
+export function MenuSeparator({ style }: Placed) {
+    return <GlassDropdownMenuSeparator style={style} />;
 }
