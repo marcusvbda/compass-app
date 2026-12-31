@@ -16,7 +16,7 @@
     min-width: 0;
     /* The rings and the light are wider than their place. */
     overflow: clip;
-    padding: 0 var(--side) 1.75rem;
+    padding: 0 calc(var(--side) + var(--gutter)) 1.75rem;
 }
 
 /* ---- the maestro ---- */

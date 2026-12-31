@@ -30,6 +30,17 @@
 
     --font-sans: 'Inter', system-ui, sans-serif;
     --font-display: 'Figtree', 'Inter', system-ui, sans-serif;
+
+    /* As wide as the content gets: 1440px on a computer, where a rem is a tenth smaller. */
+    --container-app: 100rem;
+}
+
+/*
+ * The room at each side of the container, on a screen wider than it. Bars,
+ * backgrounds and artwork fill it; what is read or clicked stays out of it.
+ */
+:root {
+    --gutter: max(0px, (100vw - var(--container-app)) / 2);
 }
 
 /* Colors that only the authentication artwork uses. */

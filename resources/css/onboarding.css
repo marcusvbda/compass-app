@@ -38,7 +38,7 @@
     align-items: center;
     gap: 1.5rem;
     height: 4.5rem;
-    padding: 0 2rem;
+    padding: 0 calc(var(--gutter) + 2rem);
     border-bottom: 1px solid color-mix(in srgb, var(--color-brand) 26%, var(--color-line));
 }
 
@@ -131,7 +131,7 @@
     justify-content: space-between;
     gap: 1.5rem;
     min-height: 5rem;
-    padding: 0.875rem 2rem;
+    padding: 0.875rem calc(var(--gutter) + 2rem);
     border-top: 1px solid color-mix(in srgb, var(--color-brand) 26%, var(--color-line));
     background: color-mix(in srgb, var(--art-ground) 90%, transparent);
     backdrop-filter: blur(0.625rem);
