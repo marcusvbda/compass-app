@@ -18,7 +18,6 @@ export function FirstProject({ maestroName, accent }: { maestroName: string; acc
             <p className="projects-lede">{t('projects.owner.description', { maestro: maestroName })}</p>
             <Land ref={land} variant="ask" accent={accent} />
             <AskField
-                variant="hero"
                 label={t('projects.owner.field')}
                 placeholder={t('projects.owner.example')}
                 shortPlaceholder={t('projects.owner.shortExample')}

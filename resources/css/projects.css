@@ -72,7 +72,7 @@
 }
 
 .projects[data-role='owner'] {
-    --ask-height: 5.5rem;
+    --ask-height: 3.75rem;
 }
 
 .projects .ask-field {
@@ -99,13 +99,13 @@
 
 @media (max-width: 767px) {
     .projects {
-        --side: 1.25rem;
+        --side: 1.375rem;
         padding-top: 2.25rem;
         padding-bottom: 1.75rem;
     }
 
     .projects[data-role='owner'] {
-        --ask-height: 5rem;
+        --ask-height: 3.5rem;
     }
 
     .projects h1 {
@@ -127,6 +127,11 @@
 
     .projects .ask-field {
         width: 100%;
+    }
+
+    /* A typed text keeps its size, so iOS does not zoom. Only the example gives way, to fit in one line. */
+    .projects .ask-field input::placeholder {
+        font-size: min(1rem, calc((100vw - var(--side) * 2 - 7.75rem) / 14.6));
     }
 
     .projects-other {

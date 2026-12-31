@@ -71,7 +71,6 @@ export function HomeScreen({ role, person, maestro, accent, briefing, now }: Hom
             </div>
             <DayLine day={day} now={now} maestroName={maestro.name} />
             <AskField
-                variant="bar"
                 label={t(`home.ask.${role}.label`, { maestro: maestro.name })}
                 placeholder={t(`home.ask.${role}.label`, { maestro: maestro.name })}
                 shortPlaceholder={t(`home.ask.${role}.short`)}

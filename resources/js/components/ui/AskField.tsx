@@ -4,8 +4,6 @@ import { Button } from '@/components/ui/Button';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
 interface AskFieldProps {
-    /** `bar` is the line at the foot of a screen. `hero` is what the screen is about. */
-    variant: 'bar' | 'hero';
     label: string;
     placeholder: string;
     /** A phone has room for less. */
@@ -18,21 +16,18 @@ interface AskFieldProps {
 }
 
 /** Where the person says something in their own words, typed or spoken. The text is never cleared here. */
-export function AskField({ variant, label, placeholder, shortPlaceholder, onSend, onVoice, onType }: AskFieldProps) {
+export function AskField({ label, placeholder, shortPlaceholder, onSend, onVoice, onType }: AskFieldProps) {
     const { t } = useTranslation();
     const phone = useMediaQuery('(max-width: 767px)');
 
     return (
         <form
             className="ask-field"
-            data-variant={variant}
             onSubmit={(event) => {
                 event.preventDefault();
                 onSend((event.currentTarget.elements.namedItem('message') as HTMLInputElement).value);
             }}
         >
-            {/* The caret of a field not yet in use. */}
-            {variant === 'hero' && <span aria-hidden className="ask-field-caret" />}
             <input
                 type="text"
                 name="message"
