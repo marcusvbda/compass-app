@@ -1,9 +1,10 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-/** Asks before a visit, or a closed tab, throws away what was not saved. */
+/** Asks before a visit, a closed tab, or another action throws away what was not saved. */
 export function useLeaveGuard(dirty: boolean) {
-    const [leaving, setLeaving] = useState<string | null>(null);
+    /** What was asked for, until the person answers. */
+    const [leaving, setLeaving] = useState<{ proceed: () => void } | null>(null);
     const allowed = useRef(false);
 
     useEffect(() => {
@@ -18,7 +19,7 @@ export function useLeaveGuard(dirty: boolean) {
             if (allowed.current || method !== 'get' || url.pathname === window.location.pathname) {
                 return undefined;
             }
-            setLeaving(url.href);
+            setLeaving({ proceed: () => router.visit(url.href) });
 
             return false;
         });
@@ -36,8 +37,20 @@ export function useLeaveGuard(dirty: boolean) {
             if (leaving) {
                 allowed.current = true;
                 setLeaving(null);
-                router.visit(leaving);
+                leaving.proceed();
             }
+        },
+        /** Runs an action that ends in leaving, once there is nothing to lose. */
+        confirm: (proceed: () => void) => {
+            if (dirty) {
+                setLeaving({ proceed });
+            } else {
+                proceed();
+            }
+        },
+        /** Asks again, after leaving failed. */
+        rearm: () => {
+            allowed.current = false;
         },
     };
 }

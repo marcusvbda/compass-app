@@ -8,17 +8,35 @@ How to run the application outside a developer's machine. The deploy target is n
 | --- | --- | --- |
 | Web | `./app serve` | `/up` for liveness, `/ready` also checks the database |
 | Worker | `./app queue:work --queue=broadcasts,mail,default --sleep=1` | Restart it on every release. Without it no email leaves and no live update is sent |
-| WebSocket | Managed, not on this host | See [Live updates](#live-updates) |
+| WebSocket | `./app reverb:start` | One process only. See [Live updates](#live-updates) |
 
-Build with `npm run build`, then `go build -o app .`. Ship the binary with the `public/` directory.
+Build with `npm run build`, then `go build -o app .`. Ship the binary with the `public/` directory. Or run them all as [containers](#containers).
+
+## Containers
+
+`compose.production.yaml` runs every process from one image: `migrate`, which finishes before the others start, `web`, `worker`, and `reverb`. The database is not in it: `DATABASE_URL` names one that is backed up.
+
+1. Write `.env.production` beside it, from the table in [Environment](#environment). Git ignores the file.
+2. Start:
+
+```sh
+docker compose -f compose.production.yaml --env-file .env.production up -d --build --wait
+```
+
+- The ports are published on `127.0.0.1` only: `8000` for the application and `8080` for the WebSocket server. A [proxy](#proxy) on the host faces the internet.
+- Leave `REVERB_HOST`, `REVERB_PORT`, and `REVERB_SCHEME` out of `.env.production`, although `.env.example` has them. Without them the application publishes to the `reverb` container, inside the network.
+- Uploads live in the `storage` volume, which `web` and `worker` share. Back it up with the database.
+- Never scale `reverb`.
 
 ## Release
 
 1. Back up the database.
 2. Build.
 3. Run `./app migrate --force`. Migrations are forward-only and only add, so the previous build keeps working.
-4. Replace the web process, then the worker.
+4. Replace the web process, then the worker, then the WebSocket server. Browsers reconnect by themselves.
 5. Check `/ready`, sign in, and request a password link to an address you own.
+
+With containers, the command that starts them does steps 2 to 4.
 
 To roll back, redeploy the previous build. Do not undo migrations.
 
@@ -39,8 +57,12 @@ Start from `.env.example`. In production these differ:
 | `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO` | Addresses on the verified domain |
 | `RESEND_API_KEY` | A sending-only key of this environment |
 | `BROADCAST_CONNECTION` | `reverb`, or `log` to run without live updates |
-| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT` | From the WebSocket service |
-| `REVERB_SCHEME` | `https` |
+| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | Values of your own, long and random. The secret signs every subscription |
+| `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` | Where the application publishes. Without containers, `127.0.0.1`, `8080`, and `http` |
+| `REVERB_APP_ALLOWED_ORIGINS` | The application's host name, such as `app.example.com`, without `https://` |
+| `REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM` | `none`: no browser publishes. The containers already set it |
+| `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME` | Where browsers connect, read **at build time**: the application's host name, `443`, and `https` |
+| `VITE_REVERB_APP_KEY` | The same as `REVERB_APP_KEY`, at build time. The containers copy it |
 
 `SEED_*` values do not belong in production.
 
@@ -65,7 +87,13 @@ app.example.com {
 			request>headers delete
 		}
 	}
-	reverse_proxy 127.0.0.1:8000
+	# Browsers' sockets. The publishing API, /apps, stays inside.
+	handle /app/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
 }
 ```
 
@@ -73,11 +101,31 @@ Request a reset link and open it, then read the proxy's log and confirm that nei
 
 ## Live updates
 
-The `reverb:start` server that ships with the framework is for development only. In production, use managed Reverb on Laravel Cloud, or another service that speaks the Pusher protocol.
+The WebSocket server is the framework's own, `reverb:start`. [ADR 0004](adr/0004-reverb-in-production.md) says why, and what a single process means.
 
-The browser reads `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, and `VITE_REVERB_SCHEME` **at build time**, so set them before `npm run build`. The application secret never gets a `VITE_` name.
+Browsers reach it through the proxy, on the application's own host name, at `/app/*`. The addresses they use are written into the bundle, so changing a `VITE_REVERB_*` value takes a new build. The application secret never gets a `VITE_` name.
 
-Without the service the application still works: the screen that follows a new workspace moves on by itself after ten seconds, and reloading a page shows the current state.
+To check it, open a screen of the settings and look for a `101` answer to `wss://<host>/app/<key>`. `http://127.0.0.1:8080/up` answers while the process runs.
+
+If it stops being enough, take another service that speaks the Pusher protocol: set `REVERB_*` and `VITE_REVERB_*` to it, build, and stop `reverb`. No code changes.
+
+Without the server the application still works: the screen that follows a new workspace moves on by itself after ten seconds, and reloading a page shows the current state. Someone removed from a team is refused by the server at once either way; only their open screen waits for the next click.
+
+## Workspaces and people
+
+- A person can own one workspace. The limit is `workspaces.MaxOwned`: raising it takes a new build and no migration. The database does not hold the limit.
+- A person can belong to any number of other people's workspaces, and changes between them in the settings.
+- The owner removes someone in the settings of the team. It ends their place in that workspace only: the account and their other workspaces stay. To bring them back, invite them again.
+- An invitation is not sent again: revoke it and invite the person once more.
+
+Every removal is in the audit trail:
+
+```sql
+select created_at, actor_user_id, subject_user_id, ip
+from audit_events
+where workspace_id = <id> and action = 'member.removed'
+order by created_at desc, id desc;
+```
 
 ## Email
 

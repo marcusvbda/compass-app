@@ -39,3 +39,33 @@ func NotifySetup(ctx context.Context, workspaceID int64) {
 		slog.WarnContext(ctx, "setup change not broadcast", "workspace_id", workspaceID, "error", err)
 	}
 }
+
+// MemberChannel is the private channel of one person's place in a workspace.
+// Its route pattern is in routes/channels.go.
+func MemberChannel(workspaceID, userID int64) string {
+	return "workspaces." + strconv.FormatInt(workspaceID, 10) + ".members." + strconv.FormatInt(userID, 10)
+}
+
+// MembershipEnded tells the open pages of a removed person to leave the
+// workspace. The server refuses them already.
+type MembershipEnded struct {
+	WorkspaceID int64 `json:"workspace_id"`
+	UserID      int64 `json:"-"`
+}
+
+// BroadcastOn implements [broadcast.ShouldBroadcast].
+func (e MembershipEnded) BroadcastOn() []broadcast.Channel {
+	return []broadcast.Channel{broadcast.Private(MemberChannel(e.WorkspaceID, e.UserID))}
+}
+
+// BroadcastQueue puts these ahead of the emails in the worker's order.
+func (MembershipEnded) BroadcastQueue() (connection, queue string) {
+	return "", "broadcasts"
+}
+
+// notifyMembershipEnded only logs a failure: the person is out either way.
+func notifyMembershipEnded(ctx context.Context, workspaceID, userID int64) {
+	if err := event.Dispatch(ctx, MembershipEnded{WorkspaceID: workspaceID, UserID: userID}); err != nil {
+		slog.WarnContext(ctx, "removal not broadcast", "workspace_id", workspaceID, "error", err)
+	}
+}

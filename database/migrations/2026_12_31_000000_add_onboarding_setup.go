@@ -22,8 +22,6 @@ func addOnboardingSetup(ctx context.Context) error {
 		"alter table workspace_members add column position varchar(80)",
 		"alter table workspace_members add column responsibilities text",
 		"alter table workspace_members add constraint workspace_members_responsibilities_check check (char_length(responsibilities) <= 2000)",
-		// One workspace per person, for now. Lifting it is dropping this index.
-		"create unique index workspace_members_user_unique on workspace_members (user_id)",
 	}
 	for _, statement := range statements {
 		if _, err := db.Exec(ctx, statement); err != nil {

@@ -1,4 +1,4 @@
-// Package onboarding serves the first-workspace wizard.
+// Package onboarding serves the wizard that creates a workspace.
 package onboarding
 
 import (
@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/lang"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -25,6 +26,7 @@ import (
 type form struct {
 	forms.Workspace
 	forms.Maestro
+	CreationKey string          `json:"creation_key"`
 	Autonomy    string          `json:"autonomy"`
 	Visibility  string          `json:"visibility"`
 	Invitations []forms.Invitee `json:"invitations"`
@@ -34,6 +36,7 @@ type form struct {
 func (f *form) Rules() validation.Rules {
 	fields := append(f.Workspace.Fields(), f.Maestro.Fields()...)
 	fields = append(fields,
+		rule.Field(&f.CreationKey, rule.Required, rule.UUID),
 		rule.Field(&f.Autonomy, forms.AutonomyRules()...),
 		rule.Field(&f.Visibility, rule.Required, rule.In("own", "all")),
 		rule.Field(&f.Invitations, rule.Max(invitations.MaxPeople)),
@@ -47,8 +50,12 @@ func (f *form) Rules() validation.Rules {
 func Show(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: lang.Get(r, "title.onboarding")})
 
-	// Only to say, on the team step, that one's own address is no invitation.
-	return inertia.Render("Onboarding", inertia.Props{"ownerEmail": models.CurrentUser(r).Email})
+	return inertia.Render("Onboarding", inertia.Props{
+		// Only to say, on the team step, that one's own address is no invitation.
+		"ownerEmail": models.CurrentUser(r).Email,
+		// Sent back with the answers, so that repeating them creates nothing new.
+		"creationKey": str.UUID(),
+	})
 }
 
 // Store saves every answer at once. A repeated request succeeds and saves
@@ -65,7 +72,7 @@ func Store(r *web.Request) *web.Response {
 
 	details := input.Workspace.Details()
 	details.TaskVisibility = models.TaskVisibility(input.Visibility)
-	answers := onboarding.Answers{Workspace: details, Maestro: settings, Autonomy: input.Autonomy}
+	answers := onboarding.Answers{Key: input.CreationKey, Workspace: details, Maestro: settings, Autonomy: input.Autonomy}
 	for _, invitee := range input.Invitations {
 		answers.People = append(answers.People, invitee.Person())
 	}
@@ -74,7 +81,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return failure(r, err)
 	}
-	r.Session().Put(workspaces.SessionKey, workspaceID)
+	workspaces.Enter(r, workspaceID)
 
 	return web.NoContent()
 }
@@ -95,8 +102,9 @@ func failure(r *web.Request, err error) *web.Response {
 		return web.Invalid("invitations", lang.Get(r, "team.full", "max", strconv.Itoa(invitations.MaxPeople)))
 	case errors.Is(err, maestros.ErrNoDrawing):
 		return web.Invalid("drawing", lang.Get(r, "onboarding.drawing"))
-	case errors.Is(err, workspaces.ErrAlreadyMember):
-		return web.Invalid("workspace_name", lang.Get(r, "onboarding.already_member"))
+	case errors.Is(err, workspaces.ErrOwnedLimit):
+		return web.Invalid("workspace_name",
+			lang.Choice(r, workspaces.MaxOwned, "onboarding.owned_limit", "onboarding.owned_limit"))
 	default:
 		return web.Fail(err)
 	}

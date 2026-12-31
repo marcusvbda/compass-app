@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import { checkAccessibility, emailedLink, heading, signIn, signOutButton, signUp, sql, test, watch } from './support';
+import { checkAccessibility, emailedLink, heading, settingsButton, signIn, signUp, sql, test, watch } from './support';
 
 const password = 'correct horse battery';
 
@@ -101,7 +101,7 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await checkAccessibility(page);
     // The wizard is behind: going back does not return to it.
     await page.getByRole('link', { name: 'Começar' }).click();
-    await page.getByRole('link', { name: 'Configurações' }).click();
+    await settingsButton(page).click();
     await heading(page, 'Seu workspace');
 
     for (const [section, title] of [
@@ -129,14 +129,14 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await joining.getByLabel('Senha', { exact: true }).fill(password);
     await joining.getByLabel('Confirme a senha').fill(password);
     await joining.getByRole('button', { name: 'Entrar no workspace' }).click();
-    await expect(signOutButton(joining)).toBeVisible();
+    await expect(settingsButton(joining)).toBeVisible();
     await expect(joining).toHaveURL('/');
 
     // The owner sees them in, live or on the next visit.
     await page.getByRole('navigation').getByRole('link', { name: 'Equipe' }).click();
     await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Bia Lima');
 
-    await joining.getByRole('link', { name: 'Configurações' }).click();
+    await settingsButton(joining).click();
     await heading(joining, 'Sua conta');
     await expect(joining.getByRole('navigation').getByRole('link')).toHaveCount(1);
     await theirs.close();

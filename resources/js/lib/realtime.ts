@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { echo as liveProps } from '@inertiajs/react/echo';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import type * as Client from '@/lib/echoClient';
 import { provideSocketId } from '@/lib/socket';
 
@@ -28,6 +28,21 @@ function load() {
     return loading;
 }
 
+const subscribe: Transport['subscribe'] = (channel, event, handler) => {
+    let stop: VoidFunction | undefined;
+    let left = false;
+    void load().then((loaded) => {
+        if (!left) {
+            stop = loaded.transport.subscribe(channel, event, handler);
+        }
+    });
+
+    return () => {
+        left = true;
+        stop?.();
+    };
+};
+
 /**
  * What Inertia needs to keep live props fresh. The WebSocket client is fetched
  * when the first page with a live prop subscribes.
@@ -37,20 +52,7 @@ export function configureRealtime() {
         return undefined;
     }
     const transport: Transport = {
-        subscribe(channel, event, handler) {
-            let stop: VoidFunction | undefined;
-            let left = false;
-            void load().then((loaded) => {
-                if (!left) {
-                    stop = loaded.transport.subscribe(channel, event, handler);
-                }
-            });
-
-            return () => {
-                left = true;
-                stop?.();
-            };
-        },
+        subscribe,
         // Lets Inertia refresh every live prop after a dropped connection returns.
         onStatusChange(callback) {
             status = callback;
@@ -80,4 +82,17 @@ export function useReloadOnSubscribe(channel: string, prop: string) {
             );
         }
     }, [channel, prop]);
+}
+
+/** Runs `handler` on an event of a private channel, and leaves it on unmount. */
+export function usePrivateEvent(channel: string | null, event: string, handler: () => void) {
+    const onEvent = useEffectEvent(handler);
+
+    useEffect(() => {
+        if (!channel || !available()) {
+            return undefined;
+        }
+
+        return subscribe({ type: 'private', name: channel }, event, () => onEvent());
+    }, [channel, event]);
 }

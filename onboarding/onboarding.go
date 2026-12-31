@@ -1,4 +1,4 @@
-// Package onboarding turns the wizard's answers into a first workspace.
+// Package onboarding turns the wizard's answers into a workspace.
 package onboarding
 
 import (
@@ -31,6 +31,8 @@ func NewService(inviter Inviter) *Service {
 
 // Answers is everything the wizard asked, already validated.
 type Answers struct {
+	// Key is the wizard's own, the same however many times it sends its answers.
+	Key       string
 	Workspace workspaces.Details
 	Maestro   maestros.Settings
 	Autonomy  string
@@ -40,8 +42,7 @@ type Answers struct {
 // Complete saves every answer in one transaction, or nothing.
 //
 // A repeated request, such as a retry after a lost answer, returns the workspace
-// already made. Someone who joined another person's workspace gets
-// [workspaces.ErrAlreadyMember].
+// already made. Someone who can own no more gets [workspaces.ErrOwnedLimit].
 func (s *Service) Complete(ctx context.Context, userID int64, answers Answers, origin audit.Origin) (int64, error) {
 	var workspaceID int64
 	var staged string
@@ -50,20 +51,17 @@ func (s *Service) Complete(ctx context.Context, userID int64, answers Answers, o
 		if err := workspaces.Lock(ctx, userID); err != nil {
 			return err
 		}
-		existing, err := workspaces.Find(ctx, userID, 0)
+		made, err := workspaces.CreatedWith(ctx, userID, answers.Key)
 		if err != nil {
 			return err
 		}
-		if existing != nil {
-			if existing.Role != models.RoleOwner {
-				return workspaces.ErrAlreadyMember
-			}
-			workspaceID = existing.WorkspaceID
+		if made != 0 {
+			workspaceID = made
 
 			return nil
 		}
 
-		workspace, err := workspaces.Create(ctx, userID, answers.Workspace)
+		workspace, err := workspaces.Create(ctx, userID, answers.Key, answers.Workspace)
 		if err != nil {
 			return err
 		}

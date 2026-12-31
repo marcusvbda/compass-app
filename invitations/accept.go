@@ -27,7 +27,7 @@ const (
 	StateAccept State = "accept"
 	// StateOtherAccount reports someone signed in with another address.
 	StateOtherAccount State = "other_account"
-	// StateMember reports someone who already belongs to a workspace.
+	// StateMember reports someone who is already in this workspace.
 	StateMember  State = "member"
 	StateExpired State = "expired"
 	StateUsed    State = "used"
@@ -97,11 +97,11 @@ func stateFor(ctx context.Context, invitation models.WorkspaceInvitation, viewer
 		if viewer.Email != invitation.Email {
 			return StateOtherAccount, nil
 		}
-		membership, err := workspaces.Find(ctx, viewer.ID, 0)
+		member, err := workspaces.Belongs(ctx, viewer.ID, invitation.WorkspaceID)
 		if err != nil {
 			return "", err
 		}
-		if membership != nil {
+		if member {
 			return StateMember, nil
 		}
 

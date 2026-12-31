@@ -55,6 +55,8 @@ Go tests need PostgreSQL and use numbered copies of the database named in `.env.
 
 `npm run test:e2e` starts the application and its worker on the database of `E2E_DATABASE_URL`, `trakt_e2e` by default, and **empties it**. It needs `psql` (or its path in `PSQL`) and `npx playwright install chromium firefox webkit`. It covers the journeys, fails on serious accessibility violations and Content Security Policy breaches, and checks that the authentication screens do not overflow sideways.
 
+CI also builds the image of `compose.production.yaml`, starts its processes, and checks them from outside with `tests/containers/smoke.mjs`.
+
 Run every check relevant to your change before handing off. If one cannot run, say so and why.
 
 ## Performance budgets

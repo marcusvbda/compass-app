@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, send } from '@/lib/http';
+import { providePageWorkspace } from '@/lib/pageWorkspace';
 import { stubFetch } from '../support/app';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -35,6 +36,17 @@ describe('send', () => {
             headers: { 'X-XSRF-TOKEN': 'rotated' },
             body: '{"email":"a@b.co"}',
         });
+    });
+
+    it('names the workspace of the page, and tells when the session has left it', async () => {
+        const fetch = stubFetch({});
+        providePageWorkspace(7);
+        await send('/settings/workspace', {}, 'PUT');
+        providePageWorkspace(undefined);
+
+        expect(fetch.mock.calls[0]?.[1]?.headers).toMatchObject({ 'X-Workspace-ID': '7' });
+        await expect(failure(409, { code: 'workspace_changed' })).resolves.toEqual({ kind: 'workspace-changed' });
+        await expect(failure(409)).resolves.toEqual({ kind: 'unexpected' });
     });
 
     it('returns the JSON of a successful answer', async () => {

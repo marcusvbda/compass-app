@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { lazy, Suspense, type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
@@ -27,10 +28,12 @@ import { useWizardSteps } from '@/features/onboarding/useWizardSteps';
 import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';
 import { inviteEmailSchema } from '@/features/team/schemas';
 import { defaultAccent, defaultEyeColor, useAccent } from '@/lib/accent';
+import { clearClientState } from '@/lib/clearClientState';
 import type { ApiError } from '@/lib/http';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import { visit } from '@/lib/visit';
+import type { SharedProps } from '@/types/page';
 
 // Not part of the first load: each step after the first comes in a file of its own.
 const loadMaestroStep = () => import('@/features/onboarding/MaestroStep');
@@ -45,7 +48,16 @@ const steps = ['workspace', 'maestro', 'autonomy', 'team'] as const;
 /** What the maestro comments on in the first step: the last thing answered. */
 type Topic = 'name' | 'color' | 'about';
 
-export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
+interface OnboardingProps {
+    ownerEmail: string;
+    /** Names this creation, so that sending the answers again makes no other workspace. */
+    creationKey: string;
+}
+
+export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps) {
+    // Someone who works in another person's workspace, creating their own.
+    const { workspace: current } = usePage<SharedProps & Record<string, unknown>>().props;
+    const client = useQueryClient();
     const { t } = useTranslation();
     const formId = useId();
     const phone = useMediaQuery('(max-width: 767px)');
@@ -173,6 +185,7 @@ export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
             {
                 ...workspaceBody(about.data),
                 ...maestroBody(character.data),
+                creation_key: creationKey,
                 autonomy,
                 visibility: answers.visibility,
                 invitations: answers.invitations,
@@ -180,6 +193,7 @@ export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
             {
                 onSuccess: async () => {
                     await wizard.finish();
+                    await clearClientState(client);
                     await visit('/onboarding/ready');
                 },
                 onError: showRefusal,
@@ -204,6 +218,11 @@ export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
         logout.mutate(undefined, { onError: wizard.rearm });
     };
 
+    const leave = () => {
+        wizard.release();
+        void visit('/');
+    };
+
     const advance = (form: { validate: (element: HTMLFormElement) => boolean }) => {
         return (event: SyntheticEvent<HTMLFormElement>) => {
             event.preventDefault();
@@ -221,11 +240,23 @@ export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
             <SetupFrame
                 navigation={<SetupStepper current={wizard.step} onSelect={creating ? undefined : wizard.back} />}
                 actions={
-                    <SignOutButton
-                        loading={logout.isPending && wizard.leaving === null}
-                        disabled={logout.isPending || create.isPending || create.isSuccess}
-                        onClick={() => !wizard.ask('signOut') && signOut()}
-                    />
+                    <>
+                        {current && (
+                            <Button
+                                variant="ghost"
+                                disabled={logout.isPending || create.isPending || create.isSuccess}
+                                onClick={() => !wizard.ask('workspace') && leave()}
+                            >
+                                <ArrowLeft aria-hidden className="size-4" />
+                                <span className="max-xl:sr-only">{t('settings.back')}</span>
+                            </Button>
+                        )}
+                        <SignOutButton
+                            loading={logout.isPending && wizard.leaving === null}
+                            disabled={logout.isPending || create.isPending || create.isSuccess}
+                            onClick={() => !wizard.ask('signOut') && signOut()}
+                        />
+                    </>
                 }
                 footer={
                     creating ? (
@@ -418,6 +449,8 @@ export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
                             onClick={() => {
                                 if (wizard.leaving === 'signOut') {
                                     signOut();
+                                } else if (wizard.leaving === 'workspace') {
+                                    leave();
                                 } else {
                                     wizard.exit(() => {
                                         workspace.reset();

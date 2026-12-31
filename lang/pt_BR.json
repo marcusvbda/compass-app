@@ -203,7 +203,11 @@
     "title.invitation": "Convite",
     "title.settings": "Configurações",
     "onboarding.drawing": "Não foi possível usar esse desenho. Envie um PNG de até 768 pixels.",
-    "onboarding.already_member": "Você já participa de um workspace.",
+    "onboarding.owned_limit": {
+        "one": "Você já tem o seu workspace. Por enquanto, cada pessoa pode ter :count.",
+        "many": "Você já tem :count workspaces seus, que é o limite por enquanto.",
+        "other": "Você já tem :count workspaces seus, que é o limite por enquanto."
+    },
     "team.full": "A equipe chegou ao limite de :max pessoas.",
     "team.own_email": "Esse é o seu e-mail. Convide outra pessoa.",
     "team.repeated": "Essa pessoa já está na equipe ou já foi convidada.",

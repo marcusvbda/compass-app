@@ -28,14 +28,25 @@ export function Head(_props: { title?: string }) {
     return null;
 }
 
+interface Workspace {
+    id: number;
+    name: string;
+    role: string;
+    accentColor?: string;
+}
+
 export const shared: {
     appName: string;
     auth: { user: { id: number; name: string } | null };
-    workspace: { id: number; name: string; role: string; accentColor?: string } | null;
+    workspace: Workspace | null;
+    workspaces: Workspace[];
+    canCreateWorkspace: boolean;
 } = {
     appName: 'Sample',
     auth: { user: null },
     workspace: null,
+    workspaces: [],
+    canCreateWorkspace: false,
 };
 
 /** Stands in for `@inertiajs/react`, which needs a running app. */

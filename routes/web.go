@@ -21,6 +21,7 @@ import (
 	"app/handlers/auth/registration"
 	"app/handlers/auth/session"
 	"app/handlers/auth/verification"
+	"app/handlers/currentworkspace"
 	"app/handlers/home"
 	"app/handlers/invitation"
 	"app/handlers/invitationacceptance"
@@ -56,15 +57,17 @@ func Web(route *routing.Router, _ *config.Config) {
 
 			settings(route)
 		})
-		route.Middleware(workspaces.WithoutWorkspace{}).Group(func(route *routing.Router) {
+		route.Middleware(workspaces.BelowOwnedLimit{}).Group(func(route *routing.Router) {
 			route.Get("/onboarding", onboarding.Show).Name(workspaces.OnboardingRoute)
 		})
-		// Not behind WithoutWorkspace: a repeated request finds the workspace its
+		// Not behind BelowOwnedLimit: a repeated request finds the workspace its
 		// first one made, and succeeds.
 		route.Post("/onboarding", onboarding.Store).Name("onboarding.store").
 			Middleware(middleware.ThrottlePerMinute(10).WithBucket("onboarding")).
 			// The maestro's own drawing travels in it.
 			Limits(web.Limits{Body: 4 << 20})
+
+		route.Put("/current-workspace", currentworkspace.Update).Name("workspaces.switch")
 	})
 
 	// Open to anyone with the link, signed in or not.
@@ -139,5 +142,6 @@ func settings(route *routing.Router) {
 		route.Delete("/settings/team/invitations/{invitation}", teaminvitation.Destroy).
 			Name("settings.invitations.destroy")
 		route.Put("/settings/team/members/{member}", member.Update).Name("settings.members.update")
+		route.Delete("/settings/team/members/{member}", member.Destroy).Name("settings.members.destroy")
 	})
 }

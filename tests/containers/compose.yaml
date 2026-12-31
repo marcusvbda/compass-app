@@ -1,0 +1,16 @@
+# Added to compose.production.yaml by the smoke test, which has no database host.
+services:
+    postgres:
+        image: postgres:17
+        environment:
+            POSTGRES_HOST_AUTH_METHOD: trust
+            POSTGRES_DB: trakt
+        healthcheck:
+            test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'trakt']
+            interval: 2s
+            timeout: 5s
+            retries: 30
+
+    migrate:
+        depends_on:
+            postgres: { condition: service_healthy }

@@ -4,8 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.laravel.com/db"
-	"go.laravel.com/model"
+	"go.laravel.com/mailtest"
 
 	"app/database/factories"
 	"app/models"
@@ -27,17 +26,32 @@ func TestAUserWithoutAWorkspaceIsSentToTheOnboarding(t *testing.T) {
 	client.AssertDatabaseEmpty("workspace_members")
 }
 
-func TestAnyMembershipOpensTheApplicationAndClosesTheOnboarding(t *testing.T) {
-	for _, role := range []models.Role{models.RoleOwner, models.RoleOperator} {
-		t.Run(string(role), func(t *testing.T) {
-			client := tests.New(t)
-			user, _ := member(t, client, role)
-			signedIn := client.ActingAs(&user)
-
-			signedIn.Get("/").AssertOK().AssertInertia("Home")
-			signedIn.WithoutRedirects().Get("/onboarding").AssertRedirectToRoute("home")
-		})
+func TestAnOwnerAtTheLimitFindsTheOnboardingClosed(t *testing.T) {
+	client := tests.New(t)
+	user := account(t, client)
+	for range workspaces.MaxOwned {
+		join(t, client, user, models.RoleOwner, client.Create(factories.Workspace))
 	}
+	signedIn := client.ActingAs(&user)
+
+	signedIn.Get("/").AssertOK().AssertInertia("Home").AssertProp("canCreateWorkspace", false)
+	signedIn.WithoutRedirects().Get("/onboarding").AssertRedirectToRoute("home")
+}
+
+func TestAGuestOpensTheApplicationAndMayCreateTheirOwnWorkspace(t *testing.T) {
+	client := tests.New(t)
+	guest, theirs := member(t, client, models.RoleOperator)
+	signedIn := client.ActingAs(&guest)
+
+	signedIn.Get("/").AssertOK().AssertInertia("Home").
+		AssertProp("workspace.id", theirs.ID).AssertProp("canCreateWorkspace", true)
+	signedIn.Get("/onboarding").AssertOK().AssertInertia("Onboarding")
+	mailtest.New(client)
+	signedIn.PostJSON("/onboarding", answers(map[string]any{"invitations": []any{}})).AssertNoContent()
+
+	// They arrive in the new one, and keep the other.
+	signedIn.Get("/").AssertProp("workspace.name", "Acme").AssertProp("workspace.role", "owner").
+		AssertPropCount("workspaces", 2).AssertProp("canCreateWorkspace", workspaces.MaxOwned > 1)
 }
 
 func TestTheOnboardingNeedsAConfirmedUser(t *testing.T) {
@@ -48,26 +62,25 @@ func TestTheOnboardingNeedsAConfirmedUser(t *testing.T) {
 	client.ActingAs(&user).WithoutRedirects().Get("/onboarding").AssertRedirectToRoute("verification.notice")
 }
 
-func TestAUserBelongsToAtMostOneWorkspace(t *testing.T) {
-	for _, role := range []models.Role{models.RoleOwner, models.RoleOperator} {
-		t.Run(string(role), func(t *testing.T) {
-			client := tests.New(t)
-			user, _ := member(t, client, role)
-
-			_, err := workspaces.Create(client.Context(), user.ID, workspaces.Details{Name: "Another"})
-			if !errors.Is(err, workspaces.ErrAlreadyMember) {
-				t.Fatalf("error = %v, want the refusal of a second workspace", err)
-			}
-			client.AssertDatabaseCount("workspaces", 1)
-
-			// The database holds the rule too.
-			other := client.Create(factories.Workspace)
-			err = model.Create(client.Context(), &models.WorkspaceMember{
-				WorkspaceID: other.ID, UserID: user.ID, Role: role,
-			})
-			if !db.IsUniqueViolation(err) {
-				t.Fatalf("error = %v, want a unique violation", err)
-			}
-		})
+func TestOnlyOwnedWorkspacesCountForTheLimit(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	user := account(t, client)
+	for range workspaces.MaxOwned + 1 {
+		join(t, client, user, models.RoleOperator, client.Create(factories.Workspace))
 	}
+
+	for range workspaces.MaxOwned {
+		if _, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "Mine"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "One too many"})
+	if !errors.Is(err, workspaces.ErrOwnedLimit) {
+		t.Fatalf("error = %v, want the refusal of another workspace", err)
+	}
+	client.AssertDatabaseCount("workspaces", 2*workspaces.MaxOwned+1)
+
+	// The limit is the domain's alone: raising it needs no migration.
+	join(t, client, user, models.RoleOwner, client.Create(factories.Workspace))
 }

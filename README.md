@@ -62,7 +62,7 @@ npm run test:e2e
 
 ## Running it elsewhere
 
-See the [runbook](docs/runbook.md).
+See the [runbook](docs/runbook.md). `compose.production.yaml` runs the web server, the worker, and the WebSocket server.
 
 ## Standards
 

@@ -22,6 +22,7 @@ Security is a product and engineering requirement from the first commit, not a f
 ## Tenant isolation
 
 - The tenant comes from the session and a membership validated on the server. An identifier sent by the client is only a request, to be checked against that membership.
+- A membership is read on every request, so removing someone takes effect on their next one. Do not cache it.
 - Return `404`, not `403`, when revealing that another tenant's record exists would leak information.
 - A background job carries its tenant explicitly and scopes every query with it. There is no session to fall back on.
 

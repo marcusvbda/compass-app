@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { configureRealtime, useReloadOnSubscribe } from '@/lib/realtime';
+import { configureRealtime, usePrivateEvent, useReloadOnSubscribe } from '@/lib/realtime';
 import { socketId } from '@/lib/socket';
 import { reload } from '../support/inertia';
 
@@ -66,6 +66,35 @@ describe('realtime', () => {
         renderHook(() => useReloadOnSubscribe(channel.name, 'setup'));
 
         await waitFor(() => expect(reload).toHaveBeenCalledWith({ only: ['setup'] }));
+        expect(library.subscribe).not.toHaveBeenCalled();
+    });
+
+    it('runs a handler on a private event, and leaves the channel with the screen', async () => {
+        vi.stubEnv('VITE_REVERB_APP_KEY', 'key');
+        const stop = vi.fn();
+        library.subscribe.mockReturnValueOnce(stop);
+        const handler = vi.fn();
+
+        const { unmount } = renderHook(() => usePrivateEvent('workspaces.1.members.2', 'MembershipEnded', handler));
+
+        await waitFor(() =>
+            expect(library.subscribe).toHaveBeenCalledWith(
+                { type: 'private', name: 'workspaces.1.members.2' },
+                'MembershipEnded',
+                expect.any(Function),
+            ),
+        );
+        (library.subscribe.mock.calls as unknown as [unknown, unknown, () => void][])[0]?.[2]();
+        expect(handler).toHaveBeenCalledTimes(1);
+        unmount();
+        expect(stop).toHaveBeenCalled();
+    });
+
+    it('listens to nothing without a channel', () => {
+        vi.stubEnv('VITE_REVERB_APP_KEY', 'key');
+
+        renderHook(() => usePrivateEvent(null, 'MembershipEnded', vi.fn()));
+
         expect(library.subscribe).not.toHaveBeenCalled();
     });
 });

@@ -183,7 +183,9 @@
         "throttled_other": "Muitas tentativas. Tente novamente em {{count}} segundos.",
         "expired": "Sua sessão expirou. Recarregue a página para continuar.",
         "reload": "Recarregar página",
-        "unexpected": "Não foi possível concluir. Verifique sua conexão e tente novamente."
+        "unexpected": "Não foi possível concluir. Verifique sua conexão e tente novamente.",
+        "workspaceChanged": "Você mudou de workspace em outra aba, então nada foi alterado aqui.",
+        "openWorkspace": "Ir para o workspace atual"
     },
     "validation": {
         "name": {
@@ -519,9 +521,9 @@
             "submit": "Sair e continuar"
         },
         "member": {
-            "title": "Você já tem um workspace",
-            "description": "Por enquanto cada pessoa participa de um só, por isso não dá para entrar em {{workspace}}.",
-            "submit": "Ir para o meu workspace"
+            "title": "Você já está em {{workspace}}",
+            "description": "Não é preciso aceitar este convite de novo.",
+            "submit": "Continuar"
         },
         "expired": {
             "title": "Este convite expirou",
@@ -599,7 +601,15 @@
                 "confirm": "Revogar",
                 "cancel": "Manter convite"
             },
-            "invited": "Convite criado. O e-mail está a caminho."
+            "invited": "Convite criado. O e-mail está a caminho.",
+            "remove": "Remover {{name}} da equipe",
+            "removed": "{{name}} saiu da equipe.",
+            "removeDialog": {
+                "title": "Remover {{name}}?",
+                "description": "{{name}} perde o acesso a {{workspace}} agora mesmo. A conta e os outros workspaces dessa pessoa continuam como estão.",
+                "confirm": "Remover da equipe",
+                "cancel": "Manter na equipe"
+            }
         },
         "account": {
             "title": "Sua conta",
@@ -613,5 +623,12 @@
             "savePassword": "Alterar senha",
             "passwordSaved": "Senha alterada. Encerramos as outras sessões."
         }
+    },
+    "workspaces": {
+        "label": "Seus workspaces",
+        "current": "Workspace {{name}}. Trocar de workspace",
+        "owner": "Criado por você",
+        "guest": "Você participa como convidado",
+        "create": "Criar meu workspace"
     }
 }

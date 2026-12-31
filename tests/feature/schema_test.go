@@ -100,6 +100,17 @@ func TestTheDatabaseRefusesInvalidMemberships(t *testing.T) {
 	rejects(t, ctx, "workspaces_name_check", func(ctx context.Context) error {
 		return model.Create(ctx, &models.Workspace{Name: " "})
 	})
+	rejects(t, ctx, "workspaces_created_by_user_id_creation_key_unique", func(ctx context.Context) error {
+		key := anotherKey
+		for range 2 {
+			workspace := models.Workspace{Name: "Twice", CreatedByUserID: &owner.ID, CreationKey: &key}
+			if err := model.Create(ctx, &workspace); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
 	rejects(t, ctx, "workspace_members_workspace_id_user_id_unique", insertMember(first.ID, owner.ID, models.RoleOperator))
 	rejects(t, ctx, "workspace_members_owner_workspace_unique", insertMember(first.ID, other.ID, models.RoleOwner))
 	rejects(t, ctx, "workspace_members_role_check", insertMember(second.ID, other.ID, "admin"))
@@ -110,8 +121,10 @@ func TestTheDatabaseRefusesInvalidMemberships(t *testing.T) {
 		return err
 	})
 
-	// For now a person belongs to one workspace only, whatever the role.
-	rejects(t, ctx, "workspace_members_user_unique", insertMember(second.ID, owner.ID, models.RoleOperator))
+	// A person may belong to any number of workspaces.
+	if err := insertMember(second.ID, owner.ID, models.RoleOperator)(ctx); err != nil {
+		t.Fatal(err)
+	}
 
 	if _, err := db.Exec(ctx, "delete from workspaces where id = ?", first.ID); err != nil {
 		t.Fatal(err)
@@ -119,7 +132,7 @@ func TestTheDatabaseRefusesInvalidMemberships(t *testing.T) {
 	client.AssertDatabaseMissing("workspace_members", db.Values{"workspace_id": first.ID})
 }
 
-func TestOnePersonGetsOneWorkspaceConcurrently(t *testing.T) {
+func TestConcurrentRequestsCannotPassTheOwnedLimit(t *testing.T) {
 	// Real concurrency needs two connections, so these rows are committed and
 	// removed afterwards.
 	ctx := committing(t, tests.New(t))
@@ -139,10 +152,10 @@ func TestOnePersonGetsOneWorkspaceConcurrently(t *testing.T) {
 		}
 	})
 
-	results := make(chan error, 2)
+	results := make(chan error, workspaces.MaxOwned+1)
 	for range cap(results) {
 		go func() {
-			_, err := workspaces.Create(ctx, user.ID, workspaces.Details{Name: "Mine"})
+			_, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "Mine"})
 			results <- err
 		}()
 	}
@@ -152,15 +165,15 @@ func TestOnePersonGetsOneWorkspaceConcurrently(t *testing.T) {
 		switch err := <-results; {
 		case err == nil:
 			succeeded++
-		case errors.Is(err, workspaces.ErrAlreadyMember):
+		case errors.Is(err, workspaces.ErrOwnedLimit):
 			refused++
 		default:
 			t.Fatal(err)
 		}
 	}
 
-	if succeeded != 1 || refused != 1 {
-		t.Fatalf("expected one workspace and one refusal, got %d and %d", succeeded, refused)
+	if succeeded != workspaces.MaxOwned || refused != 1 {
+		t.Fatalf("expected %d created and one refusal, got %d and %d", workspaces.MaxOwned, succeeded, refused)
 	}
 }
 
