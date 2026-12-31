@@ -321,7 +321,8 @@ body:has(.navbar) [data-slot='toast-region'] {
 
 .sidebar-list::after {
     top: calc(var(--lit-size, 0px) * -0.35);
-    right: -1px;
+    /* Inside the sidebar: it scrolls, so anything past its edge is cut and brings a horizontal bar. */
+    right: 0;
     width: 1px;
     height: calc(var(--lit-size, 0px) * 1.7);
     transform: translateY(var(--lit-at, 0));

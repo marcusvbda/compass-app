@@ -245,6 +245,11 @@ for (const size of [
             await page.goto(`/settings/${section}`);
             await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
             await fits(`settings-${section}`);
+            // The sidebar scrolls up and down inside itself, and never sideways.
+            const places = page.locator('.sidebar');
+            expect(await places.evaluate((side) => side.scrollWidth - side.clientWidth), `sidebar of ${section}`).toBe(
+                0,
+            );
         }
     });
 }
