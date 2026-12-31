@@ -146,10 +146,10 @@ func (s *Service) sendVerification(ctx context.Context, user models.User) error 
 		return fmt.Errorf("replace confirmation link: %w", err)
 	}
 
-	token := newToken()
+	token := NewToken()
 	err = model.Create(ctx, &models.EmailVerificationToken{
 		UserID:    user.ID,
-		TokenHash: hashToken(token),
+		TokenHash: HashToken(token),
 		Email:     user.Email,
 		IssuedAt:  now,
 		ExpiresAt: now.Add(systemmail.VerificationLifetime),
@@ -224,7 +224,7 @@ func (s *Service) ConfirmEmail(ctx context.Context, token string, origin audit.O
 func inspect(ctx context.Context, token string) (models.EmailVerificationToken, models.User, LinkState, error) {
 	var user models.User
 
-	row, err := model.Query[models.EmailVerificationToken]().Where("token_hash", "=", hashToken(token)).First(ctx)
+	row, err := model.Query[models.EmailVerificationToken]().Where("token_hash", "=", HashToken(token)).First(ctx)
 	if db.IsNotFound(err) {
 		return row, user, LinkInvalid, nil
 	}

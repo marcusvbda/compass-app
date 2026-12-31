@@ -35,3 +35,8 @@
         border-radius: 4px;
     }
 }
+
+/* While a page takes its workspace's accent: see useAccent. */
+:root[data-accent-arriving] * {
+    transition: none !important;
+}

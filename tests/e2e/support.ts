@@ -27,7 +27,7 @@ export function watch(page: Page, problems: string[]) {
 }
 
 /** The newest link of one kind that was emailed to `email`, once the worker has sent it. */
-export async function emailedLink(email: string, kind: 'email/verify' | 'reset-password') {
+export async function emailedLink(email: string, kind: 'email/verify' | 'reset-password' | 'invitations') {
     const pattern = new RegExp(`${baseURL}/${kind}/[^\\s"\\\\]+`, 'g');
     const find = () =>
         readFileSync(logFile, 'utf8')
@@ -47,7 +47,7 @@ export function sql(statement: string) {
     execFileSync(psql, [databaseURL, '-v', 'ON_ERROR_STOP=1', '-qc', statement]);
 }
 
-/** Nothing creates a workspace from the screen yet, so a journey that needs a member writes one. */
+/** A journey that only needs a member writes one, instead of going through the onboarding. */
 export function giveWorkspace(email: string) {
     sql(
         `with created as (insert into workspaces (name, created_at, updated_at) values ('End to end', now(), now()) returning id) ` +

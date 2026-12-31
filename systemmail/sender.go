@@ -1,6 +1,6 @@
 // Package systemmail sends the application's own emails: the address
-// confirmation, the notice for an address that already has an account, and the
-// password reset.
+// confirmation, the notice for an address that already has an account, the
+// password reset, and the invitation into a workspace.
 //
 // No email greets the recipient by name. The name in a sign-up is chosen by
 // whoever fills the form, and the message goes to an address that may belong to
@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -28,6 +29,7 @@ const (
 	VerifyEmailPath    = "/email/verify/"
 	LoginPath          = "/login"
 	ForgotPasswordPath = "/forgot-password"
+	InvitationPath     = "/invitations/"
 )
 
 // Link lifetimes as the emails state them. The first is enforced by the
@@ -35,6 +37,7 @@ const (
 const (
 	VerificationLifetime  = 24 * time.Hour
 	PasswordResetLifetime = 60 * time.Minute
+	InvitationLifetime    = 7 * 24 * time.Hour
 )
 
 // The whole retry window stays inside the 24 hours for which the provider
@@ -42,6 +45,12 @@ const (
 const tries = 6
 
 var backoff = []time.Duration{10 * time.Second, time.Minute, 10 * time.Minute, 30 * time.Minute, time.Hour}
+
+// Policy is how often an email is tried, and how long to wait in between. A job
+// of a domain's own that sends one keeps to it.
+func Policy() (int, []time.Duration) {
+	return tries, slices.Clone(backoff)
+}
 
 // Sender queues the system emails.
 type Sender struct {
@@ -76,6 +85,12 @@ func (s *Sender) SendAccountExists(ctx context.Context, to models.User) error {
 // SendPasswordReset sends the reset link the framework generated.
 func (s *Sender) SendPasswordReset(ctx context.Context, to models.User, resetURL string) error {
 	return s.queue(ctx, "password_reset", to, PasswordResetEmail{URL: resetURL, ReplyTo: s.replyTo})
+}
+
+// Invitation builds the email that invites someone into a workspace. It is sent
+// by a job of the invitations, which records what happened.
+func (s *Sender) Invitation(token string) InvitationEmail {
+	return InvitationEmail{URL: s.baseURL + InvitationPath + url.PathEscape(token), ReplyTo: s.replyTo}
 }
 
 func (s *Sender) queue(ctx context.Context, kind string, to models.User, email mail.Mailable) error {

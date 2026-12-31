@@ -26,8 +26,35 @@ function Orbits({ color }: { color: string | undefined }) {
     return <canvas ref={ref} className="onboarding-orbits" width={orbitsSize} height={orbitsSize} />;
 }
 
+/** What the panel is about, which decides how the maestro listens. */
+export type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'team' | 'account';
+
+const moods = {
+    workspace: 'attentive',
+    maestro: 'relaxed',
+    autonomy: 'relaxed',
+    team: 'cheerful',
+    account: 'attentive',
+} as const;
+
+function Glow() {
+    return <div aria-hidden className="onboarding-glow" />;
+}
+
+/** The threads around the maestro. Place it inside `.onboarding-stage`. */
+export function Threads({ accent }: { accent: string }) {
+    return (
+        <>
+            <Glow />
+            <div aria-hidden className="onboarding-space">
+                <Orbits color={accentTokens(accent)['--art-thread']} />
+            </div>
+        </>
+    );
+}
+
 interface OnboardingStageProps {
-    step: 'workspace' | 'maestro';
+    step: StageStep;
     accent: string;
     maestro: MaestroValues;
     /** The eyes were dragged on the preview. */
@@ -52,10 +79,7 @@ export function OnboardingStage({ step, accent, maestro, onEyes, name, line }: O
 
     return (
         <div className="onboarding-stage" data-step={step}>
-            <div aria-hidden className="onboarding-glow" />
-            <div aria-hidden className="onboarding-space">
-                <Orbits color={accentTokens(accent)['--art-thread']} />
-            </div>
+            <Threads accent={accent} />
             {/* A new shape arrives with a small bounce. */}
             <m.div
                 key={maestro.shape}
@@ -69,7 +93,7 @@ export function OnboardingStage({ step, accent, maestro, onEyes, name, line }: O
             >
                 <MaestroCharacter
                     conducts={false}
-                    mood={step === 'workspace' ? 'attentive' : 'relaxed'}
+                    mood={moods[step]}
                     eyeColor={maestro.eyeColor}
                     {...drawing(maestro, maestro.shape)}
                 />

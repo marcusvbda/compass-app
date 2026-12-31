@@ -20,6 +20,14 @@ const (
 	AccountLoginBlockedUnverified = "account.login_blocked_unverified"
 	AccountPasswordReset          = "account.password_reset"
 	AccountLogout                 = "account.logout"
+	AccountUpdated                = "account.updated"
+	AccountPasswordChanged        = "account.password_changed"
+	WorkspaceCreated              = "workspace.created"
+	WorkspaceUpdated              = "workspace.updated"
+	InvitationCreated             = "invitation.created"
+	InvitationRevoked             = "invitation.revoked"
+	InvitationAccepted            = "invitation.accepted"
+	MemberUpdated                 = "member.updated"
 )
 
 // Origin is where an action came from.

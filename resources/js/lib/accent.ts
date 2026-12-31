@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { contrast, cssColor, lchToRgb, type Lch, type Rgb, toLch } from '@/lib/color';
 
 /** The theme's own accent: `--color-brand` in tokens.css. */
@@ -50,18 +50,30 @@ export function accentTokens(accent: string): Record<string, string> {
 
 /** Themes the whole page with an accent while the caller is mounted. */
 export function useAccent(accent: string | null | undefined) {
+    const mounted = useRef(false);
+
     // A layout effect: whatever paints from the tokens in a passive effect sees the new ones.
     useLayoutEffect(() => {
         const tokens = Object.entries(accentTokens(accent || defaultAccent));
-        const root = document.documentElement.style;
+        const root = document.documentElement;
+        // A page arriving must not fade in from the default orange: a chosen color may fade.
+        const arriving = !mounted.current;
+        mounted.current = true;
+        root.toggleAttribute('data-accent-arriving', arriving);
 
         for (const [name, value] of tokens) {
-            root.setProperty(name, value);
+            root.style.setProperty(name, value);
+        }
+        if (arriving) {
+            // Styles are computed now, while nothing may animate.
+            // A call, which a minifier cannot drop as it does an unused property read.
+            root.getBoundingClientRect();
+            root.removeAttribute('data-accent-arriving');
         }
 
         return () => {
             for (const [name] of tokens) {
-                root.removeProperty(name);
+                root.style.removeProperty(name);
             }
         };
     }, [accent]);

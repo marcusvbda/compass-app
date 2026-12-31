@@ -12,6 +12,11 @@ export const scenes = {
     waiting: { headline: 'auth.scenes.waiting.headline', lede: 'auth.scenes.waiting.lede', mood: 'attentive' },
     confirm: { headline: 'auth.scenes.confirm.headline', lede: 'auth.scenes.confirm.lede', mood: 'attentive' },
     confirmed: { headline: 'auth.scenes.confirmed.headline', lede: 'auth.scenes.confirmed.lede', mood: 'cheerful' },
+    invitation: {
+        headline: 'auth.scenes.invitation.headline',
+        lede: 'auth.scenes.invitation.lede',
+        mood: 'cheerful',
+    },
     expired: { headline: 'auth.scenes.expired.headline', lede: 'auth.scenes.expired.lede', mood: 'downcast' },
 } as const satisfies Record<string, { headline: string; lede: string; mood: Mood }>;
 
@@ -27,8 +32,17 @@ export function linkScene(state: LinkState): SceneName {
 }
 
 /** The scene of a page, from its component name and props. */
-export function sceneFor(page: string, props: { state?: LinkState; valid?: boolean }): SceneName {
+export function sceneFor(
+    page: string,
+    props: { state?: LinkState; valid?: boolean; offer?: { state: string } },
+): SceneName {
     switch (page) {
+        case 'Auth/Invitation':
+            if (props.offer?.state === 'used') {
+                return 'login';
+            }
+
+            return props.offer?.state === 'expired' || props.offer?.state === 'invalid' ? 'expired' : 'invitation';
         case 'Auth/Register':
             return 'register';
         case 'Auth/ForgotPassword':

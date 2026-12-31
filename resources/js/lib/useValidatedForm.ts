@@ -69,6 +69,9 @@ export function useValidatedForm<Values extends Record<string, unknown>, Parsed>
         setErrors((current) => ({ ...current, [field]: found[field] }));
     };
 
+    /** Shows errors found elsewhere, as by a server that was asked later. */
+    const fail = (found: Record<string, string>) => setErrors(found);
+
     const submit = (mutation: Submission<Parsed>) => (event: SyntheticEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (mutation.isPending) {
@@ -96,5 +99,5 @@ export function useValidatedForm<Values extends Record<string, unknown>, Parsed>
         });
     };
 
-    return { values, errors, set, reset, submit, validate, validateField };
+    return { values, errors, set, reset, fail, submit, validate, validateField };
 }

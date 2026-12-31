@@ -6,8 +6,8 @@ import (
 	"encoding/hex"
 )
 
-// newToken returns 256 random bits as text for a link.
-func newToken() string {
+// NewToken returns 256 random bits as text for a link.
+func NewToken() string {
 	var secret [32]byte
 	// Read never fails: it stops the program instead.
 	_, _ = rand.Read(secret[:])
@@ -15,9 +15,9 @@ func newToken() string {
 	return hex.EncodeToString(secret[:])
 }
 
-// hashToken is what the database keeps. A fast hash is enough for a token with
+// HashToken is what the database keeps. A fast hash is enough for a token with
 // 256 bits of entropy.
-func hashToken(token string) string {
+func HashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 
 	return hex.EncodeToString(sum[:])

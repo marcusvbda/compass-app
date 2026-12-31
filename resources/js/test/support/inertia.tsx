@@ -3,12 +3,25 @@ import { vi } from 'vitest';
 
 export const replace = vi.fn();
 
-export const visit = vi.fn((_url: string, options: { onSuccess: () => void; onFinish: () => void }) => {
-    options.onSuccess();
-    options.onFinish();
+export const visit = vi.fn((_url: string, options?: { onSuccess: () => void; onFinish: () => void }) => {
+    options?.onSuccess();
+    options?.onFinish();
 });
 
 export const setLayoutProps = vi.fn();
+
+export const reload = vi.fn((options?: { only?: string[]; onFinish?: () => void }) => options?.onFinish?.());
+
+/** What a visit is about to do, as the `before` listeners receive it. */
+type Before = (event: { detail: { visit: { url: URL; method: string } } }) => boolean | undefined;
+
+export const listeners = new Set<Before>();
+
+export const on = vi.fn((_event: string, listener: Before) => {
+    listeners.add(listener);
+
+    return () => void listeners.delete(listener);
+});
 
 /** The title a page asked for. */
 export function Head(_props: { title?: string }) {
@@ -27,7 +40,7 @@ export const shared: {
 
 /** Stands in for `@inertiajs/react`, which needs a running app. */
 export const inertia = {
-    router: { visit, replace },
+    router: { visit, replace, reload, on },
     setLayoutProps,
     Head,
     usePage: () => ({ props: shared }),

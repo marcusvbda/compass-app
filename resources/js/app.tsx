@@ -9,6 +9,7 @@ import { setNonce } from 'get-nonce';
 import { AppLayout } from '@/layouts/app/AppLayout';
 import { AuthLayout } from '@/layouts/auth/AuthLayout';
 import { queryClient } from '@/lib/queryClient';
+import { configureRealtime } from '@/lib/realtime';
 
 // The progress bar and the dialogs' scroll lock add style elements, which the policy only accepts with
 // the response's nonce.
@@ -20,14 +21,17 @@ if (nonce) {
 void createInertiaApp({
     serverHead: true,
     nonce,
+    live: configureRealtime(),
     // Kept mounted between the authentication pages, so the scene does not restart.
     layout: (name) => {
         if (name.startsWith('Auth/')) {
             return AuthLayout;
         }
 
-        // The onboarding frames itself, and themes itself with what is being chosen.
-        return name === 'Onboarding' || name === 'Error' ? undefined : AppLayout;
+        // The onboarding and the settings frame themselves, and theme themselves with what is being chosen.
+        const framesItself = name.startsWith('Onboarding') || name.startsWith('Settings/') || name === 'Error';
+
+        return framesItself ? undefined : AppLayout;
     },
     withApp: (app) => <QueryClientProvider client={queryClient}>{app}</QueryClientProvider>,
 });

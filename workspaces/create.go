@@ -11,32 +11,48 @@ import (
 	"app/models"
 )
 
-// MaxOwned is how many workspaces one person may own. Plans will decide this;
-// until then it is the same for everyone, and only [Create] reads it.
-const MaxOwned = 2
+// ErrAlreadyMember reports a user who already belongs to a workspace. For now a
+// person belongs to at most one, as owner or operator; the database enforces it.
+var ErrAlreadyMember = errors.New("the user already belongs to a workspace")
 
-// ErrOwnedLimit reports a user who already owns as many workspaces as allowed.
-var ErrOwnedLimit = errors.New("the user owns as many workspaces as allowed")
+// Details is what an owner decides about a workspace.
+type Details struct {
+	Name        string
+	AccentColor string
+	// About may be empty.
+	About          string
+	TaskVisibility models.TaskVisibility
+}
+
+// Lock holds the user's row until the transaction ends, so that two requests
+// cannot both give the user a workspace.
+func Lock(ctx context.Context, userID int64) error {
+	if _, err := model.Query[models.User]().Where("id", "=", userID).LockForUpdate().First(ctx); err != nil {
+		return fmt.Errorf("lock user: %w", err)
+	}
+
+	return nil
+}
 
 // Create makes a workspace and its owner membership together.
-func Create(ctx context.Context, ownerID int64, name string) (models.Workspace, error) {
-	workspace := models.Workspace{Name: name}
+func Create(ctx context.Context, ownerID int64, details Details) (models.Workspace, error) {
+	workspace := models.Workspace{
+		Name:           details.Name,
+		AccentColor:    details.AccentColor,
+		About:          optional(details.About),
+		TaskVisibility: details.TaskVisibility,
+	}
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {
-		// Holds the owner's row, so that two requests cannot both pass the count.
-		if _, err := model.Query[models.User]().Where("id", "=", ownerID).LockForUpdate().First(ctx); err != nil {
-			return fmt.Errorf("lock owner: %w", err)
+		if err := Lock(ctx, ownerID); err != nil {
+			return err
 		}
-
-		owned, err := model.Query[models.WorkspaceMember]().
-			Where("user_id", "=", ownerID).
-			Where("role", "=", models.RoleOwner).
-			Count(ctx)
+		existing, err := Find(ctx, ownerID, 0)
 		if err != nil {
-			return fmt.Errorf("count owned workspaces: %w", err)
+			return err
 		}
-		if owned >= MaxOwned {
-			return ErrOwnedLimit
+		if existing != nil {
+			return ErrAlreadyMember
 		}
 
 		if err := model.Create(ctx, &workspace); err != nil {
@@ -54,4 +70,12 @@ func Create(ctx context.Context, ownerID int64, name string) (models.Workspace, 
 	}
 
 	return workspace, nil
+}
+
+func optional(value string) *string {
+	if value == "" {
+		return nil
+	}
+
+	return &value
 }

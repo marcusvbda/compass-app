@@ -9,8 +9,10 @@ interface StepperProps {
     label: string;
     /** Such as "Step 1 of 5", for screens too narrow for the whole list. */
     position: string;
-    /** Returns to a finished step. */
-    onSelect: (index: number) => void;
+    /** Returns to a finished step. Without it, no step can be chosen. */
+    onSelect?: (index: number) => void;
+    /** Whether the current step is finished too, as on a success screen. */
+    complete?: boolean;
     className?: string;
 }
 
@@ -23,21 +25,27 @@ const states = {
     next: { item: 'text-subtle', mark: 'border-control-border' },
 };
 
-export function Stepper({ steps, current, label, position, onSelect, className }: StepperProps) {
+export function Stepper({ steps, current, label, position, onSelect, complete = false, className }: StepperProps) {
     return (
         <nav aria-label={label} className={cn('min-w-0', className)}>
             <ol className="hidden items-center text-[0.8125rem] md:flex">
                 {steps.map((step, index) => {
-                    const state = index < current ? 'done' : index === current ? 'current' : 'next';
-                    const Item = state === 'done' ? 'button' : 'span';
+                    const state =
+                        index < current || (complete && index === current)
+                            ? 'done'
+                            : index === current
+                              ? 'current'
+                              : 'next';
+                    const selectable = state === 'done' && onSelect !== undefined;
+                    const Item = selectable ? 'button' : 'span';
                     // Narrower screens name only the current step.
-                    const name = cn(state !== 'current' && 'max-xl:sr-only');
+                    const name = cn(index !== current && 'max-xl:sr-only');
 
                     return (
                         <li
                             key={step.id}
                             data-state={state}
-                            aria-current={state === 'current' ? 'step' : undefined}
+                            aria-current={index === current ? 'step' : undefined}
                             className={cn('flex items-center', states[state].item)}
                         >
                             {index > 0 && (
@@ -50,10 +58,10 @@ export function Stepper({ steps, current, label, position, onSelect, className }
                                 />
                             )}
                             <Item
-                                {...(state === 'done' && { type: 'button', onClick: () => onSelect(index) })}
+                                {...(selectable && { type: 'button', onClick: () => onSelect(index) })}
                                 className={cn(
                                     'flex min-h-11 items-center gap-2 rounded-lg',
-                                    state === 'done' && 'cursor-pointer hover:text-light',
+                                    selectable && 'cursor-pointer hover:text-light',
                                 )}
                             >
                                 <span

@@ -1,3 +1,6 @@
+import { socketId } from '@/lib/socket';
+import { xsrfToken } from '@/lib/xsrf';
+
 /** Why a request failed, in the terms a screen reacts to. */
 export type ApiFailure =
     | { kind: 'validation'; fields: Record<string, string> }
@@ -19,14 +22,6 @@ export class ApiError extends Error {
 interface ErrorBody {
     code?: string;
     errors?: Record<string, string[]>;
-}
-
-// Read on every request: the token changes on login and logout.
-function xsrfToken() {
-    const prefix = 'XSRF-TOKEN=';
-    const cookie = document.cookie.split('; ').find((entry) => entry.startsWith(prefix));
-
-    return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : '';
 }
 
 function failureOf(response: Response, body: ErrorBody): ApiFailure {
@@ -56,6 +51,8 @@ export async function send<Result = void>(
     body?: object,
     method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'POST',
 ): Promise<Result> {
+    // Lets the server leave this tab out of the events its own request causes.
+    const socket = socketId();
     let response: Response;
     try {
         response = await fetch(url, {
@@ -65,6 +62,7 @@ export async function send<Result = void>(
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
                 'X-XSRF-TOKEN': xsrfToken(),
+                ...(socket && { 'X-Socket-ID': socket }),
             },
             body: body && JSON.stringify(body),
         });
