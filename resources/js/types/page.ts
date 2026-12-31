@@ -9,7 +9,7 @@ export interface WorkspaceAccess {
 
 export interface SharedProps {
     appName: string;
-    auth: { user: { id: number; name: string } | null };
+    auth: { user: { id: number; name: string; avatarColor: string | null; avatarUrl: string | null } | null };
     /** The one in use. */
     workspace: WorkspaceAccess | null;
     /** Every one they can enter, the one in use included. */

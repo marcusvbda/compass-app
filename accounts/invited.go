@@ -65,16 +65,3 @@ func ClaimAccount(ctx context.Context, claim SignUp, origin audit.Origin) (model
 		Action: audit.AccountEmailConfirmed, Result: models.AuditSuccess, ActorUserID: user.ID, Origin: origin,
 	})
 }
-
-// Rename changes the name a person goes by.
-func Rename(ctx context.Context, userID int64, name string, origin audit.Origin) error {
-	return db.Transaction(ctx, func(ctx context.Context) error {
-		if _, err := model.Query[models.User]().Where("id", "=", userID).Update(ctx, db.Values{"name": name}); err != nil {
-			return fmt.Errorf("rename account: %w", err)
-		}
-
-		return audit.Record(ctx, audit.Event{
-			Action: audit.AccountUpdated, Result: models.AuditSuccess, ActorUserID: userID, Origin: origin,
-		})
-	})
-}

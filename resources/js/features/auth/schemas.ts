@@ -1,5 +1,6 @@
 import type { ParseKeys } from 'i18next';
 import * as z from 'zod/mini';
+import { twoLetters } from '@/lib/personName';
 
 // Limits equal to the server's: see the form structs in handlers/auth.
 export const limits = { name: 120, email: 254, passwordMin: 10, passwordMaxBytes: 72 };
@@ -23,9 +24,10 @@ const email = z.pipe(
     z.email(message('validation.email.format')),
 );
 
-const name = z.string().check(
+export const personName = z.string().check(
     z.trim(),
     z.minLength(1, message('validation.name.required')),
+    twoLetters,
     z.refine((value) => characters(value) <= limits.name, message('validation.name.max')),
 );
 
@@ -51,7 +53,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z
-    .object({ name, email, password: newPassword, password_confirmation: confirmation })
+    .object({ name: personName, email, password: newPassword, password_confirmation: confirmation })
     .check(z.refine(matching, mismatch));
 
 export const emailSchema = z.object({ email });
@@ -62,10 +64,8 @@ export const newPasswordSchema = z
 
 /** Someone joining through an invitation: the address comes with it. */
 export const joinSchema = z
-    .object({ name, password: newPassword, password_confirmation: confirmation })
+    .object({ name: personName, password: newPassword, password_confirmation: confirmation })
     .check(z.refine(matching, mismatch));
-
-export const nameSchema = z.object({ name });
 
 export const passwordChangeSchema = z
     .object({
@@ -76,7 +76,6 @@ export const passwordChangeSchema = z
     .check(z.refine(matching, mismatch));
 
 export type JoinValues = z.infer<typeof joinSchema>;
-export type NameValues = z.infer<typeof nameSchema>;
 export type PasswordChangeValues = z.infer<typeof passwordChangeSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;

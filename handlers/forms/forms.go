@@ -4,6 +4,9 @@
 package forms
 
 import (
+	"context"
+	"unicode"
+
 	"go.laravel.com/lang"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -16,6 +19,9 @@ import (
 
 // A color as the browser's picker writes it. It arrives in lowercase.
 const colorPattern = `^#[0-9a-f]{6}$`
+
+// Color is the rule of a color a person picks.
+var Color = rule.Regex(colorPattern)
 
 // Workspace is how a workspace looks and what is known about it.
 type Workspace struct {
@@ -116,10 +122,28 @@ func (f *Role) Fields() []validation.FieldRules {
 	}
 }
 
-// NameField is the rule of the name an invitation gives a person.
+// NameField is the rule of a person's name, wherever one is written. The
+// client's is in lib/personName.ts.
 func NameField(name *string) validation.FieldRules {
-	return rule.Field(name, rule.Required, rule.Max(120))
+	return rule.Field(name, rule.Required, rule.Max(120), twoLetters)
 }
+
+// A person without a photo is shown by two letters of their name. They are
+// counted here because what the database takes for a letter depends on its
+// collation.
+var twoLetters = rule.Func(func(ctx context.Context, field validation.Field) error {
+	letters := 0
+	for _, character := range field.String() {
+		if unicode.IsLetter(character) {
+			letters++
+		}
+	}
+	if letters < 2 {
+		return field.Fail(lang.Get(ctx, "validation.name_letters"))
+	}
+
+	return nil
+})
 
 // Invitee is someone to invite.
 type Invitee struct {
@@ -133,7 +157,7 @@ type Invitee struct {
 func (f *Invitee) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(254)),
-		rule.Field(&f.Name, rule.Required, rule.Max(120)),
+		NameField(&f.Name),
 		rule.Field(&f.Position, rule.Required, rule.Max(80)),
 		rule.Field(&f.Responsibilities, rule.Max(2000)),
 	)

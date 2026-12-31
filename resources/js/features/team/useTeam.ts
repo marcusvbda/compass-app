@@ -7,6 +7,8 @@ import { type ApiError, send } from '@/lib/http';
 export interface Member extends Person {
     id: number;
     role: string;
+    avatarColor: string | null;
+    avatarUrl: string | null;
 }
 
 /** Someone asked who has not joined. */

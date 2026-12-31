@@ -14,6 +14,7 @@ import (
 
 	"app/accounts"
 	"app/audit"
+	"app/handlers/forms"
 	"app/services"
 )
 
@@ -28,7 +29,7 @@ type form struct {
 // an account.
 func (f *form) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(120)),
+		forms.NameField(&f.Name),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(254)),
 		rule.Field(&f.Password, rule.Required, rule.Password, hash.Password, rule.Confirmed),
 	)

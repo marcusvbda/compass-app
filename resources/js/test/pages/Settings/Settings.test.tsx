@@ -25,7 +25,7 @@ const maestro: SavedMaestro = {
     hasDrawing: false,
 };
 
-const account = { name: 'Ana Prado', email: 'ana@example.com' };
+const account = { name: 'Ana Prado', email: 'ana@example.com', avatarColor: null, avatarUrl: null };
 
 const team: TeamData = {
     visibility: 'own',
@@ -37,6 +37,8 @@ const team: TeamData = {
             role: 'operator',
             position: 'Designer',
             responsibilities: '',
+            avatarColor: null,
+            avatarUrl: null,
         },
     ],
     invitations: [
@@ -194,10 +196,10 @@ describe('Settings', () => {
         const name = screen.getByRole('textbox', { name: 'Nome' });
         await user.clear(name);
         await user.type(name, 'Ana P.');
-        await user.click(screen.getByRole('button', { name: 'Salvar nome' }));
+        await user.click(screen.getByRole('button', { name: 'Salvar perfil' }));
 
-        await screen.findByText('Nome atualizado.');
-        expect(sentBody(fetch)).toEqual({ name: 'Ana P.' });
+        await screen.findByText('Perfil salvo.');
+        expect(sentBody(fetch)).toEqual({ name: 'Ana P.', avatar_color: null });
     });
 
     it('changes the password, and clears the fields', async () => {

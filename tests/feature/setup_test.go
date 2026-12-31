@@ -432,7 +432,7 @@ func TestAnOwnerChangesWhatAPersonDoes(t *testing.T) {
 	// Another owner reaches none of it.
 	outsider, _ := member(t, client, models.RoleOwner)
 	other := client.NewBrowser().ActingAs(&outsider)
-	other.PutJSON(pending, map[string]any{"name": "X", "position": "X"}).AssertNotFound()
+	other.PutJSON(pending, map[string]any{"name": "Xavier", "position": "X"}).AssertNotFound()
 	other.DeleteJSON(pending).AssertNotFound()
 
 	client.NewBrowser().PostJSON("/invitation-acceptances", map[string]any{

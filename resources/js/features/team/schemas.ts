@@ -1,5 +1,6 @@
 import type { ParseKeys } from 'i18next';
 import * as z from 'zod/mini';
+import { twoLetters } from '@/lib/personName';
 
 // Equal to the server's: see the form structs in handlers. `invitations` is how
 // many people a workspace's owner can have, invited or joined, until plans
@@ -55,7 +56,9 @@ export const roleSchema = z.object({
 });
 
 export const personSchema = z.object({
-    name: required(teamLimits.inviteeName, 'validation.inviteeName.required', 'validation.inviteeName.max'),
+    name: required(teamLimits.inviteeName, 'validation.inviteeName.required', 'validation.inviteeName.max').check(
+        twoLetters,
+    ),
     ...roleSchema.shape,
 });
 

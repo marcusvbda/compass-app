@@ -48,7 +48,8 @@ async function openMenu(user: ReturnType<typeof userEvent.setup>) {
     await user.click(trigger());
 }
 
-const show = () => renderPage(<Account account={{ name: 'Ana', email: 'ana@example.com' }} />);
+const show = () =>
+    renderPage(<Account account={{ name: 'Ana', email: 'ana@example.com', avatarColor: null, avatarUrl: null }} />);
 
 describe('WorkspaceSwitcher', () => {
     it('stays hidden while there is nowhere to go', () => {

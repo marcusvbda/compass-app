@@ -1,8 +1,8 @@
 import { Check, Plus } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import type { ComponentProps, CSSProperties } from 'react';
-import { ink, white } from '@/lib/accent';
-import { contrast, parseHex } from '@/lib/color';
+import { readsBetterInInk } from '@/lib/accent';
+import { parseHex } from '@/lib/color';
 import { cn } from '@/lib/cn';
 
 export interface ColorOption {
@@ -26,10 +26,7 @@ const swatch = (value: string) =>
     ({
         '--swatch': value,
         // Whichever of the two reads better on the color.
-        '--on-swatch':
-            contrast(parseHex(value), ink) > contrast(parseHex(value), white)
-                ? 'var(--color-ink)'
-                : 'var(--color-light)',
+        '--on-swatch': readsBetterInInk(parseHex(value)) ? 'var(--color-ink)' : 'var(--color-light)',
     }) as CSSProperties;
 
 const ring =

@@ -190,7 +190,8 @@
     "validation": {
         "name": {
             "required": "Informe seu nome.",
-            "max": "Use no máximo 120 caracteres."
+            "max": "Use no máximo 120 caracteres.",
+            "letters": "Use pelo menos 2 letras."
         },
         "email": {
             "required": "Informe seu e-mail.",
@@ -243,6 +244,11 @@
         },
         "responsibilities": {
             "max": "Use no máximo 2000 caracteres."
+        },
+        "photo": {
+            "type": "Use uma imagem JPEG, PNG ou WebP.",
+            "size": "A imagem passa de 5 MB.",
+            "invalid": "Não foi possível abrir essa imagem."
         }
     },
     "onboarding": {
@@ -342,9 +348,6 @@
                 "crop": {
                     "title": "Recorte a imagem",
                     "hint": "Arraste a imagem para enquadrar o mascote.",
-                    "zoom": "Zoom",
-                    "horizontal": "Horizontal",
-                    "vertical": "Vertical",
                     "confirm": "Recortar",
                     "back": "Voltar"
                 },
@@ -613,15 +616,41 @@
         },
         "account": {
             "title": "Sua conta",
-            "description": "Seu nome e sua senha. O e-mail é por onde você entra, por isso não muda.",
+            "description": "Como você aparece para o time, e sua senha. O e-mail é por onde você entra, por isso não muda.",
             "profile": "Perfil",
             "emailHint": "Não pode ser alterado.",
-            "saveName": "Salvar nome",
-            "nameSaved": "Nome atualizado.",
+            "saveProfile": "Salvar perfil",
+            "profileSaved": "Perfil salvo.",
             "password": "Senha",
             "currentPassword": "Senha atual",
             "savePassword": "Alterar senha",
-            "passwordSaved": "Senha alterada. Encerramos as outras sessões."
+            "passwordSaved": "Senha alterada. Encerramos as outras sessões.",
+            "photo": {
+                "label": "Foto",
+                "limit": "JPEG, PNG ou WebP, até 5 MB.",
+                "upload": "Enviar foto",
+                "replace": "Trocar foto",
+                "remove": "Remover foto",
+                "crop": {
+                    "title": "Recorte a foto",
+                    "hint": "Arraste a foto para enquadrar.",
+                    "confirm": "Usar foto",
+                    "cancel": "Cancelar"
+                }
+            },
+            "color": {
+                "label": "Cor",
+                "behindPhoto": "A cor aparece quando não há foto.",
+                "custom": "Outra cor",
+                "names": {
+                    "magenta": "Magenta",
+                    "blue": "Azul",
+                    "green": "Verde",
+                    "rust": "Ferrugem",
+                    "violet": "Violeta",
+                    "gold": "Dourado"
+                }
+            }
         }
     },
     "workspaces": {
@@ -630,5 +659,10 @@
         "owner": "Criado por você",
         "guest": "Você participa como convidado",
         "create": "Criar meu workspace"
+    },
+    "crop": {
+        "zoom": "Zoom",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical"
     }
 }

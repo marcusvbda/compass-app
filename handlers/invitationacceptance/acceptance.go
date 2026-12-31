@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/audit"
+	"app/handlers/forms"
 	"app/invitations"
 	"app/models"
 	"app/workspaces"
@@ -29,7 +30,7 @@ func (f *form) Rules(r *web.Request) (validation.Rules, error) {
 	fields := []validation.FieldRules{rule.Field(&f.Token, rule.Required, rule.Max(255))}
 	if models.CurrentUser(r) == nil {
 		fields = append(fields,
-			rule.Field(&f.Name, rule.Required, rule.Max(120)),
+			forms.NameField(&f.Name),
 			rule.Field(&f.Password, rule.Required, rule.Password, hash.Password, rule.Confirmed),
 		)
 	}
