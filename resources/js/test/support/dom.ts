@@ -15,4 +15,5 @@ export function stubBrowser({ reducedMotion = true, phone = false } = {}) {
         },
     );
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    HTMLImageElement.prototype.decode = () => Promise.resolve();
 }

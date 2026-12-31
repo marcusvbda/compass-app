@@ -17,7 +17,7 @@ import {
 } from '@/features/kanban/schemas';
 import { useKanbanForm } from '@/features/kanban/useKanbanForm';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
-import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
+import { type SavedMaestro, savedValues } from '@/features/maestro/savedMaestro';
 import { SettingsFrame } from '@/features/settings/SettingsFrame';
 import { defaultAccent, useAccent } from '@/lib/accent';
 import type { SharedProps } from '@/types/page';

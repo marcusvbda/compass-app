@@ -4,11 +4,14 @@ import { type ReactNode, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useLitLine } from '@/components/ui/useLitLine';
 
+/** A page of the bar, or something it does in place of opening one. */
+type NavbarItem = { label: string } & ({ href: string; current: boolean } | { onSelect: () => void });
+
 interface NavbarProps {
     brand: ReactNode;
     /** Beside the logo: where the person is working. */
     context?: ReactNode;
-    pages: { href: string; label: string; current: boolean }[];
+    pages: NavbarItem[];
     /** Names the navigation for assistive technology. */
     label: string;
     /** The button that shows the pages on a phone. */
@@ -20,7 +23,7 @@ interface NavbarProps {
 /** The bar of every signed-in screen. On a phone its pages are behind a button. */
 export function Navbar({ brand, context, pages, label, toggleLabel, end }: NavbarProps) {
     const list = useRef<HTMLUListElement>(null);
-    const current = pages.find((page) => page.current)?.href;
+    const current = pages.find((page) => 'href' in page && page.current)?.label;
     useLitLine(list, 'x', current);
     const [open, setOpen] = useState(false);
     const [shownFor, setShownFor] = useState(current);
@@ -57,14 +60,26 @@ export function Navbar({ brand, context, pages, label, toggleLabel, end }: Navba
             <nav id={id} aria-label={label} className="navbar-nav">
                 <ul ref={list}>
                     {pages.map((page) => (
-                        <li key={page.href}>
-                            <Link
-                                href={page.href}
-                                aria-current={page.current ? 'page' : undefined}
-                                onClick={() => setOpen(false)}
-                            >
-                                {page.label}
-                            </Link>
+                        <li key={page.label}>
+                            {'href' in page ? (
+                                <Link
+                                    href={page.href}
+                                    aria-current={page.current ? 'page' : undefined}
+                                    onClick={() => setOpen(false)}
+                                >
+                                    {page.label}
+                                </Link>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setOpen(false);
+                                        page.onSelect();
+                                    }}
+                                >
+                                    {page.label}
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>

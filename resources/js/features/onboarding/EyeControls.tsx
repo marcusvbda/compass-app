@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { EyePlacement } from '@/components/maestro/maestroRig';
 import { Slider } from '@/components/ui/Slider';
-import { eyeRange, movedEyes } from '@/features/onboarding/eyePlacement';
+import { eyeRange, movedEyes } from '@/features/maestro/eyePlacement';
 
 interface EyeControlsProps {
     eyes: EyePlacement;

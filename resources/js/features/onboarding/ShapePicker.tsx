@@ -3,7 +3,7 @@ import { RadioGroup } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
-import { drawing } from '@/features/onboarding/eyePlacement';
+import { drawing } from '@/features/maestro/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
 
 const builtIn = ['ball', 'blue', 'pink'] as const;

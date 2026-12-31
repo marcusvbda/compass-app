@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keepCreatedDrawing } from '@/features/onboarding/createdDrawing';
-import type { SavedMaestro } from '@/features/onboarding/savedMaestro';
+import type { SavedMaestro } from '@/features/maestro/savedMaestro';
 import type { MaestroValues } from '@/features/onboarding/schemas';
 import OnboardingReady, { type Setup } from '@/pages/OnboardingReady';
 import { renderPage } from '../support/app';

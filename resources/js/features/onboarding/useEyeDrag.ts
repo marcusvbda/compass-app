@@ -1,6 +1,6 @@
 import { type PointerEvent, useRef } from 'react';
 import { canvas, type EyePlacement } from '@/components/maestro/maestroRig';
-import { movedEyes } from '@/features/onboarding/eyePlacement';
+import { movedEyes } from '@/features/maestro/eyePlacement';
 
 /**
  * Drags the eyes over a character: a shortcut for what the sliders do with a keyboard.

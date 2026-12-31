@@ -6,7 +6,7 @@ import { RequestError } from '@/components/form/RequestError';
 import { ConfirmPopover } from '@/components/ui/ConfirmPopover';
 import { RemoveBadge } from '@/components/ui/RemoveBadge';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
-import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
+import { type SavedMaestro, savedValues } from '@/features/maestro/savedMaestro';
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
 import { InviteForm } from '@/features/team/InviteForm';
 import { PersonCard } from '@/features/team/PersonCard';

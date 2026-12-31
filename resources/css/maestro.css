@@ -127,3 +127,80 @@
     overflow: hidden;
     mask-size: 100% 100%;
 }
+
+/*
+ * The maestro standing in its rings, wherever it is shown. The screen gives the
+ * stage its size, and says how wide the character is (--w) and where it stands
+ * from the left (--x) and from the bottom (--y).
+ */
+.maestro-stage {
+    position: relative;
+    container-type: size;
+    pointer-events: none;
+}
+
+.maestro-stage > * {
+    position: absolute;
+}
+
+.maestro-stage-glow {
+    left: var(--x);
+    bottom: var(--y);
+    width: calc(var(--w) * 1.9);
+    aspect-ratio: 1.9;
+    transform: translate(-50%, 54%);
+    background: radial-gradient(
+        ellipse 50% 50%,
+        color-mix(in srgb, var(--art-floor) 66%, transparent),
+        color-mix(in srgb, var(--art-floor-deep) 34%, transparent) 42%,
+        transparent 72%
+    );
+}
+
+.maestro-stage-space {
+    inset: 0;
+    perspective: calc(var(--w) * 4);
+    perspective-origin: var(--x) calc(100% - var(--y));
+}
+
+/* Standing behind the maestro, except in the onboarding's first step, where they lie on the floor. */
+.maestro-stage-orbits {
+    position: absolute;
+    left: calc(var(--x) - var(--w) * 1.35);
+    top: calc(100% - var(--y) - var(--w) * 1.35);
+    width: calc(var(--w) * 2.7);
+    height: calc(var(--w) * 2.7);
+    color: var(--art-thread);
+    transform: rotateX(61deg);
+    transition: transform 1s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.maestro-stage:not([data-step='workspace']) .maestro-stage-orbits {
+    transform: translateY(calc(var(--w) * -0.36)) rotateX(0deg) scale(0.82);
+}
+
+.maestro-stage-character {
+    left: calc(var(--x) - var(--w) * 0.377);
+    bottom: calc(var(--y) - var(--w) * 0.03);
+    width: var(--w);
+}
+
+.maestro-stage-character .maestro {
+    width: 100%;
+}
+
+/* The eyes of a chosen drawing can be dragged, while the rest of the stage lets the pointer through. */
+.maestro-stage-character[data-adjustable] {
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.maestro-stage-character[data-adjustable]:active {
+    cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maestro-stage-orbits {
+        transition: none;
+    }
+}

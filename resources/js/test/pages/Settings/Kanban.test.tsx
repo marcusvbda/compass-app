@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SavedColumn } from '@/features/kanban/schemas';
-import type { SavedMaestro } from '@/features/onboarding/savedMaestro';
+import type { SavedMaestro } from '@/features/maestro/savedMaestro';
 import Kanban from '@/pages/Settings/Kanban';
 import { dismissToasts, findToast, pendingFetch, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';

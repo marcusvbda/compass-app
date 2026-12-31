@@ -723,6 +723,64 @@
         "home": "Início",
         "pages": "Páginas",
         "person": "Menu de {{name}}",
+        "projects": "Projetos",
+        "routines": "Rotinas",
         "toggle": "Abrir as páginas"
+    },
+    "home": {
+        "greeting": {
+            "morning": "Bom dia, {{name}}.",
+            "afternoon": "Boa tarde, {{name}}.",
+            "evening": "Boa noite, {{name}}."
+        },
+        "summary": {
+            "owner_one": "Uma coisa depende de você.",
+            "owner_many": "{{number}} coisas dependem de você.",
+            "owner_other": "{{number}} coisas dependem de você.",
+            "operator_one": "Você tem uma tarefa hoje.",
+            "operator_many": "Você tem {{number}} tarefas hoje.",
+            "operator_other": "Você tem {{number}} tarefas hoje.",
+            "clear": "Está tudo em dia."
+        },
+        "clearHint": "Quando algo precisar de você, eu aviso por aqui.",
+        "numbers": {
+            "2": "duas",
+            "3": "três",
+            "4": "quatro",
+            "5": "cinco",
+            "6": "seis",
+            "7": "sete",
+            "8": "oito",
+            "9": "nove",
+            "10": "dez"
+        },
+        "pending": {
+            "label": "O que precisa de você",
+            "viewPlan": "Ver o plano",
+            "postpone": "Agora não",
+            "start": "Começar",
+            "blocked": "Estou travado"
+        },
+        "day": {
+            "label": "Linha do dia",
+            "now": "Agora",
+            "you": "Você",
+            "done": "Feito"
+        },
+        "ask": {
+            "owner": {
+                "label": "Conte ao {{maestro}} o que você quer alcançar",
+                "short": "O que você quer alcançar?"
+            },
+            "operator": {
+                "label": "Conte ao {{maestro}} como está indo",
+                "short": "Como está indo?"
+            },
+            "voice": "Falar em vez de digitar",
+            "send": "Enviar"
+        }
+    },
+    "unfinished": {
+        "message": "Ainda não implementado"
     }
 }

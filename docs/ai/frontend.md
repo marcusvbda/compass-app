@@ -119,7 +119,7 @@ A page declares its layouts, outermost first. They stay mounted between pages th
 
 - Do not set a default layout in `app.tsx`: every layout named there is downloaded before any page, the sign-in included.
 - A new section with a sidebar gets a layout like `SettingsLayout`, which passes its places to `components/ui/Sidebar`, and a list like `settingsFrame`.
-- The bar lists only pages that exist.
+- The bar lists only pages that exist, or that the [registry of unfinished items](#what-is-not-implemented-yet) has.
 
 ## Components
 
@@ -148,6 +148,16 @@ Every important screen handles all of these:
 Say that something worked with `notify.success` from `lib/notify.ts`, once the screen shows the change. Do not add an inline success message. Errors stay on the screen, next to what failed. A screen that calls it may call `prepareToasts` first, because the toast's code loads on demand.
 
 `components/liquid-glass/` is third-party code. Read its `README.md` before touching it, and use it only through our own components and hooks.
+
+## What is not implemented yet
+
+Until the release, a control may be on the screen before it works, only through the registry in `resources/js/lib/unfinished.ts`. The registry is the list of what is left to do before the release.
+
+- Add an item with what it will have to do, in English, and call `useUnfinished()` with it when the control is used. It shows a neutral toast, never a success.
+- Data written by hand in place of the server's is an item too: wrap it in `standIn`, in a file apart from the components, in the shape the server will send.
+- Never lose what the person typed.
+- Remove the item together with the last place that uses it. A test fails on an item that nothing uses.
+- `npm run check:release` lists what is left. It is not part of CI, because it fails during the whole development: it is a step of the [release](../runbook.md#release).
 
 ## Responsiveness and accessibility
 

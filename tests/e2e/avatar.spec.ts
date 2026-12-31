@@ -7,7 +7,7 @@ import {
     heading,
     picture,
     section,
-    settingsButton,
+    openSettings,
     signIn,
     sql,
     test,
@@ -18,7 +18,7 @@ import {
 async function open(page: Page, account: { email: string; password: string }) {
     await page.goto('/login');
     await signIn(page, account);
-    await settingsButton(page).click();
+    await openSettings(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
@@ -86,6 +86,8 @@ test('a photo is sent, cut, saved, and seen by the team @cross-browser', async (
     );
     await page.getByRole('button', { name: 'Salvar perfil' }).click();
     expect((await removed).status()).toBe(204);
+    // The bar follows once the page has its new props. Reloading before that cuts their request short.
+    await expect(saved(page)).toHaveCount(0);
     await page.reload();
     await heading(page, 'Sua conta');
     await expect(saved(page)).toHaveCount(0);

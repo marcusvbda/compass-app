@@ -4,7 +4,7 @@ import {
     emailedLink,
     giveWorkspace,
     heading,
-    settingsButton,
+    atHome,
     signIn,
     signedIn,
     signOutButton,
@@ -115,7 +115,7 @@ test('lands on the page that asked for the sign-in', async ({ page }) => {
     await heading(page, 'Bem-vindo de volta');
     await signIn(page, owner);
 
-    await expect(settingsButton(page)).toBeVisible();
+    await atHome(page);
     await expect(page).toHaveURL('/');
 });
 

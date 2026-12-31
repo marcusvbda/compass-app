@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import { workspaceBody, workspaceFields } from '@/features/onboarding/requests';
-import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
+import { type SavedMaestro, savedValues } from '@/features/maestro/savedMaestro';
 import { type WorkspaceValues, workspaceSchema } from '@/features/onboarding/schemas';
 import { useWorkspaceLogo } from '@/features/onboarding/useWorkspaceLogo';
 import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';

@@ -12,6 +12,7 @@
         "types:check": "tsc --noEmit",
         "check": "vp check",
         "check:fix": "vp check --fix",
+        "check:release": "node scripts/check-release.mjs",
         "test": "vp test run",
         "test:coverage": "vp test run --coverage",
         "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"

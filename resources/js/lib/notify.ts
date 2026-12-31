@@ -48,4 +48,9 @@ export const notify = {
         const toasts = await prepareToasts();
         toasts?.toast.success(message);
     },
+    /** Neither good news nor bad. `message` is already translated. */
+    info: async (message: string) => {
+        const toasts = await prepareToasts();
+        toasts?.toast.info(message);
+    },
 };

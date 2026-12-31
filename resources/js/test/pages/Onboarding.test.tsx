@@ -158,7 +158,7 @@ describe('Onboarding', () => {
     it('changes only what the maestro says with the tone of voice', async () => {
         const user = await open();
         await toSecondStep(user);
-        const character = () => document.querySelector('.onboarding-character')!.innerHTML;
+        const character = () => document.querySelector('.maestro-stage-character')!.innerHTML;
         const before = character();
 
         for (const [tone, line] of [
@@ -175,7 +175,7 @@ describe('Onboarding', () => {
         const user = await open();
         await toSecondStep(user);
         const irises = () =>
-            [...document.querySelectorAll('.onboarding-character [data-part="pupil"]')].map((pupil) =>
+            [...document.querySelectorAll('.maestro-stage-character [data-part="pupil"]')].map((pupil) =>
                 pupil.getAttribute('data-color'),
             );
         const theme = document.documentElement.getAttribute('style');
@@ -186,7 +186,7 @@ describe('Onboarding', () => {
 
         expect(irises()).toEqual(['#2380f5', '#2380f5']);
         expect(document.documentElement.getAttribute('style')).toBe(theme);
-        expect(document.querySelectorAll('.onboarding-character canvas')).toHaveLength(2);
+        expect(document.querySelectorAll('.maestro-stage-character canvas')).toHaveLength(2);
     });
 
     it('returns through the stepper, and through the browser, without losing anything', async () => {
@@ -356,7 +356,7 @@ describe('Onboarding', () => {
         expect(screen.getByRole('slider', { name: 'Tamanho' })).toHaveAttribute('aria-valuenow', '105');
         // The eyelids take the drawing's color, and the irises the chosen one.
         const parts = (part: string) =>
-            [...document.querySelectorAll(`.onboarding-character [data-part="${part}"]`)].map((element) =>
+            [...document.querySelectorAll(`.maestro-stage-character [data-part="${part}"]`)].map((element) =>
                 element.getAttribute('data-color'),
             );
         expect(parts('lid')).toEqual(['#00a040', '#00a040']);
@@ -392,7 +392,7 @@ describe('Onboarding', () => {
         const user = await open();
         await toSecondStep(user);
         await user.click(screen.getByRole('radio', { name: 'Azulzinho' }));
-        const character = () => document.querySelector<HTMLElement>('.onboarding-character')!;
+        const character = () => document.querySelector<HTMLElement>('.maestro-stage-character')!;
         const horizontal = () => screen.getByRole('slider', { name: 'Horizontal' });
         const drag = (pointerType: string) => {
             fireEvent.pointerDown(character(), { pointerType, clientX: 10, clientY: 10 });

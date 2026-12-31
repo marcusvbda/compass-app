@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { AppLayout } from '@/layouts/app/AppLayout';
 import Account from '@/pages/Settings/Account';
 import Workspace from '@/pages/Settings/Workspace';
-import { pendingFetch, renderPage, stubFetch } from '../support/app';
+import { dismissToasts, findToast, pendingFetch, renderPage, stubFetch } from '../support/app';
 import { stubBrowser } from '../support/dom';
 import { renderSettings } from '../support/frame';
 import { listeners, shared, signedIn, visit } from '../support/inertia';
@@ -71,6 +71,27 @@ describe('the frame', () => {
         expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
         expect(current(pages())).toEqual(['Início']);
         expect(pages().map((link) => link.getAttribute('href'))).toEqual(['/', '/settings']);
+    });
+
+    it.each(['Projetos', 'Rotinas'])('says that %s is not there yet, and stays where it is', async (name) => {
+        const user = userEvent.setup();
+        renderSettings(<Account account={signedIn} />);
+        const toggle = screen.getByRole('button', { name: 'Abrir as páginas' });
+        await user.click(toggle);
+
+        await user.click(screen.getByRole('button', { name }));
+
+        expect(await findToast('Ainda não implementado')).toBeVisible();
+        expect(visit).not.toHaveBeenCalled();
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await dismissToasts();
+    });
+
+    it('keeps the pages in order', () => {
+        renderSettings(<Account account={signedIn} />);
+        const items = within(screen.getByRole('navigation', { name: 'Páginas' })).getAllByRole('listitem');
+
+        expect(items.map((item) => item.textContent)).toEqual(['Início', 'Projetos', 'Rotinas', 'Configurações']);
     });
 
     it('leads home from the logo', () => {
