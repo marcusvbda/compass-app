@@ -5,7 +5,7 @@ import { readsBetterInInk } from '@/lib/accent';
 import { parseHex } from '@/lib/color';
 import { cn } from '@/lib/cn';
 
-export interface ColorOption {
+interface ColorOption {
     value: string;
     label: string;
 }

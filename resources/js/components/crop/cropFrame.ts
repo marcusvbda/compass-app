@@ -9,7 +9,7 @@ export interface Frame {
  * Whether the square may hold the whole image, reaching past its edges, or
  * never leaves it.
  */
-export type Fit = 'contain' | 'cover';
+type Fit = 'contain' | 'cover';
 
 /** How the square sits on a chosen image: how close, and around which point of it. */
 export interface Crop {

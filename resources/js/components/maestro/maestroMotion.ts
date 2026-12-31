@@ -5,7 +5,7 @@
 import { canvas, eyes } from '@/components/maestro/maestroRig';
 
 /** How the character holds itself. Angles are degrees, added to the movement. */
-export interface Expression {
+interface Expression {
     /** How wide the conducting is, and how fast. 1 is the prototype's. */
     energy: number;
     tempo: number;
@@ -82,12 +82,12 @@ export function easeExpression(from: Expression, to: Expression, dt: number): Ex
     return next;
 }
 
-export interface Point {
+interface Point {
     x: number;
     y: number;
 }
 
-export interface MotionState {
+interface MotionState {
     /** Seconds since the character appeared, not counting pauses. */
     time: number;
     /** The conducting's phase, in radians. */

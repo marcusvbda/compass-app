@@ -17,11 +17,9 @@ import (
 	"app/workspaces"
 )
 
-// A color as the browser's picker writes it. It arrives in lowercase.
-const colorPattern = `^#[0-9a-f]{6}$`
-
-// Color is the rule of a color a person picks.
-var Color = rule.Regex(colorPattern)
+// Color is the rule of a color a person picks, as the browser's picker writes
+// it. It arrives in lowercase.
+var Color = rule.Regex(`^#[0-9a-f]{6}$`)
 
 // Workspace is how a workspace looks and what is known about it.
 type Workspace struct {
@@ -36,7 +34,7 @@ type Workspace struct {
 func (f *Workspace) Fields() []validation.FieldRules {
 	return []validation.FieldRules{
 		rule.Field(&f.WorkspaceName, rule.Required, rule.Min(2), rule.Max(120)),
-		rule.Field(&f.Color, rule.Required, rule.Regex(colorPattern)),
+		rule.Field(&f.Color, rule.Required, Color),
 		rule.Field(&f.About, rule.Max(2000)),
 		rule.Field(&f.LogoColor, Color),
 	}
@@ -81,9 +79,9 @@ func (f *Maestro) Fields() []validation.FieldRules {
 	return []validation.FieldRules{
 		rule.Field(&f.MaestroName, rule.Required, rule.Max(40)),
 		rule.Field(&f.Shape, rule.Required, rule.In("ball", "blue", "pink", maestros.ShapeOwn)),
-		rule.Field(&f.EyeColor, rule.Required, rule.Regex(colorPattern)),
+		rule.Field(&f.EyeColor, rule.Required, Color),
 		rule.Field(&f.Tone, rule.Required, rule.In("serious", "light", "playful")),
-		rule.Field(&f.SkinColor, rule.When(f.Drawing != nil, rule.Required), rule.Regex(colorPattern)),
+		rule.Field(&f.SkinColor, rule.When(f.Drawing != nil, rule.Required), Color),
 	}
 }
 
@@ -150,20 +148,17 @@ var twoLetters = rule.Func(func(ctx context.Context, field validation.Field) err
 
 // Invitee is someone to invite.
 type Invitee struct {
-	Email            string `json:"email" transform:"lowercase"`
-	Name             string `json:"name"`
-	Position         string `json:"position"`
-	Responsibilities string `json:"responsibilities"`
+	Role
+	Email string `json:"email" transform:"lowercase"`
+	Name  string `json:"name"`
 }
 
 // Rules implements the validation of one person.
 func (f *Invitee) Rules() validation.Rules {
-	return validation.For(f,
+	return validation.For(f, append(f.Role.Fields(),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(254)),
 		NameField(&f.Name),
-		rule.Field(&f.Position, rule.Required, rule.Max(80)),
-		rule.Field(&f.Responsibilities, rule.Max(2000)),
-	)
+	)...)
 }
 
 // Person converts the validated input.

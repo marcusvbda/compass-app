@@ -19,9 +19,9 @@ const measuringCoverage = process.argv.includes('--coverage');
 // Third-party code kept as it came: see its README.
 const vendored = 'resources/js/components/liquid-glass/**';
 
-export default defineConfig(({ isSsrBuild }) => ({
+export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'coverage/**', '.agents/**', vendored],
+        ignorePatterns: ['public/**', 'storage/**', 'coverage/**', '.agents/**', vendored],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
@@ -41,7 +41,6 @@ export default defineConfig(({ isSsrBuild }) => ({
         ...(measuringCoverage ? [] : [babel({ presets: [reactCompilerPreset()] })]),
         tailwindcss(),
     ]),
-    ssr: isSsrBuild ? { noExternal: true } : undefined,
     test: {
         environment: 'jsdom',
         setupFiles: ['resources/js/test/setup.ts'],
@@ -57,4 +56,4 @@ export default defineConfig(({ isSsrBuild }) => ({
         host: 'localhost',
         watch: { ignored: ['**/storage/**'] },
     },
-}));
+});

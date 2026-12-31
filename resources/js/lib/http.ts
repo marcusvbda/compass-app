@@ -3,7 +3,7 @@ import { socketId } from '@/lib/socket';
 import { xsrfToken } from '@/lib/xsrf';
 
 /** Why a request failed, in the terms a screen reacts to. */
-export type ApiFailure =
+type ApiFailure =
     | { kind: 'validation'; fields: Record<string, string> }
     | { kind: 'unverified' }
     | { kind: 'throttled'; seconds: number }

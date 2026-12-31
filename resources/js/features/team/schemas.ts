@@ -44,7 +44,7 @@ export const inviteEmailSchema = z.object({
 });
 
 /** What the maestro needs to know about someone to give them work. */
-export const roleSchema = z.object({
+const roleSchema = z.object({
     position: required(teamLimits.position, 'validation.position.required', 'validation.position.max'),
     responsibilities: z.string().check(
         z.trim(),
@@ -62,6 +62,5 @@ export const personSchema = z.object({
     ...roleSchema.shape,
 });
 
-export type PersonValues = z.input<typeof personSchema>;
 export type Person = z.output<typeof personSchema> & { email: string };
 export type Visibility = (typeof visibilities)[number];

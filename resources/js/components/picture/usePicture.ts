@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { photoCanvas } from '@/components/picture/photo';
 
 /** An image being edited: undefined keeps the saved one, null removes it, and a data URL replaces it. */
-export type PictureDraft = string | null | undefined;
+type PictureDraft = string | null | undefined;
 
 /** The image of a circle being edited. `color` shows where the image is transparent. */
 export function usePicture(

@@ -8,7 +8,7 @@ import type { ApiError } from '@/lib/http';
 import { useUnsavedChanges } from '@/lib/useLeaveGuard';
 
 /** The bar of a section saved as a whole. */
-export interface SaveState {
+interface SaveState {
     /** The form the button submits. */
     form: string;
     dirty: boolean;

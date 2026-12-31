@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { interceptHistory } from '@/lib/historyInterceptor';
 
 /** What the person asked for that would lose the answers. */
-export type Leaving = 'back' | 'signOut' | 'workspace';
+type Leaving = 'back' | 'signOut' | 'workspace';
 
 const stateKey = 'onboardingStep';
 

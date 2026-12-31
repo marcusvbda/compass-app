@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { createContext, use, useEffect, useRef, useState } from 'react';
 import { interceptHistory } from '@/lib/historyInterceptor';
 
-export interface LeaveGuard {
+interface LeaveGuard {
     /** Whether the person is being asked. */
     leaving: boolean;
     stay: () => void;

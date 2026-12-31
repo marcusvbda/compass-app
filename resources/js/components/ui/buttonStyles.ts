@@ -15,7 +15,7 @@ const sizes = {
 };
 
 export type ButtonVariant = keyof typeof variants;
-export type ButtonSize = keyof typeof sizes;
+type ButtonSize = keyof typeof sizes;
 
 /** The look shared by `Button` and `ButtonLink`. */
 export function buttonStyles(variant: ButtonVariant, size: ButtonSize) {

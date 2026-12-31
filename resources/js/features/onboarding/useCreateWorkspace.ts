@@ -4,7 +4,7 @@ import type { Autonomy, TeamValues } from '@/features/onboarding/schemas';
 import { type ApiError, send } from '@/lib/http';
 
 /** Every answer of the wizard, as the server takes it. */
-export type Answers = ReturnType<typeof workspaceBody> &
+type Answers = ReturnType<typeof workspaceBody> &
     ReturnType<typeof maestroBody> &
     TeamValues & { creation_key: string; autonomy: Autonomy };
 

@@ -27,7 +27,7 @@ function Orbits({ color }: { color: string | undefined }) {
 }
 
 /** What the panel is about, which decides how the maestro listens. */
-export type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'team' | 'account';
+type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'team' | 'account';
 
 const moods = {
     workspace: 'attentive',

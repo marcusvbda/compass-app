@@ -14,7 +14,7 @@ const PhotoDialog = lazy(() =>
     import('@/components/picture/PhotoDialog').then((loaded) => ({ default: loaded.PhotoDialog })),
 );
 
-export interface PictureText {
+interface PictureText {
     label: string;
     limit: string;
     upload: string;

@@ -21,7 +21,7 @@ function load(source: string) {
     return image;
 }
 
-export interface LayerProps {
+interface LayerProps {
     source: string;
     style: CSSProperties;
     /** A color to repaint the piece in. */

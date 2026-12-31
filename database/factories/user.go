@@ -17,8 +17,3 @@ var User = factory.New(func(fake *factory.Faker) models.User {
 		Password:        fake.Password(),
 	}
 })
-
-// Unverified makes the user's email address unconfirmed.
-func Unverified(_ *factory.Faker, user *models.User) {
-	user.EmailVerifiedAt = nil
-}

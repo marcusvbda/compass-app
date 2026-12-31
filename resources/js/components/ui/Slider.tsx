@@ -2,7 +2,7 @@ import { Slider as SliderPrimitive } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export interface SliderStop {
+interface SliderStop {
     label: string;
     icon: ReactNode;
 }
