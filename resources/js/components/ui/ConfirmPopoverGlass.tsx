@@ -1,4 +1,4 @@
-import { type ReactElement, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
     GlassPopover,
     GlassPopoverContent,
@@ -7,7 +7,7 @@ import {
 } from '@/components/liquid-glass/glass-popover';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
-import { type AnchorProps, Anchor } from '@/components/ui/GlassAnchor';
+import { Anchor } from '@/components/ui/GlassAnchor';
 import { PopoverTrigger } from '@ui-sdk/react/popover';
 import type { ConfirmPopoverProps } from '@/components/ui/ConfirmPopover';
 
