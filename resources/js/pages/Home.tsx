@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { AppLayout } from '@/layouts/app/AppLayout';
 
 export default function Home() {
     const { t } = useTranslation();
@@ -13,3 +14,5 @@ export default function Home() {
         </main>
     );
 }
+
+Home.layout = [AppLayout];

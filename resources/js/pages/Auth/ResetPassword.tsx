@@ -10,6 +10,7 @@ import { PasswordFields } from '@/features/auth/PasswordFields';
 import { newPasswordSchema } from '@/features/auth/schemas';
 import { useResetPassword } from '@/features/auth/useResetPassword';
 import { useValidatedForm } from '@/lib/useValidatedForm';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 interface ResetPasswordProps {
     valid: boolean;
@@ -76,3 +77,5 @@ export default function ResetPassword({ valid, token = '', email = '' }: ResetPa
         </Card>
     );
 }
+
+ResetPassword.layout = [AuthLayout];

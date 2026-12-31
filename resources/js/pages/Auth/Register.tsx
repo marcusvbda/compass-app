@@ -11,6 +11,7 @@ import { PasswordFields } from '@/features/auth/PasswordFields';
 import { registerSchema } from '@/features/auth/schemas';
 import { useRegister } from '@/features/auth/useRegister';
 import { useValidatedForm } from '@/lib/useValidatedForm';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 export default function Register() {
     const { t } = useTranslation();
@@ -69,3 +70,5 @@ export default function Register() {
         </Card>
     );
 }
+
+Register.layout = [AuthLayout];

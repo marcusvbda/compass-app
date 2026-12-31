@@ -14,6 +14,7 @@ import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame'
 import { type ApiError, send } from '@/lib/http';
 import { notify } from '@/lib/notify';
 import { useValidatedForm } from '@/lib/useValidatedForm';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 const noPassword = { current_password: '', password: '', password_confirmation: '' };
 
@@ -99,3 +100,5 @@ export default function Account({ account }: { account: AccountData }) {
         </SettingsFrame>
     );
 }
+
+Account.layout = settingsFrame;

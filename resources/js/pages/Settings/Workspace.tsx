@@ -10,6 +10,7 @@ import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame'
 import { useSettingsForm } from '@/features/settings/useSettingsForm';
 import { useAccent } from '@/lib/accent';
 import { useMediaQuery } from '@/lib/useMediaQuery';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 export default function Workspace({ settings, maestro }: { settings: WorkspaceValues; maestro: SavedMaestro }) {
     const { t } = useTranslation();
@@ -63,3 +64,5 @@ export default function Workspace({ settings, maestro }: { settings: WorkspaceVa
         </SettingsFrame>
     );
 }
+
+Workspace.layout = settingsFrame;

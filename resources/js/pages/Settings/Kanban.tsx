@@ -21,6 +21,7 @@ import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaest
 import { SettingsFrame } from '@/features/settings/SettingsFrame';
 import { defaultAccent, useAccent } from '@/lib/accent';
 import type { SharedProps } from '@/types/page';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 interface KanbanProps {
     columns: SavedColumn[];
@@ -167,3 +168,5 @@ export default function Kanban({ columns, originals, maestro }: KanbanProps) {
         </SettingsFrame>
     );
 }
+
+Kanban.layout = settingsFrame;

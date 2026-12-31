@@ -2,6 +2,7 @@ import { ArrowRight, CircleCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 export default function PasswordUpdated() {
     const { t } = useTranslation();
@@ -26,3 +27,5 @@ export default function PasswordUpdated() {
         </Card>
     );
 }
+
+PasswordUpdated.layout = [AuthLayout];

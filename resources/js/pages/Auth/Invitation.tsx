@@ -12,6 +12,7 @@ import { PasswordFields } from '@/features/auth/PasswordFields';
 import { joinSchema, limits } from '@/features/auth/schemas';
 import { useLogout } from '@/features/auth/useLogout';
 import { useValidatedForm } from '@/lib/useValidatedForm';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 /** What a link can do for whoever opened it. */
 export interface Offer {
@@ -122,3 +123,5 @@ export default function Invitation({ offer, token }: { offer: Offer; token: stri
         </>
     );
 }
+
+Invitation.layout = [AuthLayout];

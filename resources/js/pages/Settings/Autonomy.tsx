@@ -10,6 +10,7 @@ import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame'
 import { useSettingsForm } from '@/features/settings/useSettingsForm';
 import { defaultAccent, useAccent } from '@/lib/accent';
 import type { SharedProps } from '@/types/page';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 const autonomySchema = z.object({ autonomy: z.enum(autonomyLevels) });
 
@@ -63,3 +64,5 @@ export default function Autonomy({ maestro }: { maestro: SavedMaestro }) {
         </SettingsFrame>
     );
 }
+
+Autonomy.layout = settingsFrame;

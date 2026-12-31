@@ -10,6 +10,7 @@ import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame'
 import { useSettingsForm } from '@/features/settings/useSettingsForm';
 import { defaultAccent, useAccent } from '@/lib/accent';
 import type { SharedProps } from '@/types/page';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 export default function Maestro({ maestro }: { maestro: SavedMaestro }) {
     const { workspace } = usePage<SharedProps & Record<string, unknown>>().props;
@@ -62,3 +63,5 @@ export default function Maestro({ maestro }: { maestro: SavedMaestro }) {
         </SettingsFrame>
     );
 }
+
+Maestro.layout = settingsFrame;

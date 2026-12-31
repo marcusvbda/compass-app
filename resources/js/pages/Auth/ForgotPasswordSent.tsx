@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { TextLink } from '@/components/ui/TextLink';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 export default function ForgotPasswordSent() {
     const { t } = useTranslation();
@@ -30,3 +31,5 @@ export default function ForgotPasswordSent() {
         </Card>
     );
 }
+
+ForgotPasswordSent.layout = [AuthLayout];

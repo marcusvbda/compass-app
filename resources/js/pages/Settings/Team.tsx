@@ -18,6 +18,7 @@ import { defaultAccent, useAccent } from '@/lib/accent';
 import { useReloadOnSubscribe } from '@/lib/realtime';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
+import { settingsFrame } from '@/layouts/settings/settingsFrame';
 
 const badges = {
     sending: { icon: CircleDashed, tone: 'brand' },
@@ -264,3 +265,5 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
         </SettingsFrame>
     );
 }
+
+Team.layout = settingsFrame;

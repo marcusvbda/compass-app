@@ -8,6 +8,7 @@ import { EmailField } from '@/features/auth/EmailField';
 import { emailSchema } from '@/features/auth/schemas';
 import { useForgotPassword } from '@/features/auth/useForgotPassword';
 import { useValidatedForm } from '@/lib/useValidatedForm';
+import { AuthLayout } from '@/layouts/auth/AuthLayout';
 
 export default function ForgotPassword() {
     const { t } = useTranslation();
@@ -45,3 +46,5 @@ export default function ForgotPassword() {
         </Card>
     );
 }
+
+ForgotPassword.layout = [AuthLayout];
