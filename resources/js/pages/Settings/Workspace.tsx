@@ -26,7 +26,6 @@ export default function Workspace({ settings, maestro }: { settings: WorkspaceVa
 
     return (
         <SettingsFrame
-            section="workspace"
             save={{
                 form: formId,
                 dirty: form.dirty,

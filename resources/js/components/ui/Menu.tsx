@@ -1,6 +1,6 @@
 import { MenuItem as SdkMenuItem, MenuItemIndicator, MenuRadioGroup, MenuRadioItem } from '@ui-sdk/react/menu';
 import { Check } from 'lucide-react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { type CSSProperties, type ReactElement, type ReactNode, useId } from 'react';
 import {
     GlassDropdownMenu,
     GlassDropdownMenuContent,
@@ -23,18 +23,21 @@ interface MenuProps {
 
 /** A list of actions or choices that opens from a button. */
 export function Menu({ trigger, label, children, align = 'start' }: MenuProps) {
+    // The menu takes its trigger's name, so what it says at the top is its description.
+    const description = useId();
+
     return (
         <GlassDropdownMenu>
             <GlassDropdownMenuTrigger asChild>
                 <Anchor trigger={trigger} />
             </GlassDropdownMenuTrigger>
             <GlassDropdownMenuContent
-                aria-label={label}
+                aria-describedby={description}
                 align={align}
                 collisionPadding={16}
                 className="z-50 w-72 max-w-[calc(100vw-2rem)]"
             >
-                <p aria-hidden className="px-3 pt-2 pb-1.5 text-xs text-muted">
+                <p id={description} aria-hidden className="px-3 pt-2 pb-1.5 text-xs text-muted">
                     {label}
                 </p>
                 {children}

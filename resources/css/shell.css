@@ -1,0 +1,476 @@
+/*
+ * The frame of the signed-in application: the bar above, the places of a page
+ * beside it, and the content. Unlayered, like onboarding.css, whose panel and
+ * bottom bar the settings use.
+ */
+:root {
+    --navbar: 4.25rem;
+}
+
+.shell {
+    --sidebar: 17.5rem;
+    --hairline: color-mix(in srgb, var(--color-line) 85%, transparent);
+    display: grid;
+    grid-template: 'navbar' var(--navbar) 'content' 1fr / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    background: linear-gradient(180deg, var(--art-sky), var(--art-sky-low) 55%, var(--art-ground));
+}
+
+.shell:has(> .sidebar) {
+    grid-template:
+        'navbar navbar' var(--navbar)
+        'sidebar content' 1fr
+        / var(--sidebar) minmax(0, 1fr);
+}
+
+.shell-content {
+    grid-area: content;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-width: 0;
+    background: radial-gradient(
+        ellipse 30rem 9rem at 78% 0,
+        color-mix(in srgb, var(--art-glow) 26%, transparent),
+        color-mix(in srgb, var(--art-glow-deep) 11%, transparent) 55%,
+        transparent 85%
+    );
+}
+
+.shell .onboarding-panel {
+    min-height: min(41.25rem, calc(100dvh - 12rem));
+}
+
+.shell .onboarding-bottombar {
+    border-top-color: var(--hairline);
+}
+
+/* ---- the bar ---- */
+.navbar {
+    grid-area: navbar;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: stretch;
+    padding: 0 1.75rem;
+    border-bottom: 1px solid var(--hairline);
+    background: color-mix(in srgb, var(--art-ground) 78%, transparent);
+    backdrop-filter: blur(1rem) saturate(1.3);
+}
+
+.navbar-start {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.navbar-divider {
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 0.375rem 0 1.25rem;
+    background: var(--color-line);
+}
+
+.navbar-nav {
+    margin-left: 1.75rem;
+}
+
+.navbar-nav ul {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    height: 100%;
+}
+
+.navbar-nav a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 0.875rem;
+    color: var(--color-muted);
+    font-weight: 450;
+    transition: color 0.2s;
+}
+
+.navbar-nav a:is(:hover, [aria-current='page']) {
+    color: var(--color-light);
+}
+
+/* The lit line under the current page, which slides from one to another. */
+.navbar-nav ul::after,
+.sidebar-list::after {
+    content: '';
+    position: absolute;
+    opacity: 0;
+    transition:
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s;
+}
+
+.navbar-nav ul::after {
+    bottom: -1px;
+    left: 0;
+    width: var(--lit-size, 0);
+    height: 1px;
+    transform: translateX(var(--lit-at, 0));
+    background: linear-gradient(90deg, transparent, var(--art-highlight) 22% 78%, transparent);
+    box-shadow: 0 0 0.875rem 0 color-mix(in srgb, var(--color-brand) 70%, transparent);
+}
+
+.navbar-nav ul[style*='--lit-size']::after,
+.sidebar-list[style*='--lit-size']::after {
+    opacity: 1;
+}
+
+.navbar-end {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-person {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.navbar-person > span {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-light) 14%, transparent);
+    transition: box-shadow 0.2s;
+}
+
+.navbar-person:is(:hover, [data-open]) > span {
+    box-shadow:
+        0 0 0 2px var(--color-ink),
+        0 0 0 3px color-mix(in srgb, var(--color-light) 55%, transparent);
+}
+
+.navbar-person:disabled {
+    cursor: default;
+}
+
+.navbar .navbar-toggle {
+    display: none;
+}
+
+.navbar-failure {
+    position: fixed;
+    top: var(--navbar);
+    right: 1rem;
+    z-index: 40;
+    width: min(22rem, calc(100vw - 2rem));
+}
+
+/* The toasts stand below the bar, so that the person's menu stays in reach. */
+body:has(.navbar) [data-slot='toast-region'] {
+    top: calc(env(safe-area-inset-top, 0px) + var(--navbar) * 0.9 + 0.75rem) !important;
+}
+
+/* ---- the places of a page ---- */
+.sidebar {
+    grid-area: sidebar;
+    position: sticky;
+    top: var(--navbar);
+    align-self: start;
+    height: calc(100dvh - var(--navbar));
+    padding: 2rem 0 1.5rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--hairline);
+}
+
+.sidebar-title {
+    padding: 0 1.75rem;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.sidebar-list {
+    position: relative;
+    display: grid;
+    gap: 1.75rem;
+    padding: 1.75rem 1rem 0;
+}
+
+.sidebar h2 {
+    overflow: hidden;
+    padding: 0 0.75rem 0.5rem;
+    color: var(--color-subtle);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar ul {
+    display: grid;
+    gap: 0.125rem;
+}
+
+.sidebar li {
+    min-width: 0;
+}
+
+.sidebar a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: 0.625rem;
+    color: var(--color-muted);
+    transition: color 0.2s;
+}
+
+.sidebar a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        270deg,
+        color-mix(in srgb, var(--color-brand) 17%, transparent),
+        color-mix(in srgb, var(--color-brand) 4%, transparent) 78%
+    );
+    opacity: 0;
+    transition: opacity 0.35s;
+}
+
+.sidebar a > * {
+    position: relative;
+}
+
+.sidebar a:hover {
+    color: var(--color-light);
+}
+
+.sidebar a[aria-current='page'] {
+    color: var(--color-light);
+    font-weight: 500;
+}
+
+.sidebar a[aria-current='page']::before {
+    opacity: 1;
+}
+
+.sidebar svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75px;
+    transition: color 0.2s;
+}
+
+.sidebar a[aria-current='page'] svg {
+    color: var(--color-brand);
+}
+
+.sidebar-value {
+    overflow: hidden;
+    margin-left: auto;
+    color: var(--color-subtle);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar a[aria-current='page'] .sidebar-value {
+    color: var(--color-muted);
+}
+
+.sidebar-list::after {
+    top: calc(var(--lit-size, 0px) * -0.35);
+    right: -1px;
+    width: 1px;
+    height: calc(var(--lit-size, 0px) * 1.7);
+    transform: translateY(var(--lit-at, 0));
+    background: linear-gradient(180deg, transparent, var(--art-highlight) 30% 70%, transparent);
+    box-shadow: 0 0 0.875rem 0 color-mix(in srgb, var(--color-brand) 60%, transparent);
+}
+
+/* A column of icons with their names below. */
+@media (min-width: 768px) and (max-width: 1279px) {
+    .shell {
+        --sidebar: 6rem;
+    }
+
+    .sidebar {
+        padding-top: 1.25rem;
+    }
+
+    .sidebar-title,
+    .sidebar h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .sidebar-list {
+        gap: 1rem;
+        padding: 0 0.375rem;
+    }
+
+    .sidebar a {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.3125rem;
+        height: 3.75rem;
+        padding: 0;
+        font-size: 0.6875rem;
+    }
+
+    .sidebar-value {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    :root {
+        --navbar: 3.75rem;
+    }
+
+    .shell:has(> .sidebar) {
+        grid-template:
+            'navbar' var(--navbar)
+            'sidebar' auto
+            'content' 1fr
+            / minmax(0, 1fr);
+    }
+
+    .navbar {
+        padding: 0 0.5rem;
+    }
+
+    .navbar .navbar-toggle {
+        display: inline-flex;
+    }
+
+    .navbar-start [role='img'] {
+        font-size: 1.5rem;
+    }
+
+    .navbar-divider {
+        margin: 0 0 0 0.625rem;
+    }
+
+    /* The pages, behind the button. */
+    .navbar-nav {
+        display: none;
+        position: absolute;
+        inset: 100% 0 auto;
+        margin: 0;
+        border-bottom: 1px solid var(--hairline);
+        background: var(--art-ground);
+    }
+
+    .navbar[data-open] .navbar-nav {
+        display: block;
+    }
+
+    .navbar-nav ul {
+        flex-direction: column;
+        padding: 0.5rem;
+    }
+
+    .navbar-nav ul::after {
+        display: none;
+    }
+
+    .navbar-nav a {
+        min-height: 2.75rem;
+        border-radius: 0.625rem;
+    }
+
+    .navbar-nav a[aria-current='page'] {
+        background: color-mix(in srgb, var(--color-brand) 12%, transparent);
+    }
+
+    /* A strip that scrolls, below the bar. */
+    .sidebar {
+        position: sticky;
+        z-index: 30;
+        align-self: stretch;
+        height: auto;
+        min-width: 0;
+        padding: 0;
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+        background: color-mix(in srgb, var(--art-ground) 88%, transparent);
+        backdrop-filter: blur(1rem);
+    }
+
+    .sidebar-title,
+    .sidebar h2,
+    .sidebar-value {
+        display: none;
+    }
+
+    .sidebar-list {
+        display: flex;
+        gap: 0;
+        padding: 0 0.25rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .sidebar section,
+    .sidebar ul {
+        display: contents;
+    }
+
+    .sidebar li {
+        flex: 1 0 4.25rem;
+    }
+
+    .sidebar a {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.25rem;
+        height: 3.625rem;
+        padding: 0;
+        border-radius: 0;
+        font-size: 0.6875rem;
+    }
+
+    .sidebar a::before {
+        background: linear-gradient(0deg, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 80%);
+    }
+
+    .sidebar-list::after {
+        display: none;
+    }
+
+    .sidebar a[aria-current='page']::after {
+        content: '';
+        position: absolute;
+        inset: auto 12% 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--art-highlight) 25% 75%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar-nav ul::after,
+    .sidebar-list::after,
+    .sidebar a::before {
+        transition: none;
+    }
+}

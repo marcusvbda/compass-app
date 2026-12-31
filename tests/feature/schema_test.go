@@ -45,7 +45,8 @@ func committing(t *testing.T, client *laraveltest.Client) context.Context {
 		}
 	})
 
-	return pool.Context(context.Background())
+	// The application stays, for what the domain reads from its dictionary.
+	return pool.Context(context.WithoutCancel(client.Context()))
 }
 
 // rejects runs write in a transaction of its own and checks which rule refused

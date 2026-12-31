@@ -1,3 +1,5 @@
+import type { Autonomy } from '@/features/onboarding/schemas';
+
 /** A workspace the signed-in person belongs to. */
 export interface WorkspaceAccess {
     id: number;
@@ -9,10 +11,14 @@ export interface WorkspaceAccess {
 
 export interface SharedProps {
     appName: string;
-    auth: { user: { id: number; name: string; avatarColor: string | null; avatarUrl: string | null } | null };
+    auth: {
+        user: { id: number; name: string; email: string; avatarColor: string | null; avatarUrl: string | null } | null;
+    };
     /** The one in use. */
     workspace: WorkspaceAccess | null;
     /** Every one they can enter, the one in use included. */
     workspaces: WorkspaceAccess[];
+    /** What the settings' places show of each choice. Sent to the owner, in the settings alone. */
+    summary?: { maestroName: string; autonomy: Autonomy; columns: number; people: number };
     canCreateWorkspace: boolean;
 }

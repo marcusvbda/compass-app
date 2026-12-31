@@ -1,0 +1,160 @@
+/*
+ * A row that slides inside itself: see components/ui/Carousel. The page around it
+ * sets --carousel-pad. Unlayered, like the styles of the screens that use it.
+ */
+@property --fade-before {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --fade-after {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.carousel {
+    position: relative;
+    min-width: 0;
+}
+
+.carousel-track {
+    padding: 1.625rem var(--carousel-pad, 1rem) 1.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--carousel-pad, 1rem);
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+        90deg,
+        transparent,
+        black var(--fade-before),
+        black calc(100% - var(--fade-after)),
+        transparent
+    );
+    transition:
+        --fade-before 0.3s,
+        --fade-after 0.3s;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .carousel-track {
+        scroll-snap-type: x proximity;
+    }
+}
+
+.carousel:is([data-before], [data-after]) .carousel-track {
+    cursor: grab;
+    user-select: none;
+}
+
+.carousel .carousel-track:is([data-grabbing]),
+.carousel .carousel-track[data-grabbing] * {
+    cursor: grabbing;
+}
+
+.carousel[data-before] .carousel-track {
+    --fade-before: 5rem;
+}
+
+.carousel[data-after] .carousel-track {
+    --fade-after: 5rem;
+}
+
+/* The arrows show for a mouse at the edge, or a keyboard on them. */
+.carousel-edge {
+    position: absolute;
+    inset-block: 1.625rem 1.75rem;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    color: var(--color-light);
+    cursor: pointer;
+}
+
+.carousel-edge[data-side='before'] {
+    --from: -0.75rem;
+    --side: 90deg;
+    left: 0;
+}
+
+.carousel-edge[data-side='after'] {
+    --from: 0.75rem;
+    --side: -90deg;
+    right: 0;
+}
+
+.carousel-edge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--side), color-mix(in srgb, var(--color-shade) 78%, transparent), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.carousel-edge svg {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+    stroke-width: 1.75px;
+    opacity: 0;
+    transform: translateX(var(--from)) scale(0.8);
+    transition:
+        opacity 0.2s,
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-edge:focus-visible::before,
+.carousel-edge:focus-visible svg {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: hover) {
+    .carousel-edge:hover::before,
+    .carousel-edge:hover svg {
+        opacity: 1;
+        transform: none;
+    }
+
+    .carousel-edge:active svg {
+        transform: scale(0.88);
+    }
+}
+
+.carousel-edge:disabled {
+    visibility: hidden;
+}
+
+@media (hover: none) {
+    .carousel-edge {
+        pointer-events: none;
+    }
+
+    .carousel[data-before] .carousel-track {
+        --fade-before: 2rem;
+    }
+
+    .carousel[data-after] .carousel-track {
+        --fade-after: 2rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .carousel-track {
+        padding-block: 1.125rem 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-track,
+    .carousel-edge svg {
+        transition: none;
+    }
+}

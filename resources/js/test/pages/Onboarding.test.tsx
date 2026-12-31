@@ -5,13 +5,13 @@ import { browserCanvas } from '@/features/onboarding/customShape';
 import Onboarding from '@/pages/Onboarding';
 import { pendingFetch, renderPage, sentBody, stubFetch } from '../support/app';
 import { stubBrowser } from '../support/dom';
-import { shared, visit } from '../support/inertia';
+import { shared, signedIn, visit } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
 beforeEach(() => {
     stubBrowser();
-    shared.auth = { user: { id: 1, name: 'Ana' } };
+    shared.auth = { user: { ...signedIn, name: 'Ana' } };
     shared.workspace = null;
     // A clean history for each test.
     window.history.replaceState(null, '', '/onboarding');

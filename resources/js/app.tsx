@@ -9,6 +9,7 @@ import { setNonce } from 'get-nonce';
 import { Toaster } from '@/components/ui/Toaster';
 import { AppLayout } from '@/layouts/app/AppLayout';
 import { AuthLayout } from '@/layouts/auth/AuthLayout';
+import { SettingsLayout } from '@/layouts/settings/SettingsLayout';
 import { queryClient } from '@/lib/queryClient';
 import { configureRealtime } from '@/lib/realtime';
 
@@ -23,16 +24,17 @@ void createInertiaApp({
     serverHead: true,
     nonce,
     live: configureRealtime(),
-    // Kept mounted between the authentication pages, so the scene does not restart.
+    // Kept mounted between pages: the authentication scene does not restart, and the frame's bar stays.
     layout: (name) => {
         if (name.startsWith('Auth/')) {
             return AuthLayout;
         }
+        if (name.startsWith('Settings/')) {
+            return [AppLayout, SettingsLayout];
+        }
 
-        // The onboarding and the settings frame themselves, and theme themselves with what is being chosen.
-        const framesItself = name.startsWith('Onboarding') || name.startsWith('Settings/') || name === 'Error';
-
-        return framesItself ? undefined : AppLayout;
+        // The onboarding frames itself, and themes itself with what is being chosen.
+        return name.startsWith('Onboarding') || name === 'Error' ? undefined : AppLayout;
     },
     withApp: (app) => (
         <QueryClientProvider client={queryClient}>

@@ -6,7 +6,7 @@ import { ColorPicker } from '@/components/ui/ColorPicker';
 import { FieldGroup } from '@/components/ui/FieldGroup';
 import { openPhoto, type PhotoError, type PhotoSource } from '@/features/account/photo';
 import type { ProfileFormState } from '@/features/account/useProfileForm';
-import { avatarColors } from '@/lib/avatar';
+import { readyColors } from '@/lib/readyColors';
 
 // Loaded when asked for: a photo is chosen once in a long while.
 const PhotoDialog = lazy(() =>
@@ -97,9 +97,9 @@ export function AvatarField({ profile, email }: { profile: ProfileFormState; ema
                         <div className="account-colors">
                             <ColorPicker
                                 {...aria}
-                                options={avatarColors.map(({ id, value }) => ({
+                                options={readyColors.map(({ id, value }) => ({
                                     value,
-                                    label: t(`settings.account.color.names.${id}`),
+                                    label: t(`onboarding.colors.${id}`),
                                 }))}
                                 customLabel={t('settings.account.color.custom')}
                                 value={color}

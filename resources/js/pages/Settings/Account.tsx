@@ -72,7 +72,7 @@ export default function Account({ account }: { account: AccountData }) {
     const profile = useProfileForm(account);
 
     return (
-        <SettingsFrame section="account">
+        <SettingsFrame>
             <Head title={t('settings.title')} />
             <SettingsPanel
                 title={t('settings.account.title')}

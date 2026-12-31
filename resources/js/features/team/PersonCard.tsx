@@ -1,8 +1,6 @@
-import { X } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import type { Person } from '@/features/team/schemas';
 
@@ -17,21 +15,19 @@ interface PersonCardProps {
     person: Person & { avatarColor?: string | null; avatarUrl?: string | null };
     badge: { label: string; icon: ReactNode; tone?: keyof typeof tones };
     onEdit: () => void;
-    /** Without it, the person cannot be removed. */
-    onRemove?: () => void;
-    removeLabel?: string;
-    removing?: boolean;
+    /** A `RemoveBadge`, or what asks before it. Without it, the person cannot be removed. */
+    remove?: ReactNode;
     error?: string;
 }
 
 /** Someone in the team list. The card opens them to be edited. */
-export function PersonCard({ person, badge, onEdit, onRemove, removeLabel, removing, error }: PersonCardProps) {
+export function PersonCard({ person, badge, onEdit, remove, error }: PersonCardProps) {
     const { t } = useTranslation();
     const detailsId = useId();
 
     return (
         <li>
-            <div className="relative flex items-center gap-1 rounded-xl border border-line bg-field pr-1 transition-colors hover:border-control-border/70">
+            <div className="relative flex items-center rounded-xl border border-line bg-field transition-colors hover:border-control-border/70">
                 <div id={detailsId} className="flex min-w-0 flex-1 items-center gap-3 p-2.5">
                     <Avatar
                         name={person.name}
@@ -63,19 +59,7 @@ export function PersonCard({ person, badge, onEdit, onRemove, removeLabel, remov
                     onClick={onEdit}
                     className="absolute inset-0 cursor-pointer rounded-xl"
                 />
-                {onRemove && (
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        // Above the card's own button.
-                        className="relative z-10"
-                        aria-label={removeLabel ?? t('team.remove', { name: person.name })}
-                        loading={removing}
-                        onClick={onRemove}
-                    >
-                        <X aria-hidden className="size-4" />
-                    </Button>
-                )}
+                {remove}
             </div>
             {error && (
                 <p role="alert" className="mt-1.5 text-[0.8125rem] leading-snug text-danger">

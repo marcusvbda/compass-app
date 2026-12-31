@@ -6,7 +6,7 @@ import PasswordUpdated from '@/pages/Auth/PasswordUpdated';
 import VerifyEmail from '@/pages/Auth/VerifyEmail';
 import VerifyNotice from '@/pages/Auth/VerifyNotice';
 import { dismissToasts, findToast, renderPage, sentBody, stubFetch, stubPointer } from '../../support/app';
-import { setLayoutProps, shared } from '../../support/inertia';
+import { setLayoutProps, shared, signedIn } from '../../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
@@ -60,7 +60,7 @@ describe('VerifyNotice', () => {
     });
 
     it('offers to sign out instead of signing in to whoever is signed in', () => {
-        shared.auth.user = { id: 1, name: 'Ana' };
+        shared.auth.user = { ...signedIn, name: 'Ana' };
         renderPage(<VerifyNotice email="an••@example.com" retryAfter={0} />);
 
         expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();

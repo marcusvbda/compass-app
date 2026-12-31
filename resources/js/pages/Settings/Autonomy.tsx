@@ -29,7 +29,6 @@ export default function Autonomy({ maestro }: { maestro: SavedMaestro }) {
 
     return (
         <SettingsFrame
-            section="autonomy"
             save={{
                 form: formId,
                 dirty: form.dirty,

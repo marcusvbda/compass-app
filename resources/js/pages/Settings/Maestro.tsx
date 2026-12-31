@@ -27,7 +27,6 @@ export default function Maestro({ maestro }: { maestro: SavedMaestro }) {
 
     return (
         <SettingsFrame
-            section="maestro"
             save={{
                 form: formId,
                 dirty: form.dirty,

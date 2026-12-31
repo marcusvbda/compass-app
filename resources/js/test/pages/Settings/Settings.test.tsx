@@ -9,9 +9,10 @@ import Autonomy from '@/pages/Settings/Autonomy';
 import Maestro from '@/pages/Settings/Maestro';
 import Team from '@/pages/Settings/Team';
 import Workspace from '@/pages/Settings/Workspace';
-import { dismissToasts, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
+import { dismissToasts, findToast, pendingFetch, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
-import { listeners, reload, shared, visit } from '../../support/inertia';
+import { renderSettings } from '../../support/frame';
+import { listeners, reload, shared, signedIn, visit } from '../../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
@@ -56,7 +57,8 @@ const team: TeamData = {
 
 beforeEach(() => {
     stubBrowser();
-    shared.auth = { user: { id: 1, name: 'Ana Prado' } };
+    shared.auth = { user: signedIn };
+    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 2 };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
     window.history.replaceState(null, '', '/settings/workspace');
 });
@@ -71,11 +73,6 @@ afterEach(async () => {
 });
 
 const save = () => screen.getByRole('button', { name: 'Salvar alterações' });
-const sections = () =>
-    within(screen.getByRole('navigation', { name: 'Seções das configurações' }))
-        .getAllByRole('link')
-        .map((link) => link.textContent);
-
 /** Asks to open a page, as a link does, and says whether the visit was stopped. */
 function leave(path: string) {
     const event = { detail: { visit: { url: new URL(path, window.location.href), method: 'get' } } };
@@ -92,21 +89,10 @@ function leave(path: string) {
 const settings = { name: 'Acme', color: '#ff7a1a', about: '' };
 
 describe('Settings', () => {
-    it('gives an owner every section, and anyone else only the account', () => {
-        renderPage(<Account account={account} />);
-        expect(sections()).toEqual(['Workspace', 'Maestro', 'Autonomia', 'Equipe', 'Conta']);
-    });
-
-    it('gives an operator only the account', () => {
-        shared.workspace = { id: 7, name: 'Acme', role: 'operator' };
-        renderPage(<Account account={account} />);
-        expect(sections()).toEqual(['Conta']);
-    });
-
     it('saves the workspace only once something changed', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
-        renderPage(<Workspace settings={settings} maestro={maestro} />);
+        renderSettings(<Workspace settings={settings} maestro={maestro} />);
         expect(save()).toBeDisabled();
 
         const name = screen.getByRole('textbox', { name: 'Nome do workspace' });
@@ -126,7 +112,7 @@ describe('Settings', () => {
     it('does not send an invalid name, and shows what the server refused on its field', async () => {
         const fetch = stubFetch({ status: 422, body: { errors: { workspace_name: ['Recusado.'] } } });
         const user = userEvent.setup();
-        renderPage(<Workspace settings={settings} maestro={maestro} />);
+        renderSettings(<Workspace settings={settings} maestro={maestro} />);
         const name = screen.getByRole('textbox', { name: 'Nome do workspace' });
 
         await user.clear(name);
@@ -142,7 +128,7 @@ describe('Settings', () => {
     it('says that nothing changed when another tab moved to another workspace', async () => {
         stubFetch({ status: 409, body: { code: 'workspace_changed' } });
         const user = userEvent.setup();
-        renderPage(<Workspace settings={settings} maestro={maestro} />);
+        renderSettings(<Workspace settings={settings} maestro={maestro} />);
 
         await user.type(screen.getByRole('textbox', { name: 'Nome do workspace' }), '!');
         await user.click(save());
@@ -153,7 +139,7 @@ describe('Settings', () => {
 
     it('asks before leaving with changes not saved', async () => {
         const user = userEvent.setup();
-        renderPage(<Workspace settings={settings} maestro={maestro} />);
+        renderSettings(<Workspace settings={settings} maestro={maestro} />);
         expect(leave('/settings/team')).toBe(false);
         await user.type(screen.getByRole('textbox', { name: 'Nome do workspace' }), '!');
 
@@ -169,7 +155,7 @@ describe('Settings', () => {
     it('saves the maestro as it is chosen', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
-        renderPage(<Maestro maestro={maestro} />);
+        renderSettings(<Maestro maestro={maestro} />);
 
         await user.click(screen.getByRole('radio', { name: 'Brincalhão' }));
         await user.click(save());
@@ -181,7 +167,7 @@ describe('Settings', () => {
     it('saves the level of autonomy', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
-        renderPage(<Autonomy maestro={maestro} />);
+        renderSettings(<Autonomy maestro={maestro} />);
 
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Nível de autonomia' }), { key: 'Home' });
         await user.click(save());
@@ -193,7 +179,7 @@ describe('Settings', () => {
     it('renames the account, keeping the address as it is', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
-        renderPage(<Account account={account} />);
+        renderSettings(<Account account={account} />);
         expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveAttribute('readonly');
 
         const name = screen.getByRole('textbox', { name: 'Nome' });
@@ -211,7 +197,7 @@ describe('Settings', () => {
             { status: 204 },
         );
         const user = userEvent.setup();
-        renderPage(<Account account={account} />);
+        renderSettings(<Account account={account} />);
         const current = screen.getByLabelText('Senha atual');
         const submit = screen.getByRole('button', { name: 'Alterar senha' });
 
@@ -230,7 +216,7 @@ describe('Settings', () => {
 
 describe('Settings, team', () => {
     const show = (data: TeamData = team) =>
-        renderPage(<Team ownerEmail="ana@example.com" maestro={maestro} team={data} />);
+        renderSettings(<Team ownerEmail="ana@example.com" maestro={maestro} team={data} />);
     const emailField = () => screen.getByRole('textbox', { name: 'Convidar por e-mail' });
 
     it('lists who joined and who is still invited', () => {
@@ -324,20 +310,23 @@ describe('Settings, team', () => {
         request.finish();
 
         await findToast('Bia Souza saiu da equipe.');
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        // The button that asked goes with the person, so the focus goes where the next one is invited.
+        expect(emailField()).toHaveFocus();
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
     });
 
-    it('explains a removal that failed, and reads the team again', async () => {
+    it('explains a removal that failed beside its button, and reads the team again', async () => {
         stubFetch({ status: 404 });
         const success = vi.spyOn(notify, 'success');
         const user = userEvent.setup();
         show();
 
         await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
-        await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remover da equipe' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Remover Bia Souza?' });
+        await user.click(within(dialog).getByRole('button', { name: 'Remover da equipe' }));
 
-        expect(await screen.findByText(/Não foi possível concluir/)).toBeInTheDocument();
+        expect(await within(dialog).findByText(/Não foi possível concluir/)).toBeInTheDocument();
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
         expect(success).not.toHaveBeenCalled();
     });

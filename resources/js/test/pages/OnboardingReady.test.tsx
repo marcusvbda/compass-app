@@ -7,7 +7,7 @@ import type { MaestroValues } from '@/features/onboarding/schemas';
 import OnboardingReady, { type Setup } from '@/pages/OnboardingReady';
 import { renderPage } from '../support/app';
 import { stubBrowser } from '../support/dom';
-import { shared } from '../support/inertia';
+import { shared, signedIn } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
@@ -31,7 +31,7 @@ const setup = (change: Partial<Setup> = {}): Setup => ({
 beforeEach(() => {
     stubBrowser();
     vi.useFakeTimers();
-    shared.auth = { user: { id: 1, name: 'Ana' } };
+    shared.auth = { user: { ...signedIn, name: 'Ana' } };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner', accentColor: '#112233' };
 });
 

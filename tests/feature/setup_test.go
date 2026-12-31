@@ -362,12 +362,14 @@ func TestTheSettingsAreTheOwnersAlone(t *testing.T) {
 	signedIn := client.ActingAs(&operator)
 
 	for _, target := range []string{
-		"/onboarding/ready", "/settings/workspace", "/settings/maestro", "/settings/autonomy", "/settings/team",
+		"/onboarding/ready", "/settings/workspace", "/settings/maestro", "/settings/autonomy", "/settings/kanban",
+		"/settings/team",
 	} {
 		signedIn.GetJSON(target).AssertForbidden()
 		client.NewBrowser().WithoutRedirects().Get(target).AssertRedirectToRoute("login")
 	}
 	signedIn.PutJSON("/settings/autonomy", map[string]any{"autonomy": "low"}).AssertForbidden()
+	signedIn.PutJSON("/settings/kanban", map[string]any{"columns": []any{}}).AssertForbidden()
 	signedIn.PostJSON("/settings/team/invitations", person("x@example.com")).AssertForbidden()
 	signedIn.PutJSON("/settings/team/visibility", map[string]any{"visibility": "all"}).AssertForbidden()
 	signedIn.PutJSON("/settings/workspace", map[string]any{"workspace_name": "Mine", "color": "#000000"}).

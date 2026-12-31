@@ -60,14 +60,15 @@ func join(t *testing.T, client *laraveltest.Client, user models.User, role model
 func TestAUserCannotChooseAnotherWorkspace(t *testing.T) {
 	client := tests.New(t, withOperationalRoutes)
 	ana, own := member(t, client, models.RoleOwner)
-	_, other := member(t, client, models.RoleOwner)
+	bob, other := member(t, client, models.RoleOwner)
 	signedIn := client.ActingAs(&ana).WithSession(map[string]any{workspaces.SessionKey: other.ID})
 
 	signedIn.GetJSON("/test/member").AssertOK().AssertJSONPath("workspace_id", own.ID).
 		AssertSessionHas(workspaces.SessionKey, own.ID)
 	signedIn.GetJSON("/test/member?workspace_id=999").AssertJSONPath("workspace_id", own.ID)
+	// The person's menu names their own address, and nobody else's.
 	signedIn.Get("/").AssertProp("workspace.id", own.ID).AssertProp("workspace.role", "owner").
-		AssertPropMissing("auth.user.email")
+		AssertProp("auth.user.email", ana.Email).AssertDontSee(bob.Email)
 }
 
 func TestARemovedMemberLosesAccessOnTheNextRequest(t *testing.T) {

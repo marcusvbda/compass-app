@@ -2,8 +2,9 @@ import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Avatar, initials } from '@/components/ui/Avatar';
 import { ink, white } from '@/lib/accent';
-import { avatarColors, avatarPaint, defaultAvatarColor } from '@/lib/avatar';
+import { avatarPaint, defaultAvatarColor } from '@/lib/avatar';
 import { contrast, parseHex, type Rgb } from '@/lib/color';
+import { readyColors } from '@/lib/readyColors';
 
 describe('initials', () => {
     it.each([
@@ -31,7 +32,7 @@ const sweep = steps.flatMap((red) => steps.flatMap((green) => steps.map((blue): 
 
 describe('the color of an avatar', () => {
     it('keeps the letters readable over the whole gradient of any color', () => {
-        for (const rgb of [...avatarColors.map(({ value }) => parseHex(value)), ...sweep]) {
+        for (const rgb of [...readyColors.map(({ value }) => parseHex(value)), ...sweep]) {
             const hex = `#${rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
             const { from, to, letters } = avatarPaint(hex);
             // Both ends bound what is between them: the gradient only moves away from the letters.
@@ -53,10 +54,10 @@ describe('the color of an avatar', () => {
         expect(circle.style.backgroundImage).toContain(`rgb(${paint.from.join(', ')})`);
     });
 
-    it('gives whoever has not chosen one of the first four, always the same for them', () => {
+    it('gives whoever has not chosen one of the ready colors, always the same for them', () => {
         const given = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(defaultAvatarColor));
 
-        expect(given).toEqual(new Set(avatarColors.slice(0, 4).map(({ value }) => value)));
+        expect(given).toEqual(new Set(readyColors.map(({ value }) => value)));
         expect(defaultAvatarColor('ana@example.com')).toBe(defaultAvatarColor('ana@example.com'));
     });
 });
