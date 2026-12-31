@@ -17,7 +17,7 @@ Keep its code in `resources/js/components/liquid-glass/`, copied from its regist
 - `@ui-sdk/core` and `@ui-sdk/react` are pinned to exactly `0.1.0-beta.13`: a beta may change its API in any release.
 - The glass is downloaded on demand, after the first paint. The button is there from the start, at its final size, and keeps a press made before the glass arrives.
 - The buttons that open it keep the system's look: our styles hide the glass they would wear at rest.
-- The toast does not bend the page as it arrives (`gather={false}`).
+- A toast arrives with the kit's own effect: the page leans in towards it and a ripple runs out, for about a second. It does not play under reduced motion or without WebGL2.
 
 ## Content Security Policy
 
