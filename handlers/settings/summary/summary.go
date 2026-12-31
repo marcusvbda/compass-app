@@ -27,9 +27,10 @@ func Share(r *web.Request, next web.Next) *web.Response {
 	current := workspaces.Current(r.Context())
 	if current != nil && current.Role == models.RoleOwner {
 		workspaceID := current.WorkspaceID
+		// Live, as the team is: someone may join while the page is open.
 		inertia.Share(r, "summary", inertia.Lazy(func(ctx context.Context) (values, error) {
 			return of(ctx, workspaceID)
-		}))
+		}).Live(workspaces.SetupChanged{WorkspaceID: workspaceID}))
 	}
 
 	return next(r)

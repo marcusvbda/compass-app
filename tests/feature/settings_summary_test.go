@@ -31,3 +31,10 @@ func TestTheSettingsValuesGoToTheOwnerInTheSettingsAlone(t *testing.T) {
 	client.ActingAs(&owner).Get("/").AssertOK().AssertPropMissing("summary")
 	client.ActingAs(&operator).Get("/settings/account").AssertOK().AssertPropMissing("summary")
 }
+
+func TestTheSettingsValuesAreReadAgainWhenTheTeamChanges(t *testing.T) {
+	setup := found(t, tests.New(t))
+
+	setup.client.Get("/settings/team").AssertOK().AssertInertia("Settings/Team").
+		AssertSee(`"liveProps":{"summary"`)
+}

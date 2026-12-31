@@ -251,7 +251,7 @@ describe('Settings, team', () => {
 
         await findToast(/Convite criado/);
         expect(sentBody(fetch, 1)).toMatchObject({ email: 'duda@example.com', name: 'Duda', position: 'Mídia' });
-        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team', 'summary'] }));
     });
 
     it('edits a member, keeping the name, and an invitation', async () => {
@@ -297,12 +297,12 @@ describe('Settings, team', () => {
         await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
         let dialog = await screen.findByRole('dialog', { name: 'Remover Bia Souza?' });
         expect(dialog).toHaveTextContent('perde o acesso a Acme agora mesmo');
-        await user.click(within(dialog).getByRole('button', { name: 'Manter na equipe' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Manter' }));
         expect(request.fetch).not.toHaveBeenCalled();
 
         await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
         dialog = await screen.findByRole('dialog', { name: 'Remover Bia Souza?' });
-        const confirm = within(dialog).getByRole('button', { name: 'Remover da equipe' });
+        const confirm = within(dialog).getByRole('button', { name: 'Remover' });
         await user.click(confirm);
         expect(confirm).toBeDisabled();
         expect(request.fetch.mock.calls[0]?.[0]).toBe('/settings/team/members/3');
@@ -313,7 +313,7 @@ describe('Settings, team', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         // The button that asked goes with the person, so the focus goes where the next one is invited.
         expect(emailField()).toHaveFocus();
-        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team', 'summary'] }));
     });
 
     it('explains a removal that failed beside its button, and reads the team again', async () => {
@@ -324,10 +324,10 @@ describe('Settings, team', () => {
 
         await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
         const dialog = await screen.findByRole('dialog', { name: 'Remover Bia Souza?' });
-        await user.click(within(dialog).getByRole('button', { name: 'Remover da equipe' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Remover' }));
 
         expect(await within(dialog).findByText(/Não foi possível concluir/)).toBeInTheDocument();
-        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team', 'summary'] }));
         expect(success).not.toHaveBeenCalled();
     });
 
