@@ -4,6 +4,7 @@ import {
     checkAccessibility,
     emailedLink,
     heading,
+    picture,
     section,
     sections,
     settingsButton,
@@ -60,6 +61,17 @@ const recordSuccessScreen = (page: Page) =>
         requestAnimationFrame(frame);
     });
 
+/** The workspace's logo from the server, decoded: a broken or blocked one is taken off the page. */
+const logo = async (page: Page) =>
+    await expect
+        .poll(() =>
+            page
+                .locator('img[src^="/workspaces/"]')
+                .first()
+                .evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]),
+        )
+        .toEqual([256, 256]);
+
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 async function invite(page: Page, email: string) {
@@ -90,9 +102,13 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await continueButton(page).click();
     await expect(workspaceName(page)).toHaveAttribute('aria-invalid', 'true');
     const orange = await brand(page);
-    await page.getByRole('radio', { name: 'Roxo' }).click();
+    await page.getByRole('radiogroup', { name: 'Cor do workspace' }).getByRole('radio', { name: 'Roxo' }).click();
     expect(await brand(page)).not.toBe(orange);
     await workspaceName(page).fill('Agência Exemplo');
+    await page.locator('input[type="file"]').setInputFiles(await picture(page));
+    await page.getByRole('dialog', { name: 'Recorte o logo' }).getByRole('button', { name: 'Usar imagem' }).click();
+    await expect(page.getByRole('button', { name: 'Trocar logo' })).toBeVisible();
+    await checkAccessibility(page);
     await continueButton(page).click();
 
     await heading(page, 'Escolha o nome do seu maestro');
@@ -144,6 +160,9 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await page.getByRole('link', { name: 'Começar' }).click();
     await settingsButton(page).click();
     await heading(page, 'Seu workspace');
+    // In the bar and beside the buttons of the form.
+    await expect(page.locator('img[src^="/workspaces/"]')).toHaveCount(2);
+    await logo(page);
 
     for (const [name, title] of [
         ['Maestro', 'Nina, do seu jeito'],
@@ -173,6 +192,8 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await joining.getByRole('button', { name: 'Entrar no workspace' }).click();
     await expect(settingsButton(joining)).toBeVisible();
     await expect(joining).toHaveURL('/');
+    // A member sees the workspace's logo too.
+    await logo(joining);
 
     // The owner sees them in, live or on the next visit.
     await section(page, 'Equipe').click();

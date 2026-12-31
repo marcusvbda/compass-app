@@ -5,6 +5,7 @@ import {
     checkAccessibility,
     giveWorkspace,
     heading,
+    picture,
     section,
     settingsButton,
     signIn,
@@ -19,20 +20,6 @@ async function open(page: Page, account: { email: string; password: string }) {
     await signIn(page, account);
     await settingsButton(page).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-}
-
-/** A wide PNG with a transparent half, made by the browser itself. */
-async function picture(page: Page) {
-    const url = await page.evaluate(() => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 320;
-        canvas.height = 240;
-        canvas.getContext('2d')?.fillRect(0, 0, 160, 240);
-
-        return canvas.toDataURL('image/png');
-    });
-
-    return { name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(url.slice(url.indexOf(',') + 1), 'base64') };
 }
 
 /** A photo from the server, decoded: a broken or blocked one is taken off the page. */

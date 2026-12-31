@@ -83,8 +83,8 @@ export default function Account({ account }: { account: AccountData }) {
                         <Avatar
                             name={profile.values.name}
                             seed={account.email}
-                            color={profile.color}
-                            photo={profile.photo}
+                            color={profile.picture.color}
+                            photo={profile.picture.url}
                             className="size-32 text-4xl shadow-2xl"
                         />
                         <div className="grid max-w-full gap-1">

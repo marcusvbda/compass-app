@@ -28,6 +28,8 @@ type Workspace struct {
 	WorkspaceName string `json:"workspace_name"`
 	Color         string `json:"color" transform:"lowercase"`
 	About         string `json:"about"`
+	// LogoColor is nil for a logo that follows the workspace's color.
+	LogoColor *string `json:"logo_color" transform:"lowercase"`
 }
 
 // Fields returns the rules of the workspace's fields.
@@ -36,12 +38,13 @@ func (f *Workspace) Fields() []validation.FieldRules {
 		rule.Field(&f.WorkspaceName, rule.Required, rule.Min(2), rule.Max(120)),
 		rule.Field(&f.Color, rule.Required, rule.Regex(colorPattern)),
 		rule.Field(&f.About, rule.Max(2000)),
+		rule.Field(&f.LogoColor, Color),
 	}
 }
 
 // Details converts the validated input. The visibility is chosen with the team.
 func (f *Workspace) Details() workspaces.Details {
-	return workspaces.Details{Name: f.WorkspaceName, AccentColor: f.Color, About: f.About}
+	return workspaces.Details{Name: f.WorkspaceName, AccentColor: f.Color, About: f.About, LogoColor: f.LogoColor}
 }
 
 // Eyes is where the eyes of a shape are, within what the sliders allow.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { maxPhotoBytes, openPhoto, photoCanvas, type PhotoSource, photoSide } from '@/features/account/photo';
+import { maxPhotoBytes, openPhoto, photoCanvas, type PhotoSource, photoSide } from '@/components/picture/photo';
 
 const file = (bytes: number[], name = 'photo.jpg', type = 'image/jpeg') =>
     new File([new Uint8Array(bytes)], name, { type });

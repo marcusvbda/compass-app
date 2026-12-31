@@ -2,7 +2,13 @@ import type * as z from 'zod/mini';
 import { type maestroSchema, savedDrawing, type workspaceSchema } from '@/features/onboarding/schemas';
 
 /** The server's name of each field, and the form's. */
-export const workspaceFields = { workspace_name: 'name', color: 'color', about: 'about' } as const;
+export const workspaceFields = {
+    workspace_name: 'name',
+    color: 'color',
+    about: 'about',
+    logo: 'logo',
+    logo_color: 'logoColor',
+} as const;
 
 export const maestroFields = {
     maestro_name: 'name',
@@ -28,8 +34,9 @@ export function formErrors(fields: Record<string, string>, names: Readonly<Recor
     return found;
 }
 
-export function workspaceBody({ name, color, about }: z.output<typeof workspaceSchema>) {
-    return { workspace_name: name, color, about };
+export function workspaceBody({ name, color, about, logoColor, logo }: z.output<typeof workspaceSchema>) {
+    // A logo left alone is not sent: JSON has no undefined.
+    return { workspace_name: name, color, about, logo_color: logoColor, logo };
 }
 
 export function maestroBody({ name, shape, eyeColor, tone, own, eyes }: z.output<typeof maestroSchema>) {

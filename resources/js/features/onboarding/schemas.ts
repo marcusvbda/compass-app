@@ -19,6 +19,10 @@ export const workspaceSchema = z.object({
         z.refine((value) => characters(value) <= limits.workspaceNameMax, message('validation.workspaceName.max')),
     ),
     color,
+    /** Null while the logo follows the workspace's color. */
+    logoColor: z.nullable(color),
+    /** Left out to keep the logo, null to remove it, or a new JPEG. */
+    logo: z.optional(z.nullable(z.string())),
     about: z.string().check(z.refine((value) => characters(value) <= limits.about, message('validation.about.max'))),
 });
 

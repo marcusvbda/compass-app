@@ -22,6 +22,7 @@ import (
 	"app/audit"
 	"app/database/factories"
 	"app/models"
+	"app/photos"
 	"app/tests"
 )
 
@@ -64,8 +65,14 @@ func profile(changes ...map[string]any) map[string]any {
 func files(t *testing.T, client *laraveltest.Client) []string {
 	t.Helper()
 
+	return filesUnder(t, client, "users")
+}
+
+func filesUnder(t *testing.T, client *laraveltest.Client, directory string) []string {
+	t.Helper()
+
 	var found []string
-	for path, err := range client.Disk("local").AllFiles(client.Context(), "users") {
+	for path, err := range client.Disk("local").AllFiles(client.Context(), directory) {
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -244,7 +251,7 @@ func TestAPhotoIsStoredUnderThePersonAndReplacesTheOneBefore(t *testing.T) {
 func TestAPhotoIsAcceptedByWhatItContains(t *testing.T) {
 	client, user, _ := signedIn(t)
 	whole := jpegOf(t, 256, 256)
-	padded := slices.Concat(whole, make([]byte, accounts.MaxPhotoBytes))
+	padded := slices.Concat(whole, make([]byte, photos.MaxBytes))
 
 	for name, bad := range map[string]string{
 		"a PNG that says JPEG": "data:image/jpeg;base64," + strings.TrimPrefix(drawing(t, 16), "data:image/png;base64,"),
@@ -252,8 +259,8 @@ func TestAPhotoIsAcceptedByWhatItContains(t *testing.T) {
 		"text":                 dataURL("image/jpeg", []byte("<svg onload=alert(1)/>")),
 		"not base64":           "data:image/jpeg;base64,???",
 		"an address":           "https://example.com/photo.jpg",
-		"too wide":             dataURL("image/jpeg", jpegOf(t, accounts.MaxPhotoSide+1, 16)),
-		"too tall":             dataURL("image/jpeg", jpegOf(t, 16, accounts.MaxPhotoSide+1)),
+		"too wide":             dataURL("image/jpeg", jpegOf(t, photos.MaxSide+1, 16)),
+		"too tall":             dataURL("image/jpeg", jpegOf(t, 16, photos.MaxSide+1)),
 		"cut short":            dataURL("image/jpeg", whole[:len(whole)/2]),
 		"too many bytes":       dataURL("image/jpeg", padded),
 	} {
@@ -295,7 +302,7 @@ func TestAProfileThatCannotBeSavedLeavesNoFileBehind(t *testing.T) {
 	before := files(t, client)
 
 	// The database refuses the name, after the new file was written.
-	refused := accounts.Profile{Name: "A", Photo: jpegOf(t, 8, 8)}
+	refused := accounts.Profile{Name: "A", Photo: photos.Change{New: jpegOf(t, 8, 8)}}
 	if err := accounts.UpdateProfile(ctx, user.ID, refused, audit.Origin{}); err == nil {
 		t.Fatal("the database accepted a name of one character")
 	}
@@ -381,7 +388,7 @@ func TestAPhotoIsSeenByItsOwnerAndTheirColleagues(t *testing.T) {
 	loner := account(t, client)
 	alone := client.NewBrowser().ActingAs(&loner)
 	if err := accounts.UpdateProfile(client.Context(), loner.ID, accounts.Profile{
-		Name: loner.Name, Photo: jpegOf(t, 8, 8),
+		Name: loner.Name, Photo: photos.Change{New: jpegOf(t, 8, 8)},
 	}, audit.Origin{}); err != nil {
 		t.Fatal(err)
 	}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { limits, maestroSchema, workspaceSchema } from '@/features/onboarding/schemas';
 
-const workspace = { name: 'Agência', color: '#ff7a1a', about: '' };
+const workspace = { name: 'Agência', color: '#ff7a1a', logoColor: null, about: '' };
 const maestro = {
     name: 'Tom',
     shape: 'ball',

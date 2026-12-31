@@ -86,7 +86,7 @@ function leave(path: string) {
     return stopped;
 }
 
-const settings = { name: 'Acme', color: '#ff7a1a', about: '' };
+const settings = { name: 'Acme', color: '#ff7a1a', about: '', logoColor: null, logoUrl: null };
 
 describe('Settings', () => {
     it('saves the workspace only once something changed', async () => {
@@ -105,7 +105,7 @@ describe('Settings', () => {
         expect(screen.getByText('Tudo salvo.')).toBeInTheDocument();
         expect(fetch.mock.calls[0]?.[0]).toBe('/settings/workspace');
         expect(fetch.mock.calls[0]?.[1]?.method).toBe('PUT');
-        expect(sentBody(fetch)).toEqual({ workspace_name: 'Acme 2', color: '#ff7a1a', about: '' });
+        expect(sentBody(fetch)).toEqual({ workspace_name: 'Acme 2', color: '#ff7a1a', about: '', logo_color: null });
         expect(reload).toHaveBeenCalled();
     });
 

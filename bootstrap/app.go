@@ -107,7 +107,7 @@ func share(r *web.Request) (inertia.Props, error) {
 	for i, membership := range memberships {
 		choices[i] = map[string]any{
 			"id": membership.WorkspaceID, "name": membership.Name, "role": membership.Role,
-			"accentColor": membership.AccentColor,
+			"accentColor": membership.AccentColor, "logoColor": membership.LogoColor, "logoUrl": membership.LogoURL,
 		}
 	}
 	props := inertia.Props{
@@ -125,6 +125,7 @@ func share(r *web.Request) (inertia.Props, error) {
 	if current := workspaces.Current(r.Context()); current != nil {
 		props["workspace"] = map[string]any{
 			"id": current.WorkspaceID, "name": current.Name, "role": current.Role, "accentColor": current.AccentColor,
+			"logoColor": current.LogoColor, "logoUrl": current.LogoURL,
 		}
 	}
 

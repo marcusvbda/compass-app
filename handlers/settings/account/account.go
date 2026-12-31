@@ -16,6 +16,7 @@ import (
 	"app/audit"
 	"app/handlers/forms"
 	"app/models"
+	"app/photos"
 )
 
 type form struct {
@@ -57,8 +58,8 @@ func Update(r *web.Request) *web.Response {
 	profile := accounts.Profile{Name: input.Name, Color: input.AvatarColor}
 	if photo, sent := input.Photo.Get(); sent {
 		if photo == nil {
-			profile.RemovePhoto = true
-		} else if profile.Photo, err = accounts.DecodePhoto(*photo); errors.Is(err, accounts.ErrPhoto) {
+			profile.Photo.Remove = true
+		} else if profile.Photo.New, err = photos.Decode(*photo); errors.Is(err, photos.ErrPhoto) {
 			return web.Invalid("photo", lang.Get(r, "account.photo"))
 		} else if err != nil {
 			return web.Fail(err)

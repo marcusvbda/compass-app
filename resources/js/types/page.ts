@@ -7,6 +7,9 @@ export interface WorkspaceAccess {
     role: string;
     /** Themes the signed-in application. */
     accentColor?: string | null;
+    /** Behind the logo's initials. Null follows the accent color. */
+    logoColor?: string | null;
+    logoUrl?: string | null;
 }
 
 export interface SharedProps {

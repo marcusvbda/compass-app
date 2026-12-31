@@ -34,12 +34,16 @@ type Answers struct {
 	// Key is the wizard's own, the same however many times it sends its answers.
 	Key       string
 	Workspace workspaces.Details
-	Maestro   maestros.Settings
-	Autonomy  string
-	People    []invitations.Person
+	// Logo is from photos.Decode, or nil.
+	Logo     []byte
+	Maestro  maestros.Settings
+	Autonomy string
+	People   []invitations.Person
 }
 
-// Complete saves every answer in one transaction, or nothing.
+// Complete saves every answer in one transaction, or nothing. The logo is a
+// file, so it is stored after the commit: a failure there is returned, and
+// sending the answers again stores it.
 //
 // A repeated request, such as a retry after a lost answer, returns the workspace
 // already made. Someone who can own no more gets [workspaces.ErrOwnedLimit].
@@ -86,6 +90,11 @@ func (s *Service) Complete(ctx context.Context, userID int64, answers Answers, o
 		maestros.Discard(ctx, staged)
 
 		return 0, fmt.Errorf("complete the onboarding: %w", err)
+	}
+	if answers.Logo != nil {
+		if err := workspaces.GiveLogo(ctx, workspaceID, answers.Logo); err != nil {
+			return 0, fmt.Errorf("complete the onboarding: %w", err)
+		}
 	}
 
 	return workspaceID, nil

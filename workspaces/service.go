@@ -16,6 +16,8 @@ type Membership struct {
 	WorkspaceID int64
 	Name        string
 	AccentColor string
+	LogoColor   *string
+	LogoURL     *string
 	Role        models.Role
 }
 
@@ -52,7 +54,8 @@ func List(ctx context.Context, userID int64) ([]Membership, error) {
 		// Missing when it was deleted between the two queries.
 		if workspace, ok := byID[member.WorkspaceID]; ok {
 			memberships = append(memberships, Membership{
-				WorkspaceID: workspace.ID, Name: workspace.Name, AccentColor: workspace.AccentColor, Role: member.Role,
+				WorkspaceID: workspace.ID, Name: workspace.Name, AccentColor: workspace.AccentColor,
+				LogoColor: workspace.LogoColor, LogoURL: workspace.LogoURL(), Role: member.Role,
 			})
 		}
 	}

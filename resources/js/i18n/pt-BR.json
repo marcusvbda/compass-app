@@ -293,6 +293,22 @@
             "namePlaceholder": "Ex.: Agência Exemplo",
             "color": "Cor do workspace",
             "colorHint": "Muda botões, bordas e destaques. O padrão é o laranja do trakt.",
+            "logo": {
+                "label": "Logo do workspace",
+                "limit": "JPEG, PNG ou WebP, até 5 MB. Sem imagem, mostramos as iniciais.",
+                "upload": "Enviar logo",
+                "replace": "Trocar logo",
+                "remove": "Remover logo",
+                "color": "Cor do logo",
+                "behindImage": "A cor aparece onde a imagem é transparente.",
+                "customColor": "Outra cor do logo",
+                "crop": {
+                    "title": "Recorte o logo",
+                    "hint": "Arraste a imagem para enquadrar.",
+                    "confirm": "Usar imagem",
+                    "cancel": "Cancelar"
+                }
+            },
             "about": "Sobre o seu negócio",
             "aboutPlaceholder": "Descreva o que sua empresa faz, quem são seus clientes e como sua equipe trabalha hoje...",
             "aboutHint": "Quanto mais contexto, melhor o maestro organiza sua operação.",
@@ -557,7 +573,7 @@
         },
         "workspace": {
             "title": "Seu workspace",
-            "description": "O nome, a cor e o que o maestro precisa saber sobre o trabalho de vocês."
+            "description": "O nome, a cor, o logo e o que o maestro precisa saber sobre o trabalho de vocês."
         },
         "maestro": {
             "title": "{{name}}, do seu jeito",
