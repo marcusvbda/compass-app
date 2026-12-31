@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { contrast, cssColor, lchToRgb, type Lch, type Rgb, toLch } from '@/lib/color';
+import { contrast, cssColor, hexColor, lchToRgb, type Lch, type Rgb, toLch, tones } from '@/lib/color';
 
 /** The theme's own accent: `--color-brand` in tokens.css. */
 export const defaultAccent = '#ff7a1a';
@@ -49,6 +49,14 @@ export function accentTokens(accent: string): Record<string, string> {
         '--art-shadow': tone(0.12, 0.3),
         '--art-shadow-edge': tone(0.18, 0.4),
     };
+}
+
+/** The accent as the four colors of a wave, from its back to its front: deep, vivid, light, and pale. */
+export function accentWave(accent: string) {
+    const { shade, mid, hi } = tones(accent);
+    const pale: Lch = [0.95, mid[1] * 0.25, mid[2]];
+
+    return [shade, mid, hi, pale].map(hexColor);
 }
 
 /** Themes the whole page with an accent while the caller is mounted. */

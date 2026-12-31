@@ -14,6 +14,7 @@ import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaest
 import { SetupFrame, SignOutButton } from '@/features/onboarding/SetupFrame';
 import { type ProgressLine, SetupProgress } from '@/features/onboarding/SetupProgress';
 import { SetupStepper, setupSteps } from '@/features/onboarding/SetupStepper';
+import { useSweptIn } from '@/features/onboarding/useSweptIn';
 import { defaultAccent, useAccent } from '@/lib/accent';
 import { useReloadOnSubscribe } from '@/lib/realtime';
 import type { SharedProps } from '@/types/page';
@@ -68,7 +69,7 @@ export default function OnboardingReady({ maestro, setup }: { maestro: SavedMaes
     const handled = sent + failed.length;
     const settled = setup.drawing !== 'pending' && handled >= total;
     // Stays finished: a later event must not send the person back to the progress.
-    const ready = waited === 'too-long' || (waited === 'enough' && settled);
+    const ready = useSweptIn(waited === 'too-long' || (waited === 'enough' && settled), accent);
     const values = savedValues({ ...maestro, hasDrawing: setup.drawing === 'stored' });
     const character = (mood: 'conducting' | 'cheerful') => (
         <MaestroCharacter mood={mood} eyeColor={values.eyeColor} {...drawing(values, values.shape)} />

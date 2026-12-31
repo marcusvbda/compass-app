@@ -1,10 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { photoCanvas } from '@/features/account/photo';
 import { profileSchema, type ProfileValues } from '@/features/account/schemas';
 import { reload } from '@/features/settings/useSettingsForm';
 import { defaultAvatarColor } from '@/lib/avatar';
 import { type ApiError, send } from '@/lib/http';
+import { notify } from '@/lib/notify';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 
 export interface AccountData {
@@ -16,6 +18,7 @@ export interface AccountData {
 
 /** The name, color, and photo being edited, which are saved together. */
 export function useProfileForm(account: AccountData) {
+    const { t } = useTranslation();
     const initial: ProfileValues = { name: account.name, avatar_color: account.avatarColor, photo: undefined };
     const form = useValidatedForm(profileSchema, initial);
     // The cut of a photo not saved yet, to paint it again over another color.
@@ -27,6 +30,7 @@ export function useProfileForm(account: AccountData) {
             await reload();
             setCut(null);
             form.set('photo', undefined);
+            void notify.success(t('settings.account.profileSaved'));
         },
     });
 

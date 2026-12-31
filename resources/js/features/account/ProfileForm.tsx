@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
-import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -39,11 +38,6 @@ export function ProfileForm({ account, profile }: { account: AccountData; profil
                 />
             </FormField>
             <RequestError error={save.error} />
-            {save.isSuccess && (
-                <Alert variant="success" className="mt-4">
-                    {t('settings.account.profileSaved')}
-                </Alert>
-            )}
             <div className="mt-5 flex justify-end">
                 <Button type="submit" variant="secondary" loading={save.isPending} className="max-md:w-full">
                     {t('settings.account.saveProfile')}

@@ -503,6 +503,37 @@ describe('Onboarding, autonomy and team', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ['after the error of continuing without anyone', ''],
+        ['with an address typed and not added', 'bia@example.com'],
+    ])('skips at the first press %s', async (_, address) => {
+        const fetch = stubFetch({ status: 204 });
+        const user = await open();
+        await toTeam(user);
+        await user.click(continueButton());
+        expect(screen.getByRole('alert')).toHaveTextContent('Adicione alguém');
+        if (address) {
+            await user.type(emailField(), address);
+        }
+
+        await user.click(screen.getByRole('button', { name: 'Pular' }));
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith('/onboarding/ready', expect.anything()));
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(sentBody(fetch)).toMatchObject({ invitations: [] });
+    });
+
+    it('keeps a refusal that no step can show on the screen', async () => {
+        stubFetch({ status: 422, body: { errors: { creation_key: ['Recusado.'] } } });
+        const user = await open();
+        await toTeam(user);
+
+        await user.click(screen.getByRole('button', { name: 'Pular' }));
+
+        expect(await title('Não deu para criar o workspace')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+    });
+
     it('sends every answer at once and opens the success page', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = await open();

@@ -16,16 +16,19 @@ if (process.env.VITEST) {
 // only the coverage report is taken without it.
 const measuringCoverage = process.argv.includes('--coverage');
 
+// Third-party code kept as it came: see its README.
+const vendored = 'resources/js/components/liquid-glass/**';
+
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'coverage/**', '.agents/**'],
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'coverage/**', '.agents/**', vendored],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**', '.agents/**', 'docs/**', 'lang/**', 'coverage/**'],
+        ignorePatterns: ['**/*.md', 'resources/views/**', '.agents/**', 'docs/**', 'lang/**', 'coverage/**', vendored],
     },
     plugins: lazyPlugins(() => [
         laravel({
@@ -46,6 +49,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         coverage: {
             provider: 'v8',
             include: ['resources/js/{components,features,lib}/**/*.{ts,tsx}'],
+            exclude: [vendored],
             thresholds: { lines: 70, functions: 70, branches: 70, statements: 70 },
         },
     },

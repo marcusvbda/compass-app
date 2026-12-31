@@ -10,6 +10,7 @@ import {
     signUp,
     sql,
     test,
+    toast,
     watch,
 } from './support';
 import { expect } from '@playwright/test';
@@ -62,7 +63,7 @@ test('refuses an unconfirmed account and resends from there', async ({ page }) =
     await page.getByRole('link', { name: 'Reenviar confirmação' }).click();
     await heading(page, 'Confira seu e-mail');
     await page.getByRole('button', { name: 'Reenviar e-mail' }).click();
-    await expect(page.getByRole('status')).toContainText('Pedido recebido.');
+    await expect(toast(page, 'Pedido recebido.')).toBeVisible();
 
     await page.goto(await emailedLink(account.email, 'email/verify'));
     await page.getByRole('button', { name: 'Confirmar e-mail' }).click();

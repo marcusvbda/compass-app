@@ -98,7 +98,7 @@ test('refuses to save a page whose workspace another tab left', async ({ page, c
     await heading(second, 'Sua conta');
 
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await expect(page.getByRole('alert')).toContainText('nada foi alterado aqui');
+    await expect(page.getByRole('alert').filter({ hasText: 'nada foi alterado aqui' })).toBeVisible();
     await checkAccessibility(page);
 });
 

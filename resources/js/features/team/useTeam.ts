@@ -1,7 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import type { Person, Visibility } from '@/features/team/schemas';
 import { reload } from '@/features/settings/useSettingsForm';
 import { type ApiError, send } from '@/lib/http';
+import { notify } from '@/lib/notify';
 
 /** Someone who joined. */
 export interface Member extends Person {
@@ -23,39 +25,44 @@ export interface Team {
     invitations: Pending[];
 }
 
-const onSuccess = () => reload(['team']);
-
 /** Every change the settings make to the team. */
 export function useTeam() {
+    const { t } = useTranslation();
+    /** Shows the team as it is now, and then says what was done. */
+    const done = async (message: string) => {
+        await reload(['team']);
+        void notify.success(message);
+    };
+
     const invite = useMutation<void, ApiError, Person>({
         mutationFn: (person) => send('/settings/team/invitations', person),
-        onSuccess,
+        onSuccess: () => done(t('settings.team.invited')),
     });
     const updateInvitation = useMutation<void, ApiError, Pending>({
         mutationFn: ({ id, name, position, responsibilities }) =>
             send(`/settings/team/invitations/${id}`, { name, position, responsibilities }, 'PUT'),
-        onSuccess,
+        onSuccess: () => done(t('settings.saved')),
     });
     const revoke = useMutation<void, ApiError, number>({
         mutationFn: (id) => send(`/settings/team/invitations/${id}`, undefined, 'DELETE'),
-        onSuccess,
+        onSuccess: () => done(t('settings.team.revoked')),
         // Someone may have accepted it meanwhile: show the team as it is.
         onError: () => void reload(['team']),
     });
     const updateMember = useMutation<void, ApiError, Member>({
         mutationFn: ({ id, position, responsibilities }) =>
             send(`/settings/team/members/${id}`, { position, responsibilities }, 'PUT'),
-        onSuccess,
+        onSuccess: () => done(t('settings.saved')),
     });
     const removeMember = useMutation<void, ApiError, Member>({
         mutationFn: ({ id }) => send(`/settings/team/members/${id}`, undefined, 'DELETE'),
-        onSuccess,
+        onSuccess: (_, { name }) => done(t('settings.team.removed', { name })),
         // Another tab may have removed them already: show the team as it is.
         onError: () => void reload(['team']),
     });
     const visibility = useMutation<void, ApiError, Visibility>({
         mutationFn: (choice) => send('/settings/team/visibility', { visibility: choice }, 'PUT'),
-        onSuccess,
+        onSuccess: () => done(t('settings.saved')),
     });
 
     return { invite, updateInvitation, revoke, updateMember, removeMember, visibility };

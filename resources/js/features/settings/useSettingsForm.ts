@@ -1,9 +1,11 @@
 import { router } from '@inertiajs/react';
 import { useMutation } from '@tanstack/react-query';
 import { type SyntheticEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type * as z from 'zod/mini';
 import { formErrors } from '@/features/onboarding/requests';
 import { type ApiError, send } from '@/lib/http';
+import { notify } from '@/lib/notify';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 
 interface Target<Parsed> {
@@ -24,6 +26,7 @@ export function useSettingsForm<Values extends Record<string, unknown>, Parsed>(
     initial: Values,
     { url, body, names }: Target<Parsed>,
 ) {
+    const { t } = useTranslation();
     const form = useValidatedForm(schema, initial);
     const [saved, setSaved] = useState(initial);
     const save = useMutation<void, ApiError, { sent: object; values: Values }>({
@@ -32,6 +35,7 @@ export function useSettingsForm<Values extends Record<string, unknown>, Parsed>(
             setSaved(values);
             // The workspace's name and color are shared by every page.
             await reload();
+            void notify.success(t('settings.saved'));
         },
         onError: ({ failure }) => {
             if (failure.kind === 'validation') {

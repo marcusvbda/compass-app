@@ -7,7 +7,7 @@ import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { pageWorkspace } from '@/lib/pageWorkspace';
 import Account from '@/pages/Settings/Account';
 import Workspace from '@/pages/Settings/Workspace';
-import { pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
+import { findAlert, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
 import { listeners, reload, shared, visit } from '../../support/inertia';
 
@@ -100,7 +100,7 @@ describe('WorkspaceSwitcher', () => {
         await openMenu(user);
         await user.click(screen.getByRole('menuitemradio', { name: /Agência Exemplo/ }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir');
+        expect(await findAlert()).toHaveTextContent('Não foi possível concluir');
         expect(reload).toHaveBeenCalledWith({ only: ['workspaces', 'canCreateWorkspace'] });
         expect(visit).not.toHaveBeenCalled();
     });

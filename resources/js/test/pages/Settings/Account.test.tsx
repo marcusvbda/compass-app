@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { photoCanvas } from '@/features/account/photo';
 import type { AccountData } from '@/features/account/useProfileForm';
 import Account from '@/pages/Settings/Account';
-import { pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
+import { dismissToasts, findAlert, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
 import { listeners, reload, shared } from '../../support/inertia';
 
@@ -28,7 +28,8 @@ beforeEach(() => {
     vi.spyOn(photoCanvas, 'paint').mockImplementation((_, color) => `data:image/jpeg;base64,${color}`);
 });
 
-afterEach(() => {
+afterEach(async () => {
+    await dismissToasts();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.clearAllMocks();
@@ -77,7 +78,7 @@ describe('Settings, account', () => {
         expect(fetch).not.toHaveBeenCalled();
 
         await user.click(save());
-        await screen.findByText('Perfil salvo.');
+        await findToast('Perfil salvo.');
         expect(sentBody(fetch)).toEqual({ name: 'Bruno Lima', avatar_color: '#6d28d9' });
     });
 
@@ -90,7 +91,7 @@ describe('Settings, account', () => {
         fireEvent.input(screen.getByLabelText('Outra cor', { selector: 'input' }), { target: { value: '#fdf6b2' } });
         await user.click(save());
 
-        await screen.findByText('Perfil salvo.');
+        await findToast('Perfil salvo.');
         expect(sentBody(fetch)).toEqual({ name: 'Ana Prado', avatar_color: '#fdf6b2' });
     });
 
@@ -125,7 +126,7 @@ describe('Settings, account', () => {
         });
 
         request.finish();
-        await screen.findByText('Perfil salvo.');
+        await findToast('Perfil salvo.');
         expect(reload).toHaveBeenCalled();
         // The draft gives way to what the server has, which this test's props still say is nothing.
         expect(images()).toEqual([null, null]);
@@ -143,7 +144,7 @@ describe('Settings, account', () => {
         expect(screen.getByRole('button', { name: 'Enviar foto' })).toHaveFocus();
 
         await user.click(save());
-        await screen.findByText('Perfil salvo.');
+        await findToast('Perfil salvo.');
         expect(sentBody(fetch)).toEqual({ name: 'Ana Prado', avatar_color: null, photo: null });
     });
 
@@ -156,7 +157,7 @@ describe('Settings, account', () => {
         await press(user, 'Remover foto');
         await user.click(save());
 
-        await screen.findByText('Perfil salvo.');
+        await findToast('Perfil salvo.');
         expect(sentBody(fetch)).toEqual({ name: 'Ana Prado', avatar_color: null });
     });
 
@@ -191,7 +192,7 @@ describe('Settings, account', () => {
 
         await choose(user, new File(['GIF89a......'], 'me.gif'));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Use uma imagem JPEG, PNG ou WebP.');
+        expect(await findAlert()).toHaveTextContent('Use uma imagem JPEG, PNG ou WebP.');
         expect(screen.getByRole('group', { name: 'Foto' })).toHaveAccessibleDescription(
             /Use uma imagem JPEG, PNG ou WebP\./,
         );

@@ -126,6 +126,10 @@ Every important screen handles all of these:
 | Success | Visible confirmation of what happened |
 | Permission denied | Clear explanation, not a blank or broken screen |
 
+Say that something worked with `notify.success` from `lib/notify.ts`, once the screen shows the change. Do not add an inline success message. Errors stay on the screen, next to what failed. A screen that calls it may call `prepareToasts` first, because the toast's code loads on demand.
+
+`components/liquid-glass/` is third-party code. Read its `README.md` before touching it, and use it only through our own components and hooks.
+
 ## Responsiveness and accessibility
 
 - Design for phone, tablet, and desktop. The page never scrolls horizontally; wide content scrolls inside its own container.

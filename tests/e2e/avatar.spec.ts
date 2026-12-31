@@ -9,6 +9,7 @@ import {
     signIn,
     sql,
     test,
+    toast,
     watch,
 } from './support';
 
@@ -73,7 +74,7 @@ test('a photo is sent, cut, saved, and seen by the team @cross-browser', async (
     // The draft, before anything is sent: once beside the buttons and once in the preview.
     await expect(page.locator('img[src^="data:image/jpeg"]')).toHaveCount(2);
     await page.getByRole('button', { name: 'Salvar perfil' }).click();
-    await expect(page.getByText('Perfil salvo.')).toBeVisible();
+    await expect(toast(page, 'Perfil salvo.')).toBeVisible();
     await expect(saved(page)).toHaveCount(2);
     await decoded(page);
     await checkAccessibility(page);
@@ -90,8 +91,12 @@ test('a photo is sent, cut, saved, and seen by the team @cross-browser', async (
     await owners.close();
 
     await page.getByRole('button', { name: 'Remover foto' }).click();
+    // The draft already shows the initials: wait for the server before leaving the page.
+    const removed = page.waitForResponse(
+        (response) => response.request().method() === 'PUT' && response.url().endsWith('/settings/account'),
+    );
     await page.getByRole('button', { name: 'Salvar perfil' }).click();
-    await expect(page.getByRole('button', { name: 'Enviar foto' })).toBeVisible();
+    expect((await removed).status()).toBe(204);
     await page.reload();
     await heading(page, 'Sua conta');
     await expect(saved(page)).toHaveCount(0);

@@ -11,4 +11,9 @@ globalThis.ResizeObserver ??= class {
     disconnect() {}
 };
 
+// The toasts measure themselves apart from what is moving. Here nothing moves.
+if (typeof Element !== 'undefined' && !('getAnimations' in Element.prototype)) {
+    Object.assign(Element.prototype, { getAnimations: () => [] });
+}
+
 afterEach(cleanup);

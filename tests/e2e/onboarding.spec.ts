@@ -1,6 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import { checkAccessibility, emailedLink, heading, settingsButton, signIn, signUp, sql, test, watch } from './support';
+import {
+    checkAccessibility,
+    emailedLink,
+    heading,
+    settingsButton,
+    signIn,
+    signUp,
+    sql,
+    test,
+    toast,
+    watch,
+} from './support';
 
 const password = 'correct horse battery';
 
@@ -117,7 +128,7 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     }
     await workspaceName(page).fill('Agência Nova');
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await expect(page.getByText('Alterações salvas.')).toBeVisible();
+    await expect(toast(page, 'Alterações salvas.')).toBeVisible();
 
     // Another person, in a browser of their own.
     const theirs = await browser.newContext({ locale: 'pt-BR' });

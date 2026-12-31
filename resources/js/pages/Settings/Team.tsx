@@ -3,7 +3,6 @@ import { CircleCheck, CircleDashed, Clock, Mail, TriangleAlert } from 'lucide-re
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
-import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
@@ -160,11 +159,6 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                     {t('settings.team.seats', { used, max: teamLimits.invitations })}
                 </p>
                 <RequestError error={revoke.error ?? removeMember.error} />
-                {removeMember.isSuccess && (
-                    <Alert variant="success" className="mt-4">
-                        {t('settings.team.removed', { name: removeMember.variables.name })}
-                    </Alert>
-                )}
 
                 {used === 0 && (
                     <p className="mt-4 rounded-xl border border-dashed border-control-border/60 px-4 py-8 text-center text-muted">
@@ -231,11 +225,6 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                     onChange={(choice) => visibility.mutate(choice)}
                 />
                 <RequestError error={visibility.error} />
-                {invite.isSuccess && !asking && (
-                    <Alert variant="success" className="mt-4">
-                        {t('settings.team.invited')}
-                    </Alert>
-                )}
             </SettingsPanel>
 
             {asking && (
