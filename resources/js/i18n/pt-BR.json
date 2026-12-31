@@ -624,7 +624,8 @@
         },
         "account": {
             "title": "Sua conta",
-            "description": "Atualize seu nome, sua foto e sua senha.",
+            "description": "Como você é visto pelo time",
+            "owner": "Owner",
             "profile": "Perfil",
             "emailHint": "Não pode ser alterado.",
             "saveProfile": "Salvar perfil",

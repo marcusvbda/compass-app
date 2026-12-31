@@ -26,3 +26,34 @@
         gap: 0.5rem 0.75rem;
     }
 }
+
+/*
+ * The account has nothing to preview: the card keeps the size of the other
+ * sections, with what it is about and then its fields in one column in its middle.
+ */
+.onboarding-panel.settings-column {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+}
+
+.settings-column > * {
+    width: min(100%, 36rem);
+}
+
+.settings-column .onboarding-lead {
+    align-items: center;
+    padding: 2.25rem 2.5rem 0;
+    border-right: 0;
+    text-align: center;
+}
+
+.settings-column .onboarding-form {
+    padding-top: 1.75rem;
+}
+
+@media (max-width: 767px) {
+    .settings-column .onboarding-lead {
+        padding: 1.375rem 1.25rem 0;
+    }
+}

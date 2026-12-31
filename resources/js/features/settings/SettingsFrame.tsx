@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
+import { cn } from '@/lib/cn';
 import type { ApiError } from '@/lib/http';
 import { useUnsavedChanges } from '@/lib/useLeaveGuard';
 
@@ -58,23 +59,35 @@ interface SettingsPanelProps {
     title: string;
     description: string;
     heading?: Ref<HTMLHeadingElement>;
+    /** Beside the title: what tells who this is about. */
+    badge?: ReactNode;
+    /** For a section with nothing to show beside its fields: one above the other. */
+    column?: boolean;
     /** Below the description, beside the form: the preview, or who this is about. */
     aside?: ReactNode;
     children: ReactNode;
 }
 
-/** Two halves: what the section is about, and its fields. */
-export function SettingsPanel({ title, description, heading, aside, children }: SettingsPanelProps) {
+/** What the section is about, and its fields: in two halves, or in one centered column. */
+export function SettingsPanel({ title, description, heading, badge, column, aside, children }: SettingsPanelProps) {
     return (
-        <main className="onboarding-panel">
+        <main className={cn('onboarding-panel', column && 'settings-column')}>
             <section className="onboarding-lead">
-                <h1
-                    ref={heading}
-                    tabIndex={-1}
-                    className="relative z-10 text-[1.75rem] leading-tight font-medium text-balance outline-none"
+                <div
+                    className={cn(
+                        'relative z-10 flex min-w-0 flex-wrap items-center gap-3',
+                        column && 'justify-center',
+                    )}
                 >
-                    {title}
-                </h1>
+                    <h1
+                        ref={heading}
+                        tabIndex={-1}
+                        className="text-[1.75rem] leading-tight font-medium text-balance outline-none"
+                    >
+                        {title}
+                    </h1>
+                    {badge}
+                </div>
                 <p className="relative z-10 mt-2 max-w-[46ch] font-[350] text-muted">{description}</p>
                 {aside}
             </section>

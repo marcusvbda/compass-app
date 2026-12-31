@@ -245,3 +245,18 @@ func TestAChannelFollowsTheWorkspaceInUse(t *testing.T) {
 	subscribe(signedIn, workspaces.SetupChannel(first.ID)).AssertForbidden()
 	subscribe(signedIn, workspaces.SetupChannel(second.ID)).AssertOK()
 }
+
+func TestThePageSaysWhatThePersonDoesInTheWorkspaceInUse(t *testing.T) {
+	client := tests.New(t)
+	owner, studio := member(t, client, models.RoleOwner)
+	operator, _ := member(t, client, models.RoleOperator, studio)
+	_, err := model.Query[models.WorkspaceMember]().
+		Where("workspace_id", "=", studio.ID).Where("user_id", "=", operator.ID).
+		Update(client.Context(), db.Values{"position": "Designer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	page(client.NewBrowser().ActingAs(&operator), "/settings/account").AssertProp("workspace.position", "Designer")
+	page(client.NewBrowser().ActingAs(&owner), "/settings/account").AssertProp("workspace.position", nil)
+}

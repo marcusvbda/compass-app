@@ -1,19 +1,13 @@
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/ui/Avatar';
-import { cn } from '@/lib/cn';
+import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import type { Person } from '@/features/team/schemas';
-
-const tones = {
-    brand: 'border-brand/40 bg-brand/5 text-brand',
-    success: 'border-success/50 text-success',
-    danger: 'border-danger/50 text-danger',
-};
 
 interface PersonCardProps {
     /** Someone invited has chosen no avatar yet. */
     person: Person & { avatarColor?: string | null; avatarUrl?: string | null };
-    badge: { label: string; icon: ReactNode; tone?: keyof typeof tones };
+    badge: { label: string; icon: ReactNode; tone?: BadgeTone };
     onEdit: () => void;
     /** A `RemoveBadge`, or what asks before it. Without it, the person cannot be removed. */
     remove?: ReactNode;
@@ -41,15 +35,9 @@ export function PersonCard({ person, badge, onEdit, remove, error }: PersonCardP
                         <span className="truncate text-xs text-muted">{person.position}</span>
                         <span className="truncate text-xs text-subtle">{person.email}</span>
                     </span>
-                    <span
-                        className={cn(
-                            'flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-xs max-[30rem]:sr-only [&_svg]:size-3.5',
-                            tones[badge.tone ?? 'brand'],
-                        )}
-                    >
-                        {badge.icon}
+                    <Badge icon={badge.icon} tone={badge.tone} className="shrink-0 max-[30rem]:sr-only">
                         {badge.label}
-                    </span>
+                    </Badge>
                 </div>
                 {/* Over the whole card, so that its name is not at odds with the text under it. */}
                 <button

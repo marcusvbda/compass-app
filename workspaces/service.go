@@ -19,6 +19,8 @@ type Membership struct {
 	LogoColor   *string
 	LogoURL     *string
 	Role        models.Role
+	// Position is what the person does in the team. The owner has none.
+	Position *string
 }
 
 // List returns every workspace the user belongs to, the one they joined first
@@ -55,7 +57,7 @@ func List(ctx context.Context, userID int64) ([]Membership, error) {
 		if workspace, ok := byID[member.WorkspaceID]; ok {
 			memberships = append(memberships, Membership{
 				WorkspaceID: workspace.ID, Name: workspace.Name, AccentColor: workspace.AccentColor,
-				LogoColor: workspace.LogoColor, LogoURL: workspace.LogoURL(), Role: member.Role,
+				LogoColor: workspace.LogoColor, LogoURL: workspace.LogoURL(), Role: member.Role, Position: member.Position,
 			})
 		}
 	}

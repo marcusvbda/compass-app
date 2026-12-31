@@ -51,5 +51,3 @@ export function useProfileForm(account: AccountData) {
         },
     };
 }
-
-export type ProfileFormState = ReturnType<typeof useProfileForm>;

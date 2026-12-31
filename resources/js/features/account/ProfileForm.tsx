@@ -4,11 +4,12 @@ import { PictureField } from '@/components/picture/PictureField';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
-import type { AccountData, ProfileFormState } from '@/features/account/useProfileForm';
+import { type AccountData, useProfileForm } from '@/features/account/useProfileForm';
 import { limits } from '@/features/auth/schemas';
 
-export function ProfileForm({ account, profile }: { account: AccountData; profile: ProfileFormState }) {
+export function ProfileForm({ account }: { account: AccountData }) {
     const { t } = useTranslation();
+    const profile = useProfileForm(account);
     const { save } = profile;
 
     return (

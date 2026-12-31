@@ -35,6 +35,7 @@ interface Workspace {
     accentColor?: string;
     logoColor?: string | null;
     logoUrl?: string | null;
+    position?: string | null;
 }
 
 interface User {

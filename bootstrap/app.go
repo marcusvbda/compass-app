@@ -125,7 +125,7 @@ func share(r *web.Request) (inertia.Props, error) {
 	if current := workspaces.Current(r.Context()); current != nil {
 		props["workspace"] = map[string]any{
 			"id": current.WorkspaceID, "name": current.Name, "role": current.Role, "accentColor": current.AccentColor,
-			"logoColor": current.LogoColor, "logoUrl": current.LogoURL,
+			"logoColor": current.LogoColor, "logoUrl": current.LogoURL, "position": current.Position,
 		}
 	}
 

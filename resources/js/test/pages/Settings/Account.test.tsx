@@ -42,7 +42,7 @@ const name = () => screen.getByRole('textbox', { name: 'Nome' });
 const save = () => screen.getByRole('button', { name: 'Salvar perfil' });
 const press = (user: ReturnType<typeof userEvent.setup>, label: string) =>
     user.click(screen.getByRole('button', { name: label }));
-/** The large preview, then the one beside the buttons. */
+/** The circle beside the buttons: the only preview. */
 const circles = () => Array.from(document.querySelectorAll('span[aria-hidden][style*="linear-gradient"]'));
 const images = () => circles().map((circle) => circle.querySelector('img')?.getAttribute('src') ?? null);
 
@@ -58,6 +58,22 @@ async function cutAPhoto(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Settings, account', () => {
+    it('says whether the person owns the workspace, or what they do in its team', () => {
+        const { unmount } = show();
+        expect(screen.queryByText('Owner')).not.toBeInTheDocument();
+        unmount();
+
+        shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
+        const owner = show();
+        expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent('Sua contaOwner');
+        owner.unmount();
+
+        shared.workspace = { id: 7, name: 'Acme', role: 'operator', position: 'Designer' };
+        show();
+        expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent('Sua contaDesigner');
+        expect(screen.getByText('Como você é visto pelo time')).toBeInTheDocument();
+    });
+
     it('previews the name and the color before they are saved', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
@@ -71,10 +87,7 @@ describe('Settings, account', () => {
         await user.type(name(), 'Bruno Lima');
         await user.click(within(colors).getByRole('radio', { name: 'Verde' }));
 
-        const green = circles().map((circle) => (circle as HTMLElement).style.backgroundImage);
-        expect(circles().map((circle) => circle.textContent)).toEqual(['BL', 'BL']);
-        expect(green[0]).toBe(green[1]);
-        expect(screen.getByText('Bruno Lima')).toBeInTheDocument();
+        expect(circles().map((circle) => circle.textContent)).toEqual(['BL']);
         expect(fetch).not.toHaveBeenCalled();
 
         await user.click(save());
@@ -102,7 +115,7 @@ describe('Settings, account', () => {
         expect(screen.queryByRole('button', { name: 'Remover foto' })).not.toBeInTheDocument();
 
         await cutAPhoto(user);
-        expect(images()).toEqual(['data:image/jpeg;base64,#17b765', 'data:image/jpeg;base64,#17b765']);
+        expect(images()).toEqual(['data:image/jpeg;base64,#17b765']);
         expect(screen.getByRole('button', { name: 'Trocar foto' })).toBeInTheDocument();
         expect(screen.getByText('A cor aparece quando não há foto.')).toBeInTheDocument();
 
@@ -129,17 +142,17 @@ describe('Settings, account', () => {
         await findToast('Perfil salvo.');
         expect(reload).toHaveBeenCalled();
         // The draft gives way to what the server has, which this test's props still say is nothing.
-        expect(images()).toEqual([null, null]);
+        expect(images()).toEqual([null]);
     });
 
     it('goes back to the initials when the photo is removed, and saves that', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
         show(withPhoto);
-        expect(images()).toEqual(['/avatars/1?v=saved', '/avatars/1?v=saved']);
+        expect(images()).toEqual(['/avatars/1?v=saved']);
 
         await press(user, 'Remover foto');
-        expect(images()).toEqual([null, null]);
+        expect(images()).toEqual([null]);
         expect(circles()[0]).toHaveTextContent('AP');
         expect(screen.getByRole('button', { name: 'Enviar foto' })).toHaveFocus();
 
@@ -168,7 +181,7 @@ describe('Settings, account', () => {
             fireEvent.error(image);
         }
 
-        expect(images()).toEqual([null, null]);
+        expect(images()).toEqual([null]);
         expect(circles()[0]).toHaveTextContent('AP');
     });
 
@@ -183,7 +196,7 @@ describe('Settings, account', () => {
         expect(within(dialog).getByRole('slider', { name: 'Vertical' })).toHaveAttribute('data-disabled');
         await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
-        expect(images()).toEqual(['/avatars/1?v=saved', '/avatars/1?v=saved']);
+        expect(images()).toEqual(['/avatars/1?v=saved']);
     });
 
     it('says why a file is refused, beside the photo', async () => {

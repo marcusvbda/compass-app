@@ -59,12 +59,12 @@ test('a photo is sent, cut, saved, and seen by the team @cross-browser', async (
     await checkAccessibility(page);
     await page.getByRole('slider', { name: 'Zoom' }).press('ArrowRight');
     await page.getByRole('button', { name: 'Usar foto' }).click();
-    // The draft, before anything is sent: once beside the buttons and once in the preview.
-    await expect(page.locator('img[src^="data:image/jpeg"]')).toHaveCount(2);
+    // The draft, beside the buttons, before anything is sent.
+    await expect(page.locator('img[src^="data:image/jpeg"]')).toHaveCount(1);
     await page.getByRole('button', { name: 'Salvar perfil' }).click();
     await expect(toast(page, 'Perfil salvo.')).toBeVisible();
     // Saved, it is also the person's button in the bar.
-    await expect(saved(page)).toHaveCount(3);
+    await expect(saved(page)).toHaveCount(2);
     await decoded(page);
     await checkAccessibility(page);
 

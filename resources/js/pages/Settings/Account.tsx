@@ -2,13 +2,13 @@ import { Head } from '@inertiajs/react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
-import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { PasswordFields } from '@/features/auth/PasswordFields';
 import { ProfileForm } from '@/features/account/ProfileForm';
-import { type AccountData, useProfileForm } from '@/features/account/useProfileForm';
+import { RoleBadge } from '@/features/account/RoleBadge';
+import type { AccountData } from '@/features/account/useProfileForm';
 import { type PasswordChangeValues, passwordChangeSchema } from '@/features/auth/schemas';
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
 import { type ApiError, send } from '@/lib/http';
@@ -69,32 +69,17 @@ function PasswordForm({ email }: { email: string }) {
 
 export default function Account({ account }: { account: AccountData }) {
     const { t } = useTranslation();
-    // Held here: the preview beside the form follows it before it is saved.
-    const profile = useProfileForm(account);
 
     return (
         <SettingsFrame>
             <Head title={t('settings.title')} />
             <SettingsPanel
+                column
                 title={t('settings.account.title')}
+                badge={<RoleBadge />}
                 description={t('settings.account.description')}
-                aside={
-                    <div className="grid flex-1 content-center justify-items-center gap-4 py-10 text-center">
-                        <Avatar
-                            name={profile.values.name}
-                            seed={account.email}
-                            color={profile.picture.color}
-                            photo={profile.picture.url}
-                            className="size-32 text-4xl shadow-2xl"
-                        />
-                        <div className="grid max-w-full gap-1">
-                            <p className="text-xl font-medium break-words text-light">{profile.values.name}</p>
-                            <p className="text-muted">{account.email}</p>
-                        </div>
-                    </div>
-                }
             >
-                <ProfileForm account={account} profile={profile} />
+                <ProfileForm account={account} />
                 <PasswordForm email={account.email} />
             </SettingsPanel>
         </SettingsFrame>

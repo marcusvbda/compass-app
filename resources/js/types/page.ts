@@ -10,6 +10,8 @@ export interface WorkspaceAccess {
     /** Behind the logo's initials. Null follows the accent color. */
     logoColor?: string | null;
     logoUrl?: string | null;
+    /** What the person does in the team. Sent for the one in use. */
+    position?: string | null;
 }
 
 export interface SharedProps {
