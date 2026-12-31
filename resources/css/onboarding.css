@@ -223,18 +223,21 @@
 }
 
 .onboarding-space {
-    left: var(--x);
-    bottom: var(--y);
-    width: 0;
-    height: 0;
+    inset: 0;
     perspective: calc(var(--w) * 4);
+    perspective-origin: var(--x) calc(100% - var(--y));
+}
+
+/* The rings are wider than the stage: under a title, they are gone before they reach its text. */
+.onboarding-lead .onboarding-space {
+    mask-image: linear-gradient(to bottom, transparent 4%, black 34%);
 }
 
 /* Flat on the floor in the first step, and standing behind the maestro after it. */
 .onboarding-orbits {
     position: absolute;
-    left: calc(var(--w) * -1.35);
-    top: calc(var(--w) * -1.35);
+    left: calc(var(--x) - var(--w) * 1.35);
+    top: calc(100% - var(--y) - var(--w) * 1.35);
     width: calc(var(--w) * 2.7);
     height: calc(var(--w) * 2.7);
     color: var(--art-thread);
