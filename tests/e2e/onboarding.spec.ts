@@ -7,7 +7,8 @@ import {
     picture,
     section,
     sections,
-    settingsButton,
+    atHome,
+    openSettings,
     signIn,
     signUp,
     sql,
@@ -158,7 +159,7 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await checkAccessibility(page);
     // The wizard is behind: going back does not return to it.
     await page.getByRole('link', { name: 'Começar' }).click();
-    await settingsButton(page).click();
+    await openSettings(page);
     await heading(page, 'Seu workspace');
     // In the bar and beside the buttons of the form.
     await expect(page.locator('img[src^="/workspaces/"]')).toHaveCount(2);
@@ -190,7 +191,7 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await joining.getByLabel('Senha', { exact: true }).fill(password);
     await joining.getByLabel('Confirme a senha').fill(password);
     await joining.getByRole('button', { name: 'Entrar no workspace' }).click();
-    await expect(settingsButton(joining)).toBeVisible();
+    await atHome(joining);
     await expect(joining).toHaveURL('/');
     // A member sees the workspace's logo too.
     await logo(joining);
@@ -199,7 +200,7 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await section(page, 'Equipe').click();
     await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Bia Lima');
 
-    await settingsButton(joining).click();
+    await openSettings(joining);
     await heading(joining, 'Sua conta');
     await expect(sections(joining).getByRole('link')).toHaveCount(1);
     await theirs.close();

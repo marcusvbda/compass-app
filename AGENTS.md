@@ -58,7 +58,7 @@ Framework skills are in `.agents/skills/`. Read the one for the area you touch, 
 6. **No polling for realtime.** No `refetchInterval`, no Inertia `usePoll`, no timers that refetch.
 7. **React Query owns API access.** Reads use queries. Every POST, PUT, PATCH, and DELETE uses a mutation and blocks the affected control while pending.
 8. **No hardcoded user-visible text**, in the frontend or the backend.
-9. **No false completion.** No dead buttons, placeholder features, or fake success states.
+9. **No false completion.** No dead buttons, placeholder features, or fake success states. Until the release, the one exception is what the [registry of unfinished items](docs/ai/frontend.md#what-is-not-implemented-yet) lists, and `npm run check:release` fails while it lists anything.
 10. **Critical rules ship with tests**, whatever the average coverage is.
 
 ## Project overrides of framework defaults

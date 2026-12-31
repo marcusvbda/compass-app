@@ -13,6 +13,7 @@ import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { WorkspaceSwitcher } from '@/features/workspace/WorkspaceSwitcher';
 import { useAccent } from '@/lib/accent';
 import { LeaveGuardContext, useLeaveGuard } from '@/lib/useLeaveGuard';
+import { useUnfinished } from '@/lib/useUnfinished';
 import type { SharedProps } from '@/types/page';
 
 // The menu's glass is heavy, so it comes after the page.
@@ -33,6 +34,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
     const { t } = useTranslation();
     const logout = useLogout();
     const guard = useLeaveGuard();
+    const unfinished = useUnfinished();
     useAccent(workspace?.accentColor, 'frame');
     useWorkspaceAccess();
     // A press on the avatar that comes before its menu is kept, and opens it once it arrives.
@@ -58,6 +60,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
                             toggleLabel={t('nav.toggle')}
                             pages={[
                                 { href: '/', label: t('nav.home'), current: !inSettings },
+                                { label: t('nav.projects'), onSelect: () => unfinished('projects-page') },
+                                { label: t('nav.routines'), onSelect: () => unfinished('routines-page') },
                                 { href: '/settings', label: t('settings.title'), current: inSettings },
                             ]}
                             end={

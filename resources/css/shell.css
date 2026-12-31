@@ -100,23 +100,25 @@
     height: 100%;
 }
 
-.navbar-nav a {
+.navbar-nav :is(a, button) {
     display: flex;
     align-items: center;
     height: 100%;
     padding: 0 0.875rem;
+    cursor: pointer;
     color: var(--color-muted);
     font-weight: 450;
     transition: color 0.2s;
 }
 
-.navbar-nav a:is(:hover, [aria-current='page']) {
+.navbar-nav :is(a, button):is(:hover, [aria-current='page']) {
     color: var(--color-light);
 }
 
-/* The lit line under the current page, which slides from one to another. */
+/* The lit line of whatever is current in a list, which slides from one item to another. */
 .navbar-nav ul::after,
-.sidebar-list::after {
+.sidebar-list::after,
+.home-pending::after {
     content: '';
     position: absolute;
     opacity: 0;
@@ -137,7 +139,8 @@
 }
 
 .navbar-nav ul[style*='--lit-size']::after,
-.sidebar-list[style*='--lit-size']::after {
+.sidebar-list[style*='--lit-size']::after,
+.home-pending[style*='--lit-size']::after {
     opacity: 1;
 }
 
@@ -427,7 +430,8 @@ body:has(.navbar) [data-slot='toast-region'] {
         display: none;
     }
 
-    .navbar-nav a {
+    .navbar-nav :is(a, button) {
+        width: 100%;
         min-height: 2.75rem;
         border-radius: 0.625rem;
     }
@@ -506,6 +510,7 @@ body:has(.navbar) [data-slot='toast-region'] {
 @media (prefers-reduced-motion: reduce) {
     .navbar-nav ul::after,
     .sidebar-list::after,
+    .home-pending::after,
     .sidebar a::before {
         transition: none;
     }

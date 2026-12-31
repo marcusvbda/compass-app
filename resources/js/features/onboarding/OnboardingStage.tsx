@@ -1,30 +1,11 @@
 import * as m from 'motion/react-m';
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
-import { orbitsSize, paintOrbits } from '@/components/maestro/paintOrbits';
-import { drawing } from '@/features/onboarding/eyePlacement';
+import { MaestroThreads } from '@/components/maestro/MaestroThreads';
+import { drawing } from '@/features/maestro/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
 import { useEyeDrag } from '@/features/onboarding/useEyeDrag';
 import { useSpokenLine } from '@/features/onboarding/useSpokenLine';
-import { accentTokens } from '@/lib/accent';
-
-function Orbits({ color }: { color: string | undefined }) {
-    const ref = useRef<HTMLCanvasElement>(null);
-
-    // Draws on the canvas, which React does not manage.
-    useEffect(() => {
-        const element = ref.current;
-        const context = element?.getContext('2d');
-
-        if (element && context) {
-            context.clearRect(0, 0, orbitsSize, orbitsSize);
-            paintOrbits(context, color ?? getComputedStyle(element).color);
-        }
-    }, [color]);
-
-    return <canvas ref={ref} className="onboarding-orbits" width={orbitsSize} height={orbitsSize} />;
-}
 
 /** What the panel is about, which decides how the maestro listens. */
 type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'team' | 'account';
@@ -36,22 +17,6 @@ const moods = {
     team: 'cheerful',
     account: 'attentive',
 } as const;
-
-function Glow() {
-    return <div aria-hidden className="onboarding-glow" />;
-}
-
-/** The threads around the maestro. Place it inside `.onboarding-stage`. */
-export function Threads({ accent }: { accent: string }) {
-    return (
-        <>
-            <Glow />
-            <div aria-hidden className="onboarding-space">
-                <Orbits color={accentTokens(accent)['--art-thread']} />
-            </div>
-        </>
-    );
-}
 
 interface OnboardingStageProps {
     step: StageStep;
@@ -78,13 +43,13 @@ export function OnboardingStage({ step, accent, maestro, onEyes, name, line }: O
     });
 
     return (
-        <div className="onboarding-stage" data-step={step}>
-            <Threads accent={accent} />
+        <div className="maestro-stage" data-step={step}>
+            <MaestroThreads accent={accent} />
             {/* A new shape arrives with a small bounce. */}
             <m.div
                 key={maestro.shape}
                 aria-hidden
-                className="onboarding-character"
+                className="maestro-stage-character"
                 data-adjustable={adjustable ? true : undefined}
                 {...drag}
                 initial={{ scale: 0.88 }}

@@ -30,13 +30,14 @@ docker compose -f compose.production.yaml --env-file .env.production up -d --bui
 
 ## Release
 
-1. Back up the database.
-2. Build.
-3. Run `./app migrate --force`. Migrations are forward-only and only add, so the previous build keeps working.
-4. Replace the web process, then the worker, then the WebSocket server. Browsers reconnect by themselves.
-5. Check `/ready`, sign in, and request a password link to an address you own.
+1. Run `npm run check:release`. **It has to pass.** It lists what is on the screen and does not work yet, and fails while there is anything. CI does not run it.
+2. Back up the database.
+3. Build.
+4. Run `./app migrate --force`. Migrations are forward-only and only add, so the previous build keeps working.
+5. Replace the web process, then the worker, then the WebSocket server. Browsers reconnect by themselves.
+6. Check `/ready`, sign in, and request a password link to an address you own.
 
-With containers, the command that starts them does steps 2 to 4.
+With containers, the command that starts them does steps 3 to 5.
 
 To roll back, redeploy the previous build. Do not undo migrations.
 

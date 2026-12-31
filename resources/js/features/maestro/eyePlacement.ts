@@ -45,7 +45,10 @@ export function startingEyes(width: number, height: number): EyePlacement {
 }
 
 /** What to tell the character so that it draws `shape`, with the eyes where the person left them. */
-export function drawing({ own, eyes, awaited }: MaestroValues, shape: MaestroValues['shape']) {
+export function drawing(
+    { own, eyes, awaited }: Pick<MaestroValues, 'own' | 'eyes' | 'awaited'>,
+    shape: MaestroValues['shape'],
+) {
     if (shape === 'ball') {
         return { shape };
     }

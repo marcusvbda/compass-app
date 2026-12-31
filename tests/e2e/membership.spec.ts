@@ -7,7 +7,8 @@ import {
     heading,
     section,
     sections,
-    settingsButton,
+    atHome,
+    openSettings,
     signIn,
     sql,
     test,
@@ -19,7 +20,7 @@ const switcher = (page: Page) => page.getByRole('button', { name: /Trocar de wor
 async function open(page: Page, account: { email: string; password: string }) {
     await page.goto('/login');
     await signIn(page, account);
-    await settingsButton(page).click();
+    await openSettings(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
@@ -75,8 +76,8 @@ test('works in several workspaces, and leaves one the moment they are removed @c
     await expect(section(page, 'Equipe')).toHaveAccessibleName(/^Equipe\s*0$/);
 
     // The open tab leaves by itself, for the workspace that is still theirs.
-    await expect(settingsButton(guest)).toBeVisible();
-    await settingsButton(guest).click();
+    await atHome(guest);
+    await openSettings(guest);
     await heading(guest, 'Seu workspace');
     await expect(guest.getByRole('textbox', { name: 'Nome do workspace' })).toHaveValue(shop);
     await expect(switcher(guest)).toHaveCount(0);
@@ -118,7 +119,7 @@ test('a guest creates a workspace of their own', async ({ page }) => {
     await page.getByRole('menuitem', { name: 'Criar meu workspace' }).click();
     await heading(page, 'Vamos criar seu workspace');
     await page.getByRole('button', { name: 'Voltar ao workspace' }).click();
-    await expect(settingsButton(page)).toBeVisible();
+    await atHome(page);
 
     await page.goto('/onboarding');
     await page.getByRole('textbox', { name: 'Nome do workspace' }).fill('Estudio da Bia');

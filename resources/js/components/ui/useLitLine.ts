@@ -1,17 +1,22 @@
 import { type RefObject, useLayoutEffect } from 'react';
 
 /**
- * Keeps the list's lit line on the item marked as current: its place and size go
+ * Keeps the list's lit line on the item marked as current, or that `selector` finds: its place and size go
  * to `--lit-at` and `--lit-size`, and the style sheet slides the line there.
  */
-export function useLitLine(list: RefObject<HTMLElement | null>, axis: 'x' | 'y', current: string | undefined) {
+export function useLitLine(
+    list: RefObject<HTMLElement | null>,
+    axis: 'x' | 'y',
+    current: string | undefined,
+    selector = '[aria-current="page"]',
+) {
     useLayoutEffect(() => {
         const element = list.current;
         if (!element) {
             return undefined;
         }
         const place = () => {
-            const item = element.querySelector<HTMLElement>('[aria-current="page"]');
+            const item = element.querySelector<HTMLElement>(selector);
             if (!item) {
                 element.style.setProperty('--lit-size', '0px');
 
@@ -33,5 +38,5 @@ export function useLitLine(list: RefObject<HTMLElement | null>, axis: 'x' | 'y',
         watching.observe(element);
 
         return () => watching.disconnect();
-    }, [list, axis, current]);
+    }, [list, axis, current, selector]);
 }

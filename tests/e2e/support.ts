@@ -127,8 +127,25 @@ export async function signUp(page: Page, account: { name: string; email: string;
     await heading(page, 'Confira seu e-mail');
 }
 
-/** What the home has for now. */
-export const settingsButton = (page: Page) => page.getByRole('button', { name: 'Configurações' });
+/** The home greets the person, whatever the hour. */
+export const atHome = (page: Page) =>
+    expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite), / })).toBeVisible();
+
+/** The pages of the bar, which a phone keeps behind a button. */
+export async function openPages(page: Page) {
+    const toggle = page.getByRole('button', { name: 'Abrir as páginas' });
+    if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') {
+        await toggle.click();
+    }
+
+    return page.getByRole('navigation', { name: 'Páginas' });
+}
+
+/** From the home to the settings. */
+export async function openSettings(page: Page) {
+    await atHome(page);
+    await (await openPages(page)).getByRole('link', { name: 'Configurações' }).click();
+}
 
 /** Of the screens outside the application's frame. */
 export const signOutButton = (page: Page) => page.getByRole('button', { name: 'Sair' });

@@ -50,6 +50,7 @@ Do not test the framework itself.
 | Frontend coverage | `npm run test:coverage` |
 | Frontend build | `npm run build` |
 | End to end, in real browsers | `npm run test:e2e` |
+| Nothing unfinished is left, only [before a release](../runbook.md#release) | `npm run check:release` |
 
 Go tests need PostgreSQL and use numbered copies of the database named in `.env.testing`. CI runs these checks on every pull request, in `.github/workflows/ci.yml`. A new domain package goes in the coverage script's list.
 

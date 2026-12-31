@@ -1,5 +1,6 @@
 import type * as z from 'zod/mini';
-import { type maestroSchema, savedDrawing, type workspaceSchema } from '@/features/onboarding/schemas';
+import { savedDrawing } from '@/features/maestro/savedDrawing';
+import type { maestroSchema, workspaceSchema } from '@/features/onboarding/schemas';
 
 /** The server's name of each field, and the form's. */
 export const workspaceFields = {

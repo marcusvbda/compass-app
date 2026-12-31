@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eyeRange, movedEyes, startingEyes } from '@/features/onboarding/eyePlacement';
+import { eyeRange, movedEyes, startingEyes } from '@/features/maestro/eyePlacement';
 
 describe('startingEyes', () => {
     it('puts them near the top of a tall drawing', () => {

@@ -178,85 +178,19 @@
     translate: 12.3% 0;
 }
 
-/* The eyes of a chosen drawing can be dragged, while the rest of the stage lets the pointer through. */
-.onboarding-character[data-adjustable] {
-    cursor: grab;
-    pointer-events: auto;
-}
-
-.onboarding-character[data-adjustable]:active {
-    cursor: grabbing;
-}
-
-/* ---- the stage: the maestro, its orbits, and what it says ---- */
-.onboarding-stage {
-    position: relative;
+/* ---- the stage, whose maestro and rings are in maestro.css, and what is said there ---- */
+.maestro-stage {
     flex: 1;
     min-height: 21.25rem;
     margin: 0 -2.5rem;
-    container-type: size;
-    pointer-events: none;
-}
-
-.onboarding-stage > * {
-    position: absolute;
-}
-
-.onboarding-stage {
     --w: min(58cqw, 76cqh);
     --x: 39cqw;
     --y: 25cqh;
 }
 
-.onboarding-glow {
-    left: var(--x);
-    bottom: var(--y);
-    width: calc(var(--w) * 1.9);
-    aspect-ratio: 1.9;
-    transform: translate(-50%, 54%);
-    background: radial-gradient(
-        ellipse 50% 50%,
-        color-mix(in srgb, var(--art-floor) 66%, transparent),
-        color-mix(in srgb, var(--art-floor-deep) 34%, transparent) 42%,
-        transparent 72%
-    );
-}
-
-.onboarding-space {
-    inset: 0;
-    perspective: calc(var(--w) * 4);
-    perspective-origin: var(--x) calc(100% - var(--y));
-}
-
 /* The rings are wider than the stage: under a title, they are gone before they reach its text. */
-.onboarding-lead .onboarding-space {
+.onboarding-lead .maestro-stage-space {
     mask-image: linear-gradient(to bottom, transparent 4%, black 34%);
-}
-
-/* Flat on the floor in the first step, and standing behind the maestro after it. */
-.onboarding-orbits {
-    position: absolute;
-    left: calc(var(--x) - var(--w) * 1.35);
-    top: calc(100% - var(--y) - var(--w) * 1.35);
-    width: calc(var(--w) * 2.7);
-    height: calc(var(--w) * 2.7);
-    color: var(--art-thread);
-    transform: rotateX(61deg);
-    transition: transform 1s cubic-bezier(0.3, 0.9, 0.3, 1);
-}
-
-.onboarding-stage:not([data-step='workspace']) .onboarding-orbits {
-    transform: translateY(calc(var(--w) * -0.36)) rotateX(0deg) scale(0.82);
-}
-
-.onboarding-character {
-    left: calc(var(--x) - var(--w) * 0.377);
-    bottom: calc(var(--y) - var(--w) * 0.03);
-    width: var(--w);
-}
-
-.onboarding-character .maestro {
-    width: 100%;
 }
 
 .onboarding-bubble {
@@ -319,7 +253,7 @@
     text-align: center;
 }
 
-.onboarding-panel[data-layout='centered'] .onboarding-stage {
+.onboarding-panel[data-layout='centered'] .maestro-stage {
     flex: none;
     width: min(100%, 26rem);
     height: 17rem;
@@ -331,7 +265,7 @@
 }
 
 /* The threads rise behind the maestro and are gone before the title under it. */
-.onboarding-panel[data-layout='centered'] .onboarding-orbits {
+.onboarding-panel[data-layout='centered'] .maestro-stage-orbits {
     mask-image: linear-gradient(to bottom, black 52%, transparent 70%);
 }
 
@@ -350,7 +284,7 @@
         border-radius: 1.125rem 1.125rem 0 0;
     }
 
-    .onboarding-stage {
+    .maestro-stage {
         flex: none;
         height: 20rem;
         min-height: 0;
@@ -382,7 +316,7 @@
         padding: 1.375rem 1.25rem 0;
     }
 
-    .onboarding-stage {
+    .maestro-stage {
         height: 12.25rem;
         margin: 0 -1.25rem;
         --w: min(46cqw, 86cqh);
@@ -440,10 +374,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .onboarding-orbits {
-        transition: none;
-    }
-
     .onboarding-dots i {
         animation: none;
     }

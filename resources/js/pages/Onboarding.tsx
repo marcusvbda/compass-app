@@ -4,14 +4,15 @@ import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { lazy, Suspense, type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
+import { MaestroThreads } from '@/components/maestro/MaestroThreads';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { useLogout } from '@/features/auth/useLogout';
 import { keepCreatedDrawing } from '@/features/onboarding/createdDrawing';
-import { drawing, initialEyes } from '@/features/onboarding/eyePlacement';
+import { drawing, initialEyes } from '@/features/maestro/eyePlacement';
 import { MaestroStepSkeleton } from '@/features/onboarding/MaestroStepSkeleton';
-import { OnboardingStage, Threads } from '@/features/onboarding/OnboardingStage';
+import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import { formErrors, maestroBody, maestroFields, workspaceBody, workspaceFields } from '@/features/onboarding/requests';
 import {
     type Autonomy,
@@ -329,9 +330,9 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                         heading={heading}
                         title={t(create.isError ? 'onboarding.creation.failed' : 'onboarding.creation.title')}
                         character={
-                            <div aria-hidden className="onboarding-stage" data-step="team">
-                                <Threads accent={workspace.values.color} />
-                                <div className="onboarding-character">
+                            <div aria-hidden className="maestro-stage" data-step="team">
+                                <MaestroThreads accent={workspace.values.color} />
+                                <div className="maestro-stage-character">
                                     <MaestroCharacter
                                         mood="conducting"
                                         eyeColor={maestro.values.eyeColor}

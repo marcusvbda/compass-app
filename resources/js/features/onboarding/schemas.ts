@@ -1,4 +1,5 @@
 import * as z from 'zod/mini';
+import { savedDrawing } from '@/features/maestro/savedDrawing';
 import { characters, message, type Person, type Visibility } from '@/features/team/schemas';
 
 // Equal to the server's: see the form structs in handlers/onboarding.
@@ -25,9 +26,6 @@ export const workspaceSchema = z.object({
     logo: z.optional(z.nullable(z.string())),
     about: z.string().check(z.refine((value) => characters(value) <= limits.about, message('validation.about.max'))),
 });
-
-/** Where the drawing already saved is read from. */
-export const savedDrawing = '/maestro/drawing';
 
 const ownShape = z.object({
     // A file just chosen, or the one saved before.

@@ -6,7 +6,8 @@ import {
     heading,
     personButton,
     section,
-    settingsButton,
+    atHome,
+    openSettings,
     signIn,
     signOutFromMenu,
     sql,
@@ -17,7 +18,7 @@ import {
 async function open(page: Page, account: { email: string; password: string }) {
     await page.goto('/login');
     await signIn(page, account);
-    await settingsButton(page).click();
+    await openSettings(page);
     await section(page, 'Kanban').click();
     await heading(page, 'Seu Kanban padrão');
 }
@@ -129,7 +130,7 @@ for (const size of [
         await expect(personButton(page)).toBeFocused();
 
         await page.goto('/');
-        await expect(settingsButton(page)).toBeVisible();
+        await atHome(page);
         await fits('home');
         if (size.width < 768) {
             await page.getByRole('button', { name: 'Abrir as páginas' }).click();

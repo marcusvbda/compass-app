@@ -1,17 +1,33 @@
-import { Link } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
+import { usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { exampleBriefing } from '@/features/home/exampleBriefing';
+import { HomeScreen } from '@/features/home/HomeScreen';
+import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
 import { AppLayout } from '@/layouts/app/AppLayout';
+import { defaultAccent } from '@/lib/accent';
+import { prepareToasts } from '@/lib/notify';
+import { useMinute } from '@/lib/useMinute';
+import type { SharedProps } from '@/types/page';
 
-export default function Home() {
-    const { t } = useTranslation();
+export default function Home({ maestro }: { maestro: MaestroAppearance }) {
+    const { auth, workspace } = usePage<SharedProps & Record<string, unknown>>().props;
+    const now = useMinute();
+    // Whoever is not the owner is a guest of the workspace.
+    const role = workspace?.role === 'owner' ? 'owner' : 'operator';
+    // Fetched after the screen, so that the first toast is not late.
+    useEffect(() => void prepareToasts(), []);
 
     return (
-        <main className="shell-content grid place-items-center">
-            {/* As the browser draws it. */}
-            <Link href="/settings" as="button" type="button" className="[all:revert]">
-                {t('settings.title')}
-            </Link>
-        </main>
+        <HomeScreen
+            // Another workspace starts with its own first item open.
+            key={workspace?.id}
+            role={role}
+            person={auth.user?.name ?? ''}
+            maestro={maestro}
+            accent={workspace?.accentColor || defaultAccent}
+            briefing={exampleBriefing(role, now)}
+            now={now}
+        />
     );
 }
 

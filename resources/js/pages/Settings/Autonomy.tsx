@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as z from 'zod/mini';
 import { AutonomyStep } from '@/features/onboarding/AutonomyStep';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
-import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
+import { type SavedMaestro, savedValues } from '@/features/maestro/savedMaestro';
 import { autonomyLevels } from '@/features/onboarding/schemas';
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
 import { useSettingsForm } from '@/features/settings/useSettingsForm';

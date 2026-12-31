@@ -10,7 +10,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { FileDrop } from '@/components/ui/FileDrop';
 import { type CustomShapeError, cutDrawing, openDrawing, type Source } from '@/features/onboarding/customShape';
 import { EyeControls } from '@/features/onboarding/EyeControls';
-import { startingEyes } from '@/features/onboarding/eyePlacement';
+import { startingEyes } from '@/features/maestro/eyePlacement';
 import type { OwnShape } from '@/features/onboarding/schemas';
 import { useEyeDrag } from '@/features/onboarding/useEyeDrag';
 

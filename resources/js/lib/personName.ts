@@ -9,3 +9,6 @@ export const twoLetters = z.refine<string>(
     (name) => letters(name).length >= 2,
     'validation.name.letters' satisfies ParseKeys,
 );
+
+/** What to call someone. */
+export const firstName = (name: string) => name.trim().split(/\s+/)[0];

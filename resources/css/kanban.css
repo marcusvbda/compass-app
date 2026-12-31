@@ -263,7 +263,7 @@
     border-radius: 0 0 1.125rem;
 }
 
-.kanban-stage .onboarding-stage {
+.kanban-stage .maestro-stage {
     --w: min(42cqw, 70cqh);
     --x: 25cqw;
     --y: 16cqh;
@@ -304,7 +304,7 @@
         border-radius: 0 0 1.125rem 1.125rem;
     }
 
-    .kanban-stage .onboarding-stage {
+    .kanban-stage .maestro-stage {
         --w: min(36cqw, 74cqh);
         --x: 24cqw;
     }
@@ -342,7 +342,7 @@
         height: 12rem;
     }
 
-    .kanban-stage .onboarding-stage {
+    .kanban-stage .maestro-stage {
         --w: min(40cqw, 78cqh);
         --x: 21cqw;
         --y: 14cqh;

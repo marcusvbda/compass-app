@@ -5,14 +5,14 @@ import * as m from 'motion/react-m';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
+import { MaestroThreads } from '@/components/maestro/MaestroThreads';
 import { RequestError } from '@/components/form/RequestError';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useLogout } from '@/features/auth/useLogout';
 import { createdDrawing } from '@/features/onboarding/createdDrawing';
-import { drawing } from '@/features/onboarding/eyePlacement';
-import { Threads } from '@/features/onboarding/OnboardingStage';
-import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
+import { drawing } from '@/features/maestro/eyePlacement';
+import { type SavedMaestro, savedValues } from '@/features/maestro/savedMaestro';
 import { SetupFrame, SignOutButton } from '@/features/onboarding/SetupFrame';
 import { type ProgressLine, SetupProgress } from '@/features/onboarding/SetupProgress';
 import { SetupStepper, setupSteps } from '@/features/onboarding/SetupStepper';
@@ -125,9 +125,9 @@ export default function OnboardingReady({ maestro, setup }: { maestro: SavedMaes
                     <SetupProgress
                         title={t('onboarding.creation.title')}
                         character={
-                            <div aria-hidden className="onboarding-stage" data-step="team">
-                                <Threads accent={accent} />
-                                <div className="onboarding-character">{character('conducting')}</div>
+                            <div aria-hidden className="maestro-stage" data-step="team">
+                                <MaestroThreads accent={accent} />
+                                <div className="maestro-stage-character">{character('conducting')}</div>
                             </div>
                         }
                         lines={lines}
@@ -157,10 +157,10 @@ export default function OnboardingReady({ maestro, setup }: { maestro: SavedMaes
                     <p className="rounded-lg border border-success/50 px-3 py-1 text-xs tracking-wider text-success uppercase">
                         {t('onboarding.ready.badge')}
                     </p>
-                    <div aria-hidden className="onboarding-stage" data-step="team">
-                        <Threads accent={accent} />
+                    <div aria-hidden className="maestro-stage" data-step="team">
+                        <MaestroThreads accent={accent} />
                         <m.div
-                            className="onboarding-character"
+                            className="maestro-stage-character"
                             animate={{ y: [0, -22, 0] }}
                             transition={{ duration: 0.7, repeat: Infinity, repeatDelay: 0.9, ease: 'easeInOut' }}
                         >
