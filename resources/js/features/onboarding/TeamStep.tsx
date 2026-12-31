@@ -67,8 +67,9 @@ export function TeamStep({ id, values, onChange, email, errors, ownerEmail, maes
                     <ul
                         aria-label={t('team.list')}
                         // Scrolls inside itself, so a large team does not stretch the page.
-                        // The room above and at the side is for the half of each mark that is out.
-                        className="mt-2 -mr-3 grid max-h-64 gap-3.5 overflow-y-auto pt-3 pr-3"
+                        // The room above and at the side is for the half of each mark that is out,
+                        // and its ring of focus.
+                        className="mt-2 -mr-4.5 grid max-h-64 gap-3.5 overflow-y-auto pt-3 pr-4.5"
                     >
                         {values.invitations.map((person, index) => (
                             <PersonCard

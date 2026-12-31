@@ -213,6 +213,9 @@ for (const size of [
         await expect(emailField(page)).toBeVisible();
         await invite(page, `fit-${size.width}-${Date.now()}@e2e.test`);
         await fits('team');
+        // The list scrolls up and down inside itself, and never sideways.
+        const people = page.getByRole('list', { name: 'Pessoas para convidar' });
+        expect(await people.evaluate((list) => list.scrollWidth - list.clientWidth), 'invite list').toBe(0);
         await continueButton(page).click();
         await heading(page, 'Tudo pronto, maestro a postos.');
         await fits('ready');
