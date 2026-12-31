@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +48,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <MotionConfig reducedMotion="user">
                     <div className="shell">
                         <Navbar
-                            brand={<AppLogo name={appName} />}
+                            brand={
+                                <Link href="/" className="navbar-brand">
+                                    <AppLogo name={appName} />
+                                </Link>
+                            }
                             context={<WorkspaceSwitcher confirm={guard.confirm} onFailure={guard.rearm} />}
                             label={t('nav.pages')}
                             toggleLabel={t('nav.toggle')}

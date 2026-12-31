@@ -70,6 +70,13 @@
     min-width: 0;
 }
 
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+
 .navbar-divider {
     width: 1px;
     height: 1.25rem;

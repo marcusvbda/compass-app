@@ -73,6 +73,12 @@ describe('the frame', () => {
         expect(pages().map((link) => link.getAttribute('href'))).toEqual(['/', '/settings']);
     });
 
+    it('leads home from the logo', () => {
+        renderSettings(<Account account={signedIn} />);
+
+        expect(screen.getByRole('link', { name: 'Sample' })).toHaveAttribute('href', '/');
+    });
+
     it('marks where the person is, and shows an owner what is chosen in each place', () => {
         renderSettings(<Account account={signedIn} />);
 
