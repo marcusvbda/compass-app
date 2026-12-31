@@ -9,7 +9,7 @@ import (
 
 // The paths that carry a secret. The framework writes raw paths in its request
 // and error lines, so the token is masked where every line passes.
-var tokenPath = regexp.MustCompile(`(/email/verify/|/reset-password/)[^\s?#"{][^\s?#"]*`)
+var tokenPath = regexp.MustCompile(`(/email/verify/|/reset-password/|/invitations/)[^\s?#"{][^\s?#"]*`)
 
 func redact(text string) string {
 	return tokenPath.ReplaceAllString(text, "${1}{token}")

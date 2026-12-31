@@ -1,0 +1,66 @@
+import { Head } from '@inertiajs/react';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
+import { workspaceBody, workspaceFields } from '@/features/onboarding/requests';
+import { type SavedMaestro, savedValues } from '@/features/onboarding/savedMaestro';
+import { type WorkspaceValues, workspaceSchema } from '@/features/onboarding/schemas';
+import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';
+import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
+import { useSettingsForm } from '@/features/settings/useSettingsForm';
+import { useAccent } from '@/lib/accent';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+
+export default function Workspace({ settings, maestro }: { settings: WorkspaceValues; maestro: SavedMaestro }) {
+    const { t } = useTranslation();
+    const formId = useId();
+    const phone = useMediaQuery('(max-width: 767px)');
+    const form = useSettingsForm(workspaceSchema, settings, {
+        url: '/settings/workspace',
+        body: workspaceBody,
+        names: workspaceFields,
+    });
+    const [character] = useState(() => savedValues(maestro));
+    // The page shows the color as it is chosen, before it is saved.
+    useAccent(form.values.color);
+
+    return (
+        <SettingsFrame
+            section="workspace"
+            save={{
+                form: formId,
+                dirty: form.dirty,
+                saving: form.save.isPending,
+                saved: form.save.isSuccess,
+                error: form.save.error,
+            }}
+        >
+            <Head title={t('settings.title')} />
+            <SettingsPanel
+                title={t('settings.workspace.title')}
+                description={t('settings.workspace.description')}
+                aside={
+                    !phone && (
+                        <OnboardingStage
+                            step="workspace"
+                            accent={form.values.color}
+                            maestro={character}
+                            onEyes={() => undefined}
+                            name={maestro.name}
+                            line={t('onboarding.workspace.say.color')}
+                        />
+                    )
+                }
+            >
+                <WorkspaceStep
+                    id={formId}
+                    values={form.values}
+                    errors={form.errors}
+                    onChange={form.set}
+                    onBlur={form.validateField}
+                    onSubmit={form.submit}
+                />
+            </SettingsPanel>
+        </SettingsFrame>
+    );
+}

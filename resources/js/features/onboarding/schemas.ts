@@ -1,17 +1,13 @@
-import type { ParseKeys } from 'i18next';
 import * as z from 'zod/mini';
+import { characters, message, type Person, type Visibility } from '@/features/team/schemas';
 
-// `workspaces.name` holds 120 characters. The other limits have no server side
-// yet, because the wizard sends nothing.
+// Equal to the server's: see the form structs in handlers/onboarding.
 export const limits = { workspaceNameMin: 2, workspaceNameMax: 120, about: 2000, maestroName: 40 };
 
 const shapeNames = ['ball', 'blue', 'pink', 'own'] as const;
 export const toneNames = ['serious', 'light', 'playful'] as const;
-
-const message = (key: ParseKeys) => key;
-
-// The server counts characters, not the UTF-16 units of `length`.
-const characters = (value: string) => Array.from(value).length;
+/** From the most cautious to the most autonomous. */
+export const autonomyLevels = ['lowest', 'low', 'medium', 'high', 'highest'] as const;
 
 const color = z.string().check(z.regex(/^#[0-9a-f]{6}$/i, message('validation.color.format')));
 
@@ -26,8 +22,12 @@ export const workspaceSchema = z.object({
     about: z.string().check(z.refine((value) => characters(value) <= limits.about, message('validation.about.max'))),
 });
 
+/** Where the drawing already saved is read from. */
+export const savedDrawing = '/maestro/drawing';
+
 const ownShape = z.object({
-    image: z.string().check(z.startsWith('data:image/png;base64,')),
+    // A file just chosen, or the one saved before.
+    image: z.string().check(z.refine((value) => value.startsWith('data:image/png;base64,') || value === savedDrawing)),
     skin: color,
 });
 
@@ -63,3 +63,10 @@ export type WorkspaceValues = z.input<typeof workspaceSchema>;
 export type MaestroValues = z.input<typeof maestroSchema>;
 export type OwnShape = z.infer<typeof ownShape>;
 export type Tone = (typeof toneNames)[number];
+
+export type Autonomy = (typeof autonomyLevels)[number];
+
+export interface TeamValues {
+    invitations: Person[];
+    visibility: Visibility;
+}

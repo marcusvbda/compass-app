@@ -13,7 +13,7 @@ const stateKey = 'onboardingStep';
  * Inertia remounts or reloads a page when the person goes back in history. The
  * wizard adds entries of its own and keeps them from Inertia.
  */
-export function useWizardSteps(dirty: boolean) {
+export function useWizardSteps(dirty: boolean, locked = false) {
     const [step, setStep] = useState(0);
     const [leaving, setLeaving] = useState<Leaving | null>(null);
     /** Whether the entry that absorbs the first "back" is there. */
@@ -21,6 +21,12 @@ export function useWizardSteps(dirty: boolean) {
     /** Set once the person agreed to lose the answers. */
     const released = useRef(false);
     const changed = useRef(dirty);
+    /** Whether the answers are being saved, when the person stays where they are. */
+    const busy = useRef(locked);
+    /** The step shown, for the history listener. */
+    const shown = useRef(step);
+    /** Waits for the browser to go back past the wizard's entries. */
+    const finishing = useRef<(() => void) | null>(null);
 
     const guard = () => {
         if (!guarded.current) {
@@ -37,15 +43,32 @@ export function useWizardSteps(dirty: boolean) {
         }
     }, [dirty]);
 
+    useEffect(() => {
+        busy.current = locked;
+        shown.current = step;
+    }, [locked, step]);
+
     useEffect(
         () =>
             interceptHistory((event) => {
+                if (finishing.current) {
+                    finishing.current();
+                    finishing.current = null;
+
+                    return true;
+                }
                 if (released.current || !guarded.current) {
                     return false;
                 }
                 const target = (event.state as Record<string, unknown> | null)?.[stateKey];
 
-                if (typeof target === 'number') {
+                if (busy.current) {
+                    // Back to the entry of the step shown, which is where this started.
+                    const distance = shown.current - (typeof target === 'number' ? target : -1);
+                    if (distance !== 0) {
+                        window.history.go(distance);
+                    }
+                } else if (typeof target === 'number') {
                     setStep(target);
                     setLeaving(null);
                 } else if (changed.current) {
@@ -81,10 +104,31 @@ export function useWizardSteps(dirty: boolean) {
         setStep(step + 1);
     };
 
-    const back = () => {
-        setStep(step - 1);
-        window.history.back();
+    /** Returns to a finished step, the previous one by default. */
+    const back = (target = step - 1) => {
+        // Ahead of the effect: the browser may answer before the next render.
+        busy.current = false;
+        shown.current = target;
+        setStep(target);
+        window.history.go(target - step);
     };
+
+    /**
+     * Drops the wizard's history entries once the answers are saved, so that the
+     * next page takes the place of this one.
+     */
+    const finish = () =>
+        new Promise<void>((resolve) => {
+            released.current = true;
+            if (!guarded.current) {
+                resolve();
+
+                return;
+            }
+            guarded.current = false;
+            finishing.current = resolve;
+            window.history.go(-(step + 1));
+        });
 
     /** Asks before an action that loses the answers. Returns whether it asked. */
     const ask = (reason: Leaving) => {
@@ -125,5 +169,5 @@ export function useWizardSteps(dirty: boolean) {
         released.current = false;
     };
 
-    return { step, leaving, next, back, ask, stay, exit, release, rearm };
+    return { step, leaving, next, back, ask, stay, exit, release, rearm, finish };
 }

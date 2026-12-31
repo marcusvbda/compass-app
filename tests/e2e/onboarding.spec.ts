@@ -1,14 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import { checkAccessibility, emailedLink, heading, signIn, signOutButton, signUp, sql, test } from './support';
+import { checkAccessibility, emailedLink, heading, signIn, signOutButton, signUp, sql, test, watch } from './support';
+
+const password = 'correct horse battery';
 
 /** A confirmed account that belongs to no workspace, signed in. */
 async function newcomer(page: Page, tag: string) {
-    const account = {
-        name: 'Ana Souza',
-        email: `new-${tag}-${Date.now()}@e2e.test`,
-        password: 'correct horse battery',
-    };
+    const account = { name: 'Ana Souza', email: `new-${tag}-${Date.now()}@e2e.test`, password };
     await signUp(page, account);
     await page.goto(await emailedLink(account.email, 'email/verify'));
     await page.getByRole('button', { name: 'Confirmar e-mail' }).click();
@@ -22,32 +20,37 @@ async function newcomer(page: Page, tag: string) {
 const continueButton = (page: Page) => page.getByRole('button', { name: 'Continuar' });
 const workspaceName = (page: Page) => page.getByRole('textbox', { name: 'Nome do workspace' });
 const maestroName = (page: Page) => page.getByRole('textbox', { name: 'Nome do maestro' });
+const emailField = (page: Page) => page.getByRole('textbox', { name: 'Convidar por e-mail' });
 const brand = (page: Page) =>
     page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim());
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-test('takes a newcomer through the two steps and saves nothing @cross-browser', async ({ page, browserName }) => {
+async function invite(page: Page, email: string) {
+    await emailField(page).fill(email);
+    await emailField(page).press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Quem é essa pessoa?' });
+    await dialog.getByRole('textbox', { name: 'Nome' }).fill('Bia Lima');
+    await dialog.getByRole('textbox', { name: 'Posição no time' }).fill('Social media');
+    await dialog.getByRole('textbox', { name: /Descrição da função/ }).fill('Cuida das redes.');
+    await checkAccessibility(page);
+    await dialog.getByRole('button', { name: 'Adicionar pessoa' }).click();
+}
+
+test('sets up a workspace, invites someone, and they join it @cross-browser', async ({
+    page,
+    browser,
+    browserName,
+    problems,
+}) => {
     // The sign-up limit counts by network, and the other specs sign up too.
     sql('delete from cache');
     await newcomer(page, browserName);
     await expect(page).toHaveURL('/onboarding');
-    await page.goto('/');
-    await expect(page).toHaveURL('/onboarding');
     await checkAccessibility(page);
-
-    // Moving between steps is the wizard's alone: Inertia must not reload the page.
-    const reloads: string[] = [];
-    page.on('request', (request) => {
-        if (request.headers()['x-inertia']) {
-            reloads.push(request.url());
-        }
-    });
 
     await continueButton(page).click();
     await expect(workspaceName(page)).toHaveAttribute('aria-invalid', 'true');
-    await checkAccessibility(page);
-
     const orange = await brand(page);
     await page.getByRole('radio', { name: 'Roxo' }).click();
     expect(await brand(page)).not.toBe(orange);
@@ -55,22 +58,8 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
     await continueButton(page).click();
 
     await heading(page, 'Escolha o nome do seu maestro');
-    await expect(maestroName(page)).toHaveValue('Tom');
-    await expect(continueButton(page)).toBeDisabled();
     await maestroName(page).fill('Nina');
-    await page.getByRole('radio', { name: 'Rosinha' }).click();
     await page.getByRole('radiogroup', { name: 'Cor dos olhos' }).getByRole('radio', { name: 'Azul' }).click();
-    await page.getByRole('radio', { name: 'Brincalhão' }).click();
-    await checkAccessibility(page);
-
-    // The browser's back returns to the first step without losing anything.
-    await page.goBack();
-    await heading(page, 'Vamos criar seu workspace');
-    await expect(workspaceName(page)).toHaveValue('Agência Exemplo');
-    await continueButton(page).click();
-    await expect(maestroName(page)).toHaveValue('Nina');
-    await expect(page.getByRole('radio', { name: 'Rosinha' })).toBeChecked();
-
     // An own drawing: a PNG with a transparent background.
     await page.getByRole('button', { name: 'Seu próprio' }).click();
     const download = page.waitForEvent('download');
@@ -80,43 +69,75 @@ test('takes a newcomer through the two steps and saves nothing @cross-browser', 
         mimeType: 'image/png',
         buffer: readFileSync(await (await download).path()),
     });
-    // It opens to be cut, by the sliders or by dragging.
     await expect(page.getByTestId('cropper')).toBeVisible();
-    await page.getByRole('slider', { name: 'Zoom' }).press('ArrowRight');
     await checkAccessibility(page);
     await page.getByRole('button', { name: 'Recortar' }).click();
     await expect(page.getByTestId('own-preview')).toBeVisible();
-    await page.getByRole('slider', { name: 'Tamanho' }).press('ArrowRight');
-    await checkAccessibility(page);
     await page.getByRole('button', { name: 'Usar este mascote' }).click();
-    await expect(page.getByRole('radio', { name: 'Seu próprio' })).toBeChecked();
-    await expect(page.getByRole('slider', { name: 'Tamanho' })).toHaveAttribute('aria-valuenow', '105');
+    await checkAccessibility(page);
+    await continueButton(page).click();
+
+    await heading(page, 'Quanta autonomia o Nina tem?');
+    await page.getByRole('slider', { name: 'Nível de autonomia' }).press('End');
     await checkAccessibility(page);
 
-    // Back past the first step: asked, and staying keeps everything.
-    await page.getByRole('button', { name: 'Voltar' }).click();
-    await heading(page, 'Vamos criar seu workspace');
+    // The browser's back returns a step without losing anything.
     await page.goBack();
-    const dialog = page.getByRole('dialog', { name: 'Sair sem concluir?' });
-    await expect(dialog).toBeVisible();
+    await expect(maestroName(page)).toHaveValue('Nina');
+    await continueButton(page).click();
+    await expect(page.getByRole('slider', { name: 'Nível de autonomia' })).toBeVisible();
+    await continueButton(page).click();
+
+    await heading(page, 'Quem trabalha com você?');
+    const invitee = `bia-${browserName}-${Date.now()}@e2e.test`;
+    await invite(page, invitee);
     await checkAccessibility(page);
-    await dialog.getByRole('button', { name: 'Continuar aqui' }).last().click();
-    await expect(workspaceName(page)).toHaveValue('Agência Exemplo');
+    await continueButton(page).click();
 
-    expect(reloads).toEqual([]);
+    await heading(page, 'Tudo pronto, maestro a postos.');
+    await expect(page).toHaveURL('/onboarding/ready');
+    await checkAccessibility(page);
+    // The wizard is behind: going back does not return to it.
+    await page.getByRole('link', { name: 'Começar' }).click();
+    await page.getByRole('link', { name: 'Configurações' }).click();
+    await heading(page, 'Seu workspace');
 
-    // A reload asks too, and nothing was stored.
-    let asked = '';
-    page.once('dialog', (prompt) => {
-        asked = prompt.type();
-        void prompt.accept();
-    });
-    await page.reload();
-    expect(asked).toBe('beforeunload');
-    await expect(workspaceName(page)).toHaveValue('');
+    for (const [section, title] of [
+        ['Maestro', 'Nina, do seu jeito'],
+        ['Autonomia', 'Até onde o Nina vai sozinho'],
+        ['Equipe', 'Sua equipe'],
+        ['Conta', 'Sua conta'],
+        ['Workspace', 'Seu workspace'],
+    ]) {
+        await page.getByRole('navigation').getByRole('link', { name: section }).click();
+        await heading(page, title);
+        await checkAccessibility(page);
+    }
+    await workspaceName(page).fill('Agência Nova');
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.getByText('Alterações salvas.')).toBeVisible();
 
-    await signOutButton(page).click();
-    await heading(page, 'Bem-vindo de volta');
+    // Another person, in a browser of their own.
+    const theirs = await browser.newContext({ locale: 'pt-BR' });
+    const joining = await theirs.newPage();
+    watch(joining, problems);
+    await joining.goto(await emailedLink(invitee, 'invitations'));
+    await heading(joining, 'Você foi convidado');
+    await checkAccessibility(joining);
+    await joining.getByLabel('Senha', { exact: true }).fill(password);
+    await joining.getByLabel('Confirme a senha').fill(password);
+    await joining.getByRole('button', { name: 'Entrar no workspace' }).click();
+    await expect(signOutButton(joining)).toBeVisible();
+    await expect(joining).toHaveURL('/');
+
+    // The owner sees them in, live or on the next visit.
+    await page.getByRole('navigation').getByRole('link', { name: 'Equipe' }).click();
+    await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Bia Lima');
+
+    await joining.getByRole('link', { name: 'Configurações' }).click();
+    await heading(joining, 'Sua conta');
+    await expect(joining.getByRole('navigation').getByRole('link')).toHaveCount(1);
+    await theirs.close();
 });
 
 for (const size of [
@@ -125,19 +146,37 @@ for (const size of [
     { width: 390, height: 844 },
     { width: 340, height: 700 },
 ]) {
-    test(`the onboarding fits at ${size.width}x${size.height}`, async ({ page }, info) => {
+    test(`the onboarding and the settings fit at ${size.width}x${size.height}`, async ({ page }, info) => {
         sql('delete from cache');
         await page.setViewportSize(size);
         await newcomer(page, `size-${size.width}`);
 
-        expect(await sideways(page)).toBeLessThanOrEqual(0);
-        await info.attach('step-1', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+        const fits = async (name: string) => {
+            expect(await sideways(page), name).toBeLessThanOrEqual(0);
+            await info.attach(name, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+        };
 
+        await fits('workspace');
         await workspaceName(page).fill('Agência Exemplo');
         await continueButton(page).click();
-        await heading(page, 'Escolha o nome do seu maestro');
+        // Each step's fields come in a file of their own.
+        await expect(maestroName(page)).toBeVisible();
+        await fits('maestro');
+        await continueButton(page).click();
+        await expect(page.getByRole('slider', { name: 'Nível de autonomia' })).toBeVisible();
+        await fits('autonomy');
+        await continueButton(page).click();
+        await expect(emailField(page)).toBeVisible();
+        await invite(page, `fit-${size.width}-${Date.now()}@e2e.test`);
+        await fits('team');
+        await continueButton(page).click();
+        await heading(page, 'Tudo pronto, maestro a postos.');
+        await fits('ready');
 
-        expect(await sideways(page)).toBeLessThanOrEqual(0);
-        await info.attach('step-2', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+        for (const section of ['workspace', 'maestro', 'autonomy', 'team', 'account']) {
+            await page.goto(`/settings/${section}`);
+            await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+            await fits(`settings-${section}`);
+        }
     });
 }

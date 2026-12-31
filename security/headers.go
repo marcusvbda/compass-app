@@ -3,6 +3,7 @@ package security
 
 import (
 	"crypto/rand"
+	"slices"
 	"strings"
 
 	"go.laravel.com/config"
@@ -30,7 +31,7 @@ func (Headers) Handle(r *web.Request, next web.Next) *web.Response {
 	res.Header.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
 	referrer := "strict-origin-when-cross-origin"
 	// These addresses carry a secret that must not travel to another page.
-	if strings.HasPrefix(r.URL.Path, "/email/verify/") || strings.HasPrefix(r.URL.Path, "/reset-password/") {
+	if carriesSecret(r.URL.Path) {
 		referrer = "no-referrer"
 	}
 	res.Header.Set("Referrer-Policy", referrer)
@@ -39,6 +40,12 @@ func (Headers) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 
 	return res
+}
+
+func carriesSecret(path string) bool {
+	return slices.ContainsFunc([]string{"/email/verify/", "/reset-password/", "/invitations/"}, func(prefix string) bool {
+		return strings.HasPrefix(path, prefix)
+	})
 }
 
 func policy(nonce string) string {

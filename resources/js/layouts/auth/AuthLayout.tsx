@@ -13,7 +13,8 @@ import type { SharedProps } from '@/types/page';
 const MaestroScene = lazy(async () => ({ default: (await import('@/components/maestro/MaestroScene')).MaestroScene }));
 
 /** The shared props, and what a page's scene depends on. */
-type PageProps = SharedProps & Record<string, unknown> & { state?: LinkState; valid?: boolean };
+type PageProps = SharedProps &
+    Record<string, unknown> & { state?: LinkState; valid?: boolean; offer?: { state: string } };
 
 interface AuthLayoutProps {
     /** Set by a page whose scene changes without a visit. */

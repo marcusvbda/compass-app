@@ -53,7 +53,7 @@ func (b *logBuffer) String() string {
 
 // sending builds an application that delivers through Resend from the database
 // queue, with the provider faked.
-func sending(t *testing.T, logs *logBuffer, env map[string]string) (*laraveltest.Client, *httpclienttest.Fake) {
+func sending(t *testing.T, logs *logBuffer, env map[string]string, with ...laraveltest.Option) (*laraveltest.Client, *httpclienttest.Fake) {
 	t.Helper()
 
 	vars := map[string]string{
@@ -72,12 +72,12 @@ func sending(t *testing.T, logs *logBuffer, env map[string]string) (*laraveltest
 	slog.SetDefault(logger)
 	t.Cleanup(func() { slog.SetDefault(previous) })
 
-	client := tests.New(t,
+	client := tests.New(t, append([]laraveltest.Option{
 		laraveltest.Env(vars),
 		laraveltest.OptionFunc(func(_ testing.TB, options *laravel.Options) {
 			options.Logger = logger
 		}),
-	)
+	}, with...)...)
 
 	return client, httpclienttest.New(client).PreventStrayRequests()
 }

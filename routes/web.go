@@ -22,7 +22,22 @@ import (
 	"app/handlers/auth/session"
 	"app/handlers/auth/verification"
 	"app/handlers/home"
+	"app/handlers/invitation"
+	"app/handlers/invitationacceptance"
+	"app/handlers/maestrodrawing"
 	"app/handlers/onboarding"
+	"app/handlers/onboardingready"
+	"app/handlers/settings/account"
+	"app/handlers/settings/autonomy"
+	settingsindex "app/handlers/settings/index"
+	teaminvitation "app/handlers/settings/invitation"
+	"app/handlers/settings/maestro"
+	"app/handlers/settings/member"
+	settingspassword "app/handlers/settings/password"
+	"app/handlers/settings/team"
+	"app/handlers/settings/visibility"
+	"app/handlers/settings/workspace"
+	"app/models"
 	"app/workspaces"
 )
 
@@ -37,11 +52,26 @@ func Web(route *routing.Router, _ *config.Config) {
 		// Everything operational goes in here: it needs a workspace.
 		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
 			route.Get("/", home.Show).Name(workspaces.HomeRoute)
+			route.Get("/maestro/drawing", maestrodrawing.Show).Name("maestro.drawing")
+
+			settings(route)
 		})
 		route.Middleware(workspaces.WithoutWorkspace{}).Group(func(route *routing.Router) {
 			route.Get("/onboarding", onboarding.Show).Name(workspaces.OnboardingRoute)
 		})
+		// Not behind WithoutWorkspace: a repeated request finds the workspace its
+		// first one made, and succeeds.
+		route.Post("/onboarding", onboarding.Store).Name("onboarding.store").
+			Middleware(middleware.ThrottlePerMinute(10).WithBucket("onboarding")).
+			// The maestro's own drawing travels in it.
+			Limits(web.Limits{Body: 4 << 20})
 	})
+
+	// Open to anyone with the link, signed in or not.
+	route.Get("/invitations/{token}", invitation.Show).Name("invitations.show").
+		Middleware(middleware.ThrottlePerMinute(20).WithBucket("invitation-open"))
+	route.Post("/invitation-acceptances", invitationacceptance.Store).Name("invitations.accept").
+		Middleware(middleware.ThrottlePerMinute(10).WithBucket("invitation-accept"))
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", session.Destroy).Name("logout")
@@ -79,5 +109,35 @@ func Web(route *routing.Router, _ *config.Config) {
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
+	})
+}
+
+// settings declares the screens that change what the onboarding chose, and more.
+func settings(route *routing.Router) {
+	route.Get("/settings", settingsindex.Show).Name("settings")
+	route.Get("/settings/account", account.Edit).Name("settings.account")
+	route.Put("/settings/account", account.Update).Name("settings.account.update")
+	route.Put("/settings/account/password", settingspassword.Update).Name("settings.password.update").
+		Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-change"))
+
+	route.Middleware(workspaces.RequireRole{Roles: []models.Role{models.RoleOwner}}).Group(func(route *routing.Router) {
+		route.Get("/onboarding/ready", onboardingready.Show).Name("onboarding.ready")
+
+		route.Get("/settings/workspace", workspace.Edit).Name("settings.workspace")
+		route.Put("/settings/workspace", workspace.Update).Name("settings.workspace.update")
+		route.Get("/settings/maestro", maestro.Edit).Name("settings.maestro")
+		route.Put("/settings/maestro", maestro.Update).Name("settings.maestro.update").
+			Limits(web.Limits{Body: 4 << 20})
+		route.Get("/settings/autonomy", autonomy.Edit).Name("settings.autonomy")
+		route.Put("/settings/autonomy", autonomy.Update).Name("settings.autonomy.update")
+
+		route.Get("/settings/team", team.Show).Name("settings.team")
+		route.Put("/settings/team/visibility", visibility.Update).Name("settings.visibility.update")
+		route.Post("/settings/team/invitations", teaminvitation.Store).Name("settings.invitations.store").
+			Middleware(middleware.ThrottlePerMinute(20).WithBucket("invite"))
+		route.Put("/settings/team/invitations/{invitation}", teaminvitation.Update).Name("settings.invitations.update")
+		route.Delete("/settings/team/invitations/{invitation}", teaminvitation.Destroy).
+			Name("settings.invitations.destroy")
+		route.Put("/settings/team/members/{member}", member.Update).Name("settings.members.update")
 	})
 }

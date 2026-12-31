@@ -60,6 +60,24 @@ export const newPasswordSchema = z
     .object({ password: newPassword, password_confirmation: confirmation })
     .check(z.refine(matching, mismatch));
 
+/** Someone joining through an invitation: the address comes with it. */
+export const joinSchema = z
+    .object({ name, password: newPassword, password_confirmation: confirmation })
+    .check(z.refine(matching, mismatch));
+
+export const nameSchema = z.object({ name });
+
+export const passwordChangeSchema = z
+    .object({
+        current_password: filled('validation.password.required'),
+        password: newPassword,
+        password_confirmation: confirmation,
+    })
+    .check(z.refine(matching, mismatch));
+
+export type JoinValues = z.infer<typeof joinSchema>;
+export type NameValues = z.infer<typeof nameSchema>;
+export type PasswordChangeValues = z.infer<typeof passwordChangeSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type EmailValues = z.infer<typeof emailSchema>;

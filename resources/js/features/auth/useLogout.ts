@@ -3,14 +3,15 @@ import { clearClientState } from '@/lib/clearClientState';
 import { type ApiError, send } from '@/lib/http';
 import { visit } from '@/lib/visit';
 
-export function useLogout() {
+/** Signs out, and opens `next`. */
+export function useLogout(next = '/login') {
     const client = useQueryClient();
 
     return useMutation<void, ApiError>({
         mutationFn: () => send('/logout'),
         onSuccess: async () => {
             await clearClientState(client);
-            await visit('/login');
+            await visit(next);
         },
     });
 }

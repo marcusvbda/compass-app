@@ -4,6 +4,9 @@ import (
 	"errors"
 	"testing"
 
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+
 	"app/database/factories"
 	"app/models"
 	"app/tests"
@@ -45,21 +48,26 @@ func TestTheOnboardingNeedsAConfirmedUser(t *testing.T) {
 	client.ActingAs(&user).WithoutRedirects().Get("/onboarding").AssertRedirectToRoute("verification.notice")
 }
 
-func TestAUserOwnsNoMoreWorkspacesThanAllowed(t *testing.T) {
-	client := tests.New(t)
-	ctx := client.Context()
-	user := client.Create(factories.User)
-	// Operating in other people's workspaces does not count against the limit.
-	_, other := member(t, client, models.RoleOwner)
-	join(t, client, user, models.RoleOperator, other)
+func TestAUserBelongsToAtMostOneWorkspace(t *testing.T) {
+	for _, role := range []models.Role{models.RoleOwner, models.RoleOperator} {
+		t.Run(string(role), func(t *testing.T) {
+			client := tests.New(t)
+			user, _ := member(t, client, role)
 
-	for range workspaces.MaxOwned {
-		if _, err := workspaces.Create(ctx, user.ID, "Mine"); err != nil {
-			t.Fatal(err)
-		}
+			_, err := workspaces.Create(client.Context(), user.ID, workspaces.Details{Name: "Another"})
+			if !errors.Is(err, workspaces.ErrAlreadyMember) {
+				t.Fatalf("error = %v, want the refusal of a second workspace", err)
+			}
+			client.AssertDatabaseCount("workspaces", 1)
+
+			// The database holds the rule too.
+			other := client.Create(factories.Workspace)
+			err = model.Create(client.Context(), &models.WorkspaceMember{
+				WorkspaceID: other.ID, UserID: user.ID, Role: role,
+			})
+			if !db.IsUniqueViolation(err) {
+				t.Fatalf("error = %v, want a unique violation", err)
+			}
+		})
 	}
-	if _, err := workspaces.Create(ctx, user.ID, "One too many"); !errors.Is(err, workspaces.ErrOwnedLimit) {
-		t.Fatalf("error = %v, want the owned limit", err)
-	}
-	client.AssertDatabaseCount("workspaces", workspaces.MaxOwned+1)
 }

@@ -16,6 +16,7 @@ import (
 type Membership struct {
 	WorkspaceID int64
 	Name        string
+	AccentColor string
 	Role        models.Role
 }
 
@@ -43,7 +44,9 @@ func Find(ctx context.Context, userID, preferred int64) (*Membership, error) {
 		return nil, fmt.Errorf("find workspace: %w", err)
 	}
 
-	return &Membership{WorkspaceID: workspace.ID, Name: workspace.Name, Role: member.Role}, nil
+	return &Membership{
+		WorkspaceID: workspace.ID, Name: workspace.Name, AccentColor: workspace.AccentColor, Role: member.Role,
+	}, nil
 }
 
 func first(ctx context.Context, query *model.Builder[models.WorkspaceMember]) (models.WorkspaceMember, bool, error) {

@@ -26,7 +26,9 @@ Without a local PostgreSQL, `docker compose up -d --wait` starts one on port 543
 
 The application answers at http://localhost:8000. `laravel migrate` offers to create the database named in `DATABASE_URL`.
 
-With `MAIL_MAILER=log`, emails are written to the application log and none is sent. Email is delivered by the queue: `npm run dev` runs a worker, and one started by hand needs `queue:work --queue=mail,default`.
+With `MAIL_MAILER=log`, emails are written to the application log and none is sent. Email is delivered by the queue: `npm run dev` runs a worker, and one started by hand needs `queue:work --queue=broadcasts,mail,default`.
+
+Live updates travel over WebSocket. Set the `REVERB_APP_*` values in `.env` (any values will do locally), and `npm run dev` also starts the server, `laravel reverb:start`, on port 8080. With `BROADCAST_CONNECTION=log` the application works without it, only without live updates.
 
 Public sign-up is closed by default. Set `REGISTRATION_ENABLED=true` to open it: without it, `/register` answers 404 and the sign-in screen offers no account creation. Accounts that already exist are not affected.
 

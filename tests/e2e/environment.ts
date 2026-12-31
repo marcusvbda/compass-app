@@ -1,6 +1,7 @@
 /** What the server under test and the tests both need to know. */
 export const port = '8790';
 export const baseURL = `http://localhost:${port}`;
+const reverbPort = '8791';
 export const databaseURL =
     process.env.E2E_DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/trakt_e2e?sslmode=disable';
 export const logFile = 'storage/framework/e2e.log';
@@ -30,7 +31,19 @@ export const serverEnv = {
     SESSION_SECURE_COOKIE: 'false',
     CACHE_STORE: 'database',
     QUEUE_CONNECTION: 'database',
-    BROADCAST_CONNECTION: 'log',
+    BROADCAST_CONNECTION: 'reverb',
+    // A WebSocket server of its own, so that a running "npm run dev" is not in the way.
+    REVERB_APP_ID: 'e2e',
+    REVERB_APP_KEY: 'e2e-key',
+    REVERB_APP_SECRET: 'e2e-secret',
+    REVERB_HOST: 'localhost',
+    REVERB_PORT: reverbPort,
+    REVERB_SCHEME: 'http',
+    REVERB_SERVER_PORT: reverbPort,
+    VITE_REVERB_APP_KEY: 'e2e-key',
+    VITE_REVERB_HOST: 'localhost',
+    VITE_REVERB_PORT: reverbPort,
+    VITE_REVERB_SCHEME: 'http',
     INERTIA_SSR: 'false',
     MAIL_MAILER: 'log',
     MAIL_FROM_ADDRESS: 'hello@e2e.test',

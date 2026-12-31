@@ -1,48 +1,56 @@
-import { Head, usePage } from '@inertiajs/react';
-import { ArrowRight, LogOut, Sparkles } from 'lucide-react';
-import { LazyMotion, MotionConfig } from 'motion/react';
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { Head } from '@inertiajs/react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { lazy, Suspense, type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppLogo } from '@/components/brand/AppLogo';
+import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import { Stepper } from '@/components/ui/Stepper';
 import { useLogout } from '@/features/auth/useLogout';
-import { initialEyes } from '@/features/onboarding/eyePlacement';
+import { drawing, initialEyes } from '@/features/onboarding/eyePlacement';
 import { MaestroStepSkeleton } from '@/features/onboarding/MaestroStepSkeleton';
-import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
+import { OnboardingStage, Threads } from '@/features/onboarding/OnboardingStage';
+import { formErrors, maestroBody, maestroFields, workspaceBody, workspaceFields } from '@/features/onboarding/requests';
 import {
+    type Autonomy,
     type MaestroValues,
     maestroSchema,
+    type TeamValues,
     type WorkspaceValues,
     workspaceSchema,
 } from '@/features/onboarding/schemas';
+import { SetupFrame, SignOutButton } from '@/features/onboarding/SetupFrame';
+import { SetupProgress } from '@/features/onboarding/SetupProgress';
+import { SetupStepper } from '@/features/onboarding/SetupStepper';
+import { useCreateWorkspace } from '@/features/onboarding/useCreateWorkspace';
 import { useWizardSteps } from '@/features/onboarding/useWizardSteps';
 import { WorkspaceStep } from '@/features/onboarding/WorkspaceStep';
+import { inviteEmailSchema } from '@/features/team/schemas';
 import { defaultAccent, defaultEyeColor, useAccent } from '@/lib/accent';
+import type { ApiError } from '@/lib/http';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useValidatedForm } from '@/lib/useValidatedForm';
-import type { SharedProps } from '@/types/page';
+import { visit } from '@/lib/visit';
 
 // Not part of the first load: each step after the first comes in a file of its own.
 const loadMaestroStep = () => import('@/features/onboarding/MaestroStep');
+const loadAutonomyStep = () => import('@/features/onboarding/AutonomyStep');
+const loadTeamStep = () => import('@/features/onboarding/TeamStep');
 const MaestroStep = lazy(() => loadMaestroStep().then((loaded) => ({ default: loaded.MaestroStep })));
-const motionFeatures = () => import('@/features/onboarding/motionFeatures').then((loaded) => loaded.default);
+const AutonomyStep = lazy(() => loadAutonomyStep().then((loaded) => ({ default: loaded.AutonomyStep })));
+const TeamStep = lazy(() => loadTeamStep().then((loaded) => ({ default: loaded.TeamStep })));
 
-/** Every step of the onboarding. Only the first two exist. */
-const stepNames = ['workspace', 'maestro', 'autonomy', 'team', 'plan'] as const;
+const steps = ['workspace', 'maestro', 'autonomy', 'team'] as const;
 
 /** What the maestro comments on in the first step: the last thing answered. */
 type Topic = 'name' | 'color' | 'about';
 
-export default function Onboarding() {
-    const { appName } = usePage<SharedProps & Record<string, unknown>>().props;
+export default function Onboarding({ ownerEmail }: { ownerEmail: string }) {
     const { t } = useTranslation();
     const formId = useId();
-    const noticeId = useId();
     const phone = useMediaQuery('(max-width: 767px)');
     const logout = useLogout();
+    const create = useCreateWorkspace();
 
     const [initial] = useState(() => ({
         workspace: { name: '', color: defaultAccent, about: '' } as WorkspaceValues,
@@ -54,28 +62,44 @@ export default function Onboarding() {
             own: null,
             eyes: initialEyes,
         } as MaestroValues,
+        autonomy: 'medium' as Autonomy,
+        team: { invitations: [], visibility: 'own' } as TeamValues,
+        invite: { email: '' },
     }));
     const workspace = useValidatedForm(workspaceSchema, initial.workspace);
     const maestro = useValidatedForm(maestroSchema, initial.maestro);
+    const invite = useValidatedForm(inviteEmailSchema, initial.invite);
+    const [autonomy, setAutonomy] = useState(initial.autonomy);
+    const [team, setTeam] = useState(initial.team);
+    const [teamErrors, setTeamErrors] = useState<Partial<Record<string, string>>>({});
     const [topic, setTopic] = useState<Topic>('name');
-    const dirty = JSON.stringify([workspace.values, maestro.values]) !== JSON.stringify(Object.values(initial));
-    const wizard = useWizardSteps(dirty);
+    const dirty =
+        JSON.stringify([workspace.values, maestro.values, autonomy, team, invite.values]) !==
+        JSON.stringify(Object.values(initial));
+    // Once sent, the answers stay as they are until the server says otherwise.
+    const creating = create.status !== 'idle';
+    const wizard = useWizardSteps(dirty, creating);
     useAccent(workspace.values.color);
 
-    const step = wizard.step === 0 ? 'workspace' : 'maestro';
+    const step = steps[wizard.step];
 
     // Fetched while the first step is being filled, so that moving on does not wait.
-    useEffect(() => void loadMaestroStep(), []);
-
-    // The heading of a new step takes the focus, but not the first one shown.
-    const heading = useRef<HTMLHeadingElement>(null);
-    const shown = useRef(step);
     useEffect(() => {
-        if (shown.current !== step) {
-            shown.current = step;
+        void loadMaestroStep();
+        void loadAutonomyStep();
+        void loadTeamStep();
+    }, []);
+
+    // The heading of a new screen takes the focus, but not the first one shown.
+    const heading = useRef<HTMLHeadingElement>(null);
+    const screen = creating ? 'creation' : step;
+    const shown = useRef<string>(screen);
+    useEffect(() => {
+        if (shown.current !== screen) {
+            shown.current = screen;
             heading.current?.focus();
         }
-    }, [step]);
+    }, [screen]);
 
     const maestroName = maestro.values.name.trim() || t('onboarding.maestro.defaultName');
     const workspaceName = workspace.values.name.trim();
@@ -96,40 +120,201 @@ export default function Onboarding() {
             : t('onboarding.workspace.say.hello', { name: maestroName });
     };
 
+    const line = () => {
+        if (step === 'maestro') {
+            return t(`onboarding.maestro.tones.${maestro.values.tone}.say`);
+        }
+        if (step === 'autonomy') {
+            return t(`onboarding.autonomy.levels.${autonomy}.say`);
+        }
+        if (step === 'team') {
+            const last = team.invitations.at(-1);
+
+            return last
+                ? t('onboarding.team.say.added', { person: last.name.split(/\s+/)[0], position: last.position })
+                : t('onboarding.team.say.empty');
+        }
+
+        return workspaceLine();
+    };
+
+    /** Shows the server's errors on the earliest step that has one. */
+    const showRefusal = ({ failure }: ApiError) => {
+        if (failure.kind !== 'validation') {
+            return;
+        }
+        const inWorkspace = formErrors(failure.fields, workspaceFields);
+        const inMaestro = formErrors(failure.fields, maestroFields);
+        workspace.fail(inWorkspace);
+        maestro.fail(inMaestro);
+        setTeamErrors({ ...failure.fields, team: failure.fields.invitations });
+        create.reset();
+
+        if (Object.keys(inWorkspace).length > 0) {
+            wizard.back(0);
+        } else if (Object.keys(inMaestro).length > 0) {
+            wizard.back(1);
+        } else if (failure.fields.autonomy) {
+            wizard.back(2);
+        }
+    };
+
+    const send = (answers: TeamValues) => {
+        const about = workspaceSchema.safeParse(workspace.values);
+        const character = maestroSchema.safeParse(maestro.values);
+        // Only reachable through the browser's "forward", after emptying a field.
+        if (!about.success || !character.success) {
+            wizard.back(about.success ? 1 : 0);
+
+            return;
+        }
+        setTeamErrors({});
+        create.mutate(
+            {
+                ...workspaceBody(about.data),
+                ...maestroBody(character.data),
+                autonomy,
+                visibility: answers.visibility,
+                invitations: answers.invitations,
+            },
+            {
+                onSuccess: async () => {
+                    await wizard.finish();
+                    await visit('/onboarding/ready');
+                },
+                onError: showRefusal,
+            },
+        );
+    };
+
+    const finishTeam = (answers: TeamValues, empty?: string) => {
+        if (invite.values.email.trim()) {
+            invite.fail({ email: t('onboarding.team.pending') });
+        } else if (empty && answers.invitations.length === 0) {
+            setTeamErrors({ team: empty });
+        } else {
+            send(answers);
+        }
+    };
+
+    const retry = () => send(team);
+
     const signOut = () => {
         wizard.release();
         logout.mutate(undefined, { onError: wizard.rearm });
     };
 
-    return (
-        <LazyMotion features={motionFeatures} strict>
-            <MotionConfig reducedMotion="user">
-                <Head title={t(`onboarding.${step}.title`)} />
-                <div className="onboarding">
-                    <header className="onboarding-topbar">
-                        <AppLogo name={appName} className="justify-self-start" />
-                        <Stepper
-                            steps={stepNames.map((name) => ({ id: name, label: t(`onboarding.steps.${name}`) }))}
-                            current={wizard.step}
-                            label={t('onboarding.steps.label')}
-                            position={t('onboarding.steps.position', {
-                                current: wizard.step + 1,
-                                total: stepNames.length,
-                            })}
-                            onSelect={wizard.back}
-                        />
-                        <Button
-                            variant="ghost"
-                            className="justify-self-end"
-                            loading={logout.isPending && wizard.leaving === null}
-                            disabled={logout.isPending}
-                            onClick={() => !wizard.ask('signOut') && signOut()}
-                        >
-                            <LogOut aria-hidden className="size-4" />
-                            <span className="max-md:sr-only">{t('auth.logout')}</span>
-                        </Button>
-                    </header>
+    const advance = (form: { validate: (element: HTMLFormElement) => boolean }) => {
+        return (event: SyntheticEvent<HTMLFormElement>) => {
+            event.preventDefault();
+            if (form.validate(event.currentTarget)) {
+                wizard.next();
+            }
+        };
+    };
 
+    const title = t(`onboarding.${step}.title`, { name: maestroName });
+
+    return (
+        <>
+            <Head title={creating ? t('onboarding.creation.title') : title} />
+            <SetupFrame
+                navigation={<SetupStepper current={wizard.step} onSelect={creating ? undefined : wizard.back} />}
+                actions={
+                    <SignOutButton
+                        loading={logout.isPending && wizard.leaving === null}
+                        disabled={logout.isPending || create.isPending || create.isSuccess}
+                        onClick={() => !wizard.ask('signOut') && signOut()}
+                    />
+                }
+                footer={
+                    creating ? (
+                        create.isError && (
+                            <div className="ml-auto flex gap-3 max-md:w-full">
+                                <Button variant="secondary" className="max-md:flex-1" onClick={() => create.reset()}>
+                                    {t('onboarding.back')}
+                                </Button>
+                                <Button className="min-w-37 max-md:flex-1" onClick={retry}>
+                                    {t('onboarding.creation.retry')}
+                                </Button>
+                            </div>
+                        )
+                    ) : (
+                        <>
+                            <p className="flex items-center gap-3 text-sm text-muted">
+                                <Sparkles
+                                    aria-hidden
+                                    className="size-8.5 shrink-0 rounded-full border border-brand/45 bg-brand/5 p-2 text-brand"
+                                />
+                                {t('onboarding.reassurance')}
+                            </p>
+                            <div className="flex shrink-0 gap-3">
+                                {wizard.step > 0 && (
+                                    <Button variant="secondary" className="max-md:flex-1" onClick={() => wizard.back()}>
+                                        {t('onboarding.back')}
+                                    </Button>
+                                )}
+                                {step === 'team' && team.invitations.length === 0 && (
+                                    <Button variant="ghost" className="max-md:flex-1" onClick={() => finishTeam(team)}>
+                                        {t('onboarding.team.skip')}
+                                    </Button>
+                                )}
+                                {/* Keyed, so that the click that advances does not reach the button that replaces it. */}
+                                <Button key={step} type="submit" form={formId} className="min-w-37 max-md:flex-1">
+                                    {t('onboarding.continue')}
+                                    <ArrowRight aria-hidden className="size-4" />
+                                </Button>
+                            </div>
+                        </>
+                    )
+                }
+            >
+                {creating ? (
+                    <SetupProgress
+                        heading={heading}
+                        title={t(create.isError ? 'onboarding.creation.failed' : 'onboarding.creation.title')}
+                        character={
+                            <div aria-hidden className="onboarding-stage" data-step="team">
+                                <Threads accent={workspace.values.color} />
+                                <div className="onboarding-character">
+                                    <MaestroCharacter
+                                        mood="conducting"
+                                        eyeColor={maestro.values.eyeColor}
+                                        {...drawing(maestro.values, maestro.values.shape)}
+                                    />
+                                </div>
+                            </div>
+                        }
+                        lines={
+                            create.isError
+                                ? []
+                                : [
+                                      { id: 'workspace', label: t('onboarding.creation.workspace'), state: 'active' },
+                                      {
+                                          id: 'maestro',
+                                          label: t('onboarding.creation.maestro', { name: maestroName }),
+                                          state: 'waiting',
+                                      },
+                                      ...(team.invitations.length > 0
+                                          ? [
+                                                {
+                                                    id: 'invitations',
+                                                    label: t('onboarding.creation.invitations', {
+                                                        done: 0,
+                                                        total: team.invitations.length,
+                                                    }),
+                                                    state: 'waiting' as const,
+                                                },
+                                            ]
+                                          : []),
+                                  ]
+                        }
+                    >
+                        <div className="max-w-md text-left">
+                            <RequestError error={create.error} />
+                        </div>
+                    </SetupProgress>
+                ) : (
                     <main className="onboarding-panel">
                         <section className="onboarding-lead">
                             <h1
@@ -137,12 +322,12 @@ export default function Onboarding() {
                                 tabIndex={-1}
                                 className="relative z-10 text-[1.75rem] leading-tight font-medium text-balance outline-none"
                             >
-                                {t(`onboarding.${step}.title`)}
+                                {title}
                             </h1>
                             <p className="relative z-10 mt-2 max-w-[46ch] font-[350] text-muted">
-                                {t(`onboarding.${step}.description`)}
+                                {t(`onboarding.${step}.description`, { name: maestroName })}
                             </p>
-                            {/* As on the sign-in, phones go straight to the form. Step 2 keeps him: he is the preview. */}
+                            {/* As on the sign-in, phones go straight to the form. Later steps keep him: he is the preview. */}
                             {!(phone && step === 'workspace') && (
                                 <OnboardingStage
                                     step={step}
@@ -150,18 +335,14 @@ export default function Onboarding() {
                                     maestro={maestro.values}
                                     onEyes={(eyes) => maestro.set('eyes', eyes)}
                                     name={maestroName}
-                                    line={
-                                        step === 'workspace'
-                                            ? workspaceLine()
-                                            : t(`onboarding.maestro.tones.${maestro.values.tone}.say`)
-                                    }
+                                    line={line()}
                                 />
                             )}
                         </section>
 
                         <div className="onboarding-form">
                             <RequestError error={logout.error} />
-                            {step === 'workspace' ? (
+                            {step === 'workspace' && (
                                 <WorkspaceStep
                                     id={formId}
                                     values={workspace.values}
@@ -171,89 +352,88 @@ export default function Onboarding() {
                                         setTopic(field);
                                     }}
                                     onBlur={workspace.validateField}
-                                    onSubmit={(event) => {
-                                        event.preventDefault();
-                                        if (workspace.validate(event.currentTarget)) {
-                                            wizard.next();
-                                        }
-                                    }}
+                                    onSubmit={advance(workspace)}
                                 />
-                            ) : (
-                                <Suspense fallback={<MaestroStepSkeleton />}>
+                            )}
+                            <Suspense fallback={<MaestroStepSkeleton />}>
+                                {step === 'maestro' && (
                                     <MaestroStep
                                         id={formId}
                                         values={maestro.values}
                                         errors={maestro.errors}
                                         onChange={maestro.set}
                                         onBlur={maestro.validateField}
-                                        // There is no next step yet.
-                                        onSubmit={(event) => event.preventDefault()}
+                                        onSubmit={advance(maestro)}
                                     />
-                                </Suspense>
-                            )}
+                                )}
+                                {step === 'autonomy' && (
+                                    <AutonomyStep
+                                        id={formId}
+                                        value={autonomy}
+                                        name={maestroName}
+                                        onChange={setAutonomy}
+                                        onSubmit={(event) => {
+                                            event.preventDefault();
+                                            wizard.next();
+                                        }}
+                                    />
+                                )}
+                                {step === 'team' && (
+                                    <TeamStep
+                                        id={formId}
+                                        values={team}
+                                        onChange={(next) => {
+                                            setTeam(next);
+                                            setTeamErrors({});
+                                        }}
+                                        email={invite}
+                                        errors={teamErrors}
+                                        ownerEmail={ownerEmail}
+                                        maestroName={maestroName}
+                                        onSubmit={(event) => {
+                                            event.preventDefault();
+                                            finishTeam(team, t('onboarding.team.nobody'));
+                                        }}
+                                    />
+                                )}
+                            </Suspense>
                         </div>
                     </main>
+                )}
+            </SetupFrame>
 
-                    <footer className="onboarding-bottombar">
-                        <p id={noticeId} className="flex items-center gap-3 text-sm text-muted">
-                            <Sparkles
-                                aria-hidden
-                                className="size-8.5 shrink-0 rounded-full border border-brand/45 bg-brand/5 p-2 text-brand"
-                            />
-                            {t(step === 'workspace' ? 'onboarding.reassurance' : 'onboarding.unavailable')}
-                        </p>
-                        <div className="flex shrink-0 gap-3">
-                            {step === 'maestro' && (
-                                <Button variant="secondary" className="max-md:flex-1" onClick={wizard.back}>
-                                    {t('onboarding.back')}
-                                </Button>
-                            )}
-                            {/* Keyed, so that the click that advances does not reach the button that replaces it. */}
-                            <Button
-                                key={step}
-                                type="submit"
-                                form={formId}
-                                disabled={step === 'maestro'}
-                                aria-describedby={step === 'maestro' ? noticeId : undefined}
-                                className="min-w-37 max-md:flex-1"
-                            >
-                                {t('onboarding.continue')}
-                                <ArrowRight aria-hidden className="size-4" />
-                            </Button>
-                        </div>
-                    </footer>
-                </div>
-
-                <Dialog
-                    open={wizard.leaving !== null}
-                    onClose={wizard.stay}
-                    title={t('onboarding.leave.title')}
-                    description={t('onboarding.leave.description')}
-                    closeLabel={t('onboarding.leave.stay')}
-                    footer={
-                        <>
-                            <Button variant="secondary" disabled={logout.isPending} onClick={wizard.stay}>
-                                {t('onboarding.leave.stay')}
-                            </Button>
-                            <Button
-                                loading={logout.isPending}
-                                onClick={() => {
-                                    if (wizard.leaving === 'signOut') {
-                                        signOut();
-                                    } else {
-                                        wizard.exit(() => {
-                                            workspace.reset();
-                                            maestro.reset();
-                                        });
-                                    }
-                                }}
-                            >
-                                {t('onboarding.leave.confirm')}
-                            </Button>
-                        </>
-                    }
-                />
-            </MotionConfig>
-        </LazyMotion>
+            <Dialog
+                open={wizard.leaving !== null}
+                onClose={wizard.stay}
+                title={t('onboarding.leave.title')}
+                description={t('onboarding.leave.description')}
+                closeLabel={t('onboarding.leave.stay')}
+                footer={
+                    <>
+                        <Button variant="secondary" disabled={logout.isPending} onClick={wizard.stay}>
+                            {t('onboarding.leave.stay')}
+                        </Button>
+                        <Button
+                            loading={logout.isPending}
+                            onClick={() => {
+                                if (wizard.leaving === 'signOut') {
+                                    signOut();
+                                } else {
+                                    wizard.exit(() => {
+                                        workspace.reset();
+                                        maestro.reset();
+                                        invite.reset();
+                                        setAutonomy(initial.autonomy);
+                                        setTeam(initial.team);
+                                    });
+                                }
+                            }}
+                        >
+                            {t('onboarding.leave.confirm')}
+                        </Button>
+                    </>
+                }
+            />
+        </>
     );
 }

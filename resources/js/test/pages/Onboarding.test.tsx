@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserCanvas } from '@/features/onboarding/customShape';
 import Onboarding from '@/pages/Onboarding';
-import { pendingFetch, renderPage } from '../support/app';
+import { pendingFetch, renderPage, sentBody, stubFetch } from '../support/app';
 import { stubBrowser } from '../support/dom';
 import { shared, visit } from '../support/inertia';
 
@@ -39,7 +39,7 @@ function warnsOnUnload() {
 async function open() {
     // No pause between keystrokes: with every worker busy, the longer journeys neared the time limit.
     const user = userEvent.setup({ delay: null });
-    renderPage(<Onboarding />);
+    renderPage(<Onboarding ownerEmail="ana@example.com" />);
 
     return user;
 }
@@ -182,16 +182,6 @@ describe('Onboarding', () => {
         await title('Vamos criar seu workspace');
         expect(workspaceName()).toHaveValue('Agência Exemplo');
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-
-    it('blocks advancing from the second step and says why', async () => {
-        const user = await open();
-        await toSecondStep(user);
-
-        expect(continueButton()).toBeDisabled();
-        expect(continueButton()).toHaveAccessibleDescription(/próximos passos ainda não estão disponíveis/);
-        await user.type(maestroName(), '{Enter}');
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Escolha o nome do seu maestro');
     });
 
     it('shows the name error when the person leaves it empty', async () => {
@@ -402,5 +392,154 @@ describe('Onboarding', () => {
         await open();
 
         expect(screen.queryByText('Pré-visualização')).not.toBeInTheDocument();
+    });
+});
+
+type User = ReturnType<typeof userEvent.setup>;
+
+async function toAutonomy(user: User) {
+    await toSecondStep(user);
+    await user.click(continueButton());
+    await title('Quanta autonomia o Tom tem?');
+    await screen.findByRole('slider', { name: 'Nível de autonomia' });
+}
+
+async function toTeam(user: User) {
+    await toAutonomy(user);
+    await user.click(continueButton());
+    await title('Quem trabalha com você?');
+    await screen.findByRole('textbox', { name: 'Convidar por e-mail' });
+}
+
+const emailField = () => screen.getByRole('textbox', { name: 'Convidar por e-mail' });
+
+async function add(user: User, email: string, name: string, position: string) {
+    await user.type(emailField(), `${email}{Enter}`);
+    const dialog = await screen.findByRole('dialog', { name: 'Quem é essa pessoa?' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Nome' }), name);
+    await user.type(within(dialog).getByRole('textbox', { name: 'Posição no time' }), position);
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar pessoa' }));
+}
+
+describe('Onboarding, autonomy and team', () => {
+    it('says what each level of autonomy lets the maestro do', async () => {
+        const user = await open();
+        await toAutonomy(user);
+        const slider = screen.getByRole('slider', { name: 'Nível de autonomia' });
+        expect(slider).toHaveAttribute('aria-valuenow', '2');
+
+        fireEvent.keyDown(slider, { key: 'End' });
+
+        expect(slider).toHaveAttribute('aria-valuenow', '4');
+        expect(slider).toHaveAttribute('aria-valuetext', expect.any(String));
+    });
+
+    it('adds, edits, and removes people, refusing addresses that cannot be invited', async () => {
+        const user = await open();
+        await toTeam(user);
+
+        await user.type(emailField(), 'ANA@example.com{Enter}');
+        expect(emailField()).toHaveAccessibleDescription(/seu e-mail/);
+        await user.clear(emailField());
+
+        await user.type(emailField(), 'bia@example.com{Enter}');
+        const dialog = await screen.findByRole('dialog', { name: 'Quem é essa pessoa?' });
+        await user.click(within(dialog).getByRole('button', { name: 'Adicionar pessoa' }));
+        expect(within(dialog).getByRole('textbox', { name: 'Nome' })).toHaveAttribute('aria-invalid', 'true');
+        await user.type(within(dialog).getByRole('textbox', { name: 'Nome' }), 'Bia Souza');
+        await user.type(within(dialog).getByRole('textbox', { name: 'Posição no time' }), 'Designer');
+        await user.click(within(dialog).getByRole('button', { name: 'Adicionar pessoa' }));
+        expect(within(screen.getByRole('list', { name: 'Pessoas para convidar' })).getByText('Designer')).toBeVisible();
+        expect(emailField()).toHaveValue('');
+
+        await user.type(emailField(), 'bia@example.com{Enter}');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await user.clear(emailField());
+
+        await user.click(screen.getByRole('button', { name: 'Editar Bia Souza' }));
+        const edit = await screen.findByRole('dialog', { name: 'Editar pessoa' });
+        await user.clear(within(edit).getByRole('textbox', { name: 'Posição no time' }));
+        await user.type(within(edit).getByRole('textbox', { name: 'Posição no time' }), 'Líder');
+        await user.click(within(edit).getByRole('button', { name: 'Salvar' }));
+        expect(screen.getByText('Líder')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Remover Bia Souza' }));
+        expect(screen.queryByText('Bia Souza')).not.toBeInTheDocument();
+        expect(emailField()).toHaveFocus();
+    });
+
+    it('asks to invite someone or to skip, and does not lose an address typed', async () => {
+        const fetch = stubFetch();
+        const user = await open();
+        await toTeam(user);
+
+        await user.click(continueButton());
+        expect(screen.getByRole('alert')).toBeInTheDocument();
+
+        await user.type(emailField(), 'bia@example.com');
+        await user.click(continueButton());
+        expect(emailField()).toHaveAttribute('aria-invalid', 'true');
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('sends every answer at once and opens the success page', async () => {
+        const fetch = stubFetch({ status: 204 });
+        const user = await open();
+        await toTeam(user);
+        await add(user, 'bia@example.com', 'Bia Souza', 'Designer');
+
+        await user.click(continueButton());
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith('/onboarding/ready', expect.anything()));
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(sentBody(fetch)).toMatchObject({
+            workspace_name: 'Agência Exemplo',
+            maestro_name: 'Tom',
+            shape: 'ball',
+            eyes: null,
+            drawing: null,
+            autonomy: 'medium',
+            visibility: 'own',
+            invitations: [{ email: 'bia@example.com', name: 'Bia Souza', position: 'Designer' }],
+        });
+    });
+
+    it('shows the creation while it happens, and retries what failed', async () => {
+        const fetch = stubFetch({ status: 500 }, { status: 204 });
+        const user = await open();
+        await toTeam(user);
+        await user.click(screen.getByRole('button', { name: 'Pular' }));
+
+        expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith('/onboarding/ready', expect.anything()));
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+        ['workspace_name', 'Vamos criar seu workspace'],
+        ['maestro_name', 'Escolha o nome do seu maestro'],
+        ['autonomy', 'Quanta autonomia o Tom tem?'],
+    ])('returns to the step the server refused: %s', async (field, step) => {
+        stubFetch({ status: 422, body: { errors: { [field]: ['Recusado.'] } } });
+        const user = await open();
+        await toTeam(user);
+
+        await user.click(screen.getByRole('button', { name: 'Pular' }));
+
+        expect(await title(step)).toBeInTheDocument();
+    });
+
+    it('shows on the person the address the server refused', async () => {
+        stubFetch({ status: 422, body: { errors: { 'invitations.0.email': ['Endereço recusado.'] } } });
+        const user = await open();
+        await toTeam(user);
+        await add(user, 'bia@example.com', 'Bia Souza', 'Designer');
+
+        await user.click(continueButton());
+
+        expect(await screen.findByText('Endereço recusado.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quem trabalha com você?');
     });
 });

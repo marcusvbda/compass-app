@@ -170,6 +170,10 @@
             "expired": {
                 "headline": "Esse link\npassou do tempo",
                 "lede": "Nada se perdeu.\nÉ só pedir outro."
+            },
+            "invitation": {
+                "headline": "Tem lugar\npra você",
+                "lede": "Seu time já está aqui.\nÉ só entrar no ritmo."
             }
         }
     },
@@ -189,7 +193,9 @@
         "email": {
             "required": "Informe seu e-mail.",
             "format": "Confira o e-mail. Exemplo: voce@empresa.com.br",
-            "max": "Use no máximo 254 caracteres."
+            "max": "Use no máximo 254 caracteres.",
+            "own": "Esse é o seu e-mail. Convide outra pessoa.",
+            "repeated": "Essa pessoa já está na lista."
         },
         "password": {
             "required": "Informe sua senha.",
@@ -224,6 +230,17 @@
             "invalid": "Não foi possível ler o PNG. Exporte o arquivo de novo.",
             "background": "O fundo precisa ser transparente.",
             "empty": "A imagem está toda transparente."
+        },
+        "inviteeName": {
+            "required": "Informe o nome da pessoa.",
+            "max": "Use no máximo 120 caracteres."
+        },
+        "position": {
+            "required": "Informe a posição no time.",
+            "max": "Use no máximo 80 caracteres."
+        },
+        "responsibilities": {
+            "max": "Use no máximo 2000 caracteres."
         }
     },
     "onboarding": {
@@ -231,7 +248,6 @@
         "back": "Voltar",
         "continue": "Continuar",
         "reassurance": "Você pode alterar tudo isso depois nas configurações. Teste sem medo.",
-        "unavailable": "Os próximos passos ainda não estão disponíveis. Por enquanto, a configuração para aqui.",
         "steps": {
             "label": "Etapas da configuração",
             "position": "Passo {{current}} de {{total}}",
@@ -239,7 +255,7 @@
             "maestro": "Maestro",
             "autonomy": "Autonomia",
             "team": "Equipe",
-            "plan": "Primeiro plano"
+            "ready": "Pronto"
         },
         "colors": {
             "orange": "Laranja",
@@ -342,6 +358,260 @@
                 "size": "Tamanho",
                 "spacing": "Distância"
             }
+        },
+        "autonomy": {
+            "title": "Quanta autonomia o {{name}} tem?",
+            "description": "Você define até onde ele age sozinho e onde ele para pra te perguntar.",
+            "label": "Nível de autonomia",
+            "chargeNote": "Cobrar nunca precisa de aprovação.",
+            "lateNote": "Atraso de tarefa crítica sempre te avisa, em qualquer nível.",
+            "levels": {
+                "lowest": {
+                    "label": "Baixíssima",
+                    "description": "Cautela total: o {{name}} cobra e sugere, e você decide o resto.",
+                    "say": "Eu cobro a equipe e te trago sugestões. Nada muda sem o seu ok.",
+                    "charge": "Cobra a equipe sem pedir permissão",
+                    "tasks": "Sugere as tarefas do plano e espera seu ok",
+                    "deadlines": "Pede sua aprovação pra mudar qualquer prazo",
+                    "critical": "Pede sua aprovação pra arquivar e mexer em tarefa crítica"
+                },
+                "low": {
+                    "label": "Baixa",
+                    "description": "Pé no chão: o {{name}} monta o plano e pede aprovação pra mudar o combinado.",
+                    "say": "Monto as tarefas e cobro a equipe. Pra mudar prazo, falo com você antes.",
+                    "charge": "Cobra a equipe sem pedir permissão",
+                    "tasks": "Cria as tarefas do plano sozinho",
+                    "deadlines": "Pede sua aprovação pra mudar qualquer prazo",
+                    "critical": "Pede sua aprovação pra arquivar e mexer em tarefa crítica"
+                },
+                "medium": {
+                    "label": "Média",
+                    "description": "Equilíbrio: o {{name}} resolve a rotina sozinho e pede sua aprovação só no que importa.",
+                    "say": "Cobro a equipe e organizo os prazos sozinho. Só te chamo quando é crítico.",
+                    "charge": "Cobra a equipe sem pedir permissão",
+                    "tasks": "Cria as tarefas do plano sozinho",
+                    "deadlines": "Muda prazo de tarefa normal e te avisa depois",
+                    "critical": "Pede sua aprovação pra arquivar e mexer em tarefa crítica"
+                },
+                "high": {
+                    "label": "Alta",
+                    "description": "Mão livre: o {{name}} toca a operação e só para nas tarefas críticas.",
+                    "say": "Toco o dia a dia inteiro. Só paro pra te ouvir em tarefa crítica.",
+                    "charge": "Cobra a equipe sem pedir permissão",
+                    "tasks": "Cria as tarefas do plano sozinho",
+                    "deadlines": "Muda prazo e arquiva tarefa normal, e te avisa depois",
+                    "critical": "Pede sua aprovação só pra mexer em tarefa crítica"
+                },
+                "highest": {
+                    "label": "Altíssima",
+                    "description": "Autonomia total: o {{name}} decide tudo e te mantém informado.",
+                    "say": "Deixa comigo. Resolvo tudo e te conto o que mudei.",
+                    "charge": "Cobra a equipe sem pedir permissão",
+                    "tasks": "Cria as tarefas do plano sozinho",
+                    "deadlines": "Muda qualquer prazo e te avisa depois",
+                    "critical": "Arquiva e mexe em tarefa crítica, e te avisa depois"
+                }
+            }
+        },
+        "team": {
+            "title": "Quem trabalha com você?",
+            "description": "Convide sua equipe. O {{name}} distribui, cobra e acompanha cada um.",
+            "badge": "Será convidado",
+            "hint": "Você pode convidar mais gente depois. Dá pra pular esta etapa.",
+            "skip": "Pular",
+            "nobody": "Adicione alguém ou escolha “Pular”.",
+            "pending": "Falta adicionar este e-mail. Escolha “Adicionar” ou apague o campo.",
+            "say": {
+                "empty": "Me diz quem é do time que eu organizo o trabalho de cada um.",
+                "added": "{{person}} cuida de {{position}}. Anotado!"
+            }
+        },
+        "creation": {
+            "title": "Preparando tudo pra você",
+            "failed": "Não deu para criar o workspace",
+            "retry": "Tentar de novo",
+            "workspace": "Criando o workspace",
+            "maestro": "Preparando o {{name}}",
+            "invitations": "Enviando os convites ({{done}} de {{total}})",
+            "states": {
+                "done": "Concluído",
+                "active": "Em andamento",
+                "waiting": "Aguardando"
+            }
+        },
+        "ready": {
+            "pageTitle": "Tudo pronto",
+            "badge": "Workspace criado",
+            "title": "Tudo pronto, maestro a postos.",
+            "description": "O {{name}} já conhece sua empresa, sua equipe e até onde pode agir sozinho. Agora é só deixar ele trabalhar.",
+            "cards": {
+                "workspace": "Workspace",
+                "maestro": "Maestro",
+                "autonomy": "Autonomia",
+                "team": "Equipe"
+            },
+            "invited_one": "{{count}} convidado",
+            "invited_many": "{{count}} convidados",
+            "invited_other": "{{count}} convidados",
+            "alone": "Só você por enquanto",
+            "failed_one": "Não conseguimos enviar o convite para {{emails}}.",
+            "failed_many": "Não conseguimos enviar os convites para {{emails}}.",
+            "failed_other": "Não conseguimos enviar os convites para {{emails}}.",
+            "pending": "Os convites que faltam continuam saindo em segundo plano.",
+            "drawingFailed": "Não foi possível guardar o seu desenho. O {{name}} está usando a bolinha.",
+            "start": "Começar",
+            "hint": "Você pode mudar tudo isso depois nas configurações.",
+            "footer": "Seu workspace está pronto. Bom trabalho pra você e pro {{name}}."
+        }
+    },
+    "team": {
+        "email": "Convidar por e-mail",
+        "emailPlaceholder": "nome@empresa.com.br",
+        "add": "Adicionar",
+        "list": "Pessoas para convidar",
+        "edit": "Editar {{name}}",
+        "remove": "Remover {{name}}",
+        "full_one": "Você chegou ao limite de {{count}} convite.",
+        "full_many": "Você chegou ao limite de {{count}} convites.",
+        "full_other": "Você chegou ao limite de {{count}} convites.",
+        "visibility": {
+            "label": "Quem vê as tarefas?",
+            "own": "Cada um vê só o seu",
+            "all": "Todos veem tudo"
+        },
+        "person": {
+            "title": "Quem é essa pessoa?",
+            "editTitle": "Editar pessoa",
+            "name": "Nome",
+            "position": "Posição no time",
+            "positionPlaceholder": "Ex.: Social media",
+            "responsibilities": "Descrição da função",
+            "responsibilitiesPlaceholder": "O que essa pessoa faz no dia a dia?",
+            "responsibilitiesHint": "Quanto mais o {{name}} souber, melhor ele distribui as tarefas.",
+            "add": "Adicionar pessoa",
+            "save": "Salvar",
+            "cancel": "Cancelar",
+            "close": "Fechar",
+            "nameLocked": "O nome é o do cadastro dessa pessoa."
+        }
+    },
+    "invitation": {
+        "eyebrow": "Convite",
+        "register": {
+            "title": "Você foi convidado",
+            "description": "{{inviter}} convidou você para o workspace {{workspace}}. Sua conta será {{email}}.",
+            "name": "Seu nome",
+            "submit": "Entrar no workspace"
+        },
+        "login": {
+            "title": "Você já tem uma conta",
+            "description": "{{inviter}} convidou você para {{workspace}}. Entre com {{email}} para aceitar.",
+            "submit": "Entrar para aceitar"
+        },
+        "accept": {
+            "title": "Entrar em {{workspace}}",
+            "description": "{{inviter}} convidou você. É só confirmar.",
+            "submit": "Aceitar convite"
+        },
+        "otherAccount": {
+            "title": "Convite para outra conta",
+            "description": "Este convite é para {{email}}. Saia da conta atual para continuar.",
+            "submit": "Sair e continuar"
+        },
+        "member": {
+            "title": "Você já tem um workspace",
+            "description": "Por enquanto cada pessoa participa de um só, por isso não dá para entrar em {{workspace}}.",
+            "submit": "Ir para o meu workspace"
+        },
+        "expired": {
+            "title": "Este convite expirou",
+            "description": "Peça a quem convidou você que envie outro."
+        },
+        "used": {
+            "title": "Este convite já foi usado",
+            "description": "Se foi você, entre com a sua conta.",
+            "submit": "Entrar"
+        },
+        "invalid": {
+            "title": "Este convite não vale mais",
+            "description": "Ele pode ter sido cancelado. Confira o link ou peça um novo convite."
+        }
+    },
+    "settings": {
+        "title": "Configurações",
+        "nav": "Seções das configurações",
+        "back": "Voltar ao workspace",
+        "sections": {
+            "workspace": "Workspace",
+            "maestro": "Maestro",
+            "autonomy": "Autonomia",
+            "team": "Equipe",
+            "account": "Conta"
+        },
+        "close": "Fechar",
+        "save": "Salvar alterações",
+        "saved": "Alterações salvas.",
+        "unsaved": "Há alterações por salvar.",
+        "upToDate": "Tudo salvo.",
+        "leave": {
+            "title": "Descartar alterações?",
+            "description": "O que você mudou nesta tela ainda não foi salvo.",
+            "stay": "Continuar editando",
+            "confirm": "Descartar"
+        },
+        "workspace": {
+            "title": "Seu workspace",
+            "description": "O nome, a cor e o que o maestro precisa saber sobre o trabalho de vocês."
+        },
+        "maestro": {
+            "title": "{{name}}, do seu jeito",
+            "description": "Mude o nome, a aparência e o tom quando quiser."
+        },
+        "autonomy": {
+            "title": "Até onde o {{name}} vai sozinho",
+            "description": "A mudança vale a partir do momento em que você salvar."
+        },
+        "team": {
+            "title": "Sua equipe",
+            "description": "Quem está com você, o que cada pessoa faz e quem ainda não respondeu.",
+            "seats": "{{used}} de {{max}} lugares",
+            "members": "Na equipe",
+            "pending": "Convites pendentes",
+            "empty": "Ninguém além de você por enquanto. Convide alguém pelo e-mail acima.",
+            "say": {
+                "alone": "Por enquanto somos nós dois.",
+                "team_one": "{{count}} pessoa na equipe. Já sei a quem pedir o quê.",
+                "team_many": "{{count}} pessoas na equipe. Já sei a quem pedir o quê.",
+                "team_other": "{{count}} pessoas na equipe. Já sei a quem pedir o quê.",
+                "waiting": "Convites a caminho. Aviso assim que alguém chegar."
+            },
+            "status": {
+                "member": "Na equipe",
+                "sending": "Enviando",
+                "sent": "Convite enviado",
+                "failed": "Falha no envio",
+                "expired": "Expirado"
+            },
+            "revoke": "Revogar convite de {{name}}",
+            "revokeDialog": {
+                "title": "Revogar convite?",
+                "description": "O link enviado para {{email}} deixa de funcionar.",
+                "confirm": "Revogar",
+                "cancel": "Manter convite"
+            },
+            "invited": "Convite criado. O e-mail está a caminho."
+        },
+        "account": {
+            "title": "Sua conta",
+            "description": "Seu nome e sua senha. O e-mail é por onde você entra, por isso não muda.",
+            "profile": "Perfil",
+            "emailHint": "Não pode ser alterado.",
+            "saveName": "Salvar nome",
+            "nameSaved": "Nome atualizado.",
+            "password": "Senha",
+            "currentPassword": "Senha atual",
+            "savePassword": "Alterar senha",
+            "passwordSaved": "Senha alterada. Encerramos as outras sessões."
         }
     }
 }

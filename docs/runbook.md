@@ -7,7 +7,8 @@ How to run the application outside a developer's machine. The deploy target is n
 | Process | Command | Notes |
 | --- | --- | --- |
 | Web | `./app serve` | `/up` for liveness, `/ready` also checks the database |
-| Worker | `./app queue:work --queue=mail,default --sleep=1` | Restart it on every release. Without it no email leaves |
+| Worker | `./app queue:work --queue=broadcasts,mail,default --sleep=1` | Restart it on every release. Without it no email leaves and no live update is sent |
+| WebSocket | Managed, not on this host | See [Live updates](#live-updates) |
 
 Build with `npm run build`, then `go build -o app .`. Ship the binary with the `public/` directory.
 
@@ -37,6 +38,9 @@ Start from `.env.example`. In production these differ:
 | `MAIL_MAILER` | `resend` |
 | `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO` | Addresses on the verified domain |
 | `RESEND_API_KEY` | A sending-only key of this environment |
+| `BROADCAST_CONNECTION` | `reverb`, or `log` to run without live updates |
+| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT` | From the WebSocket service |
+| `REVERB_SCHEME` | `https` |
 
 `SEED_*` values do not belong in production.
 
@@ -48,7 +52,7 @@ A proxy in front of the application must do what the framework does not:
 
 - **HTTPS**, redirecting HTTP. Add HSTS for every host once all of them serve HTTPS.
 - **Compression** of HTML, JavaScript, CSS, JSON, and SVG. It is required: without it the first page is three times larger and misses its budget.
-- **Masked access logs.** `/email/verify/{token}` and `/reset-password/{token}` carry a secret, and the reset link also carries the address in its query. Never log them as typed.
+- **Masked access logs.** `/email/verify/{token}`, `/reset-password/{token}`, and `/invitations/{token}` carry a secret, and the reset link also carries the address in its query. Never log them as typed.
 
 With Caddy, for example:
 
@@ -57,7 +61,7 @@ app.example.com {
 	encode zstd gzip
 	log {
 		format filter {
-			request>uri regexp `(/email/verify/|/reset-password/)[^?]+(\?.*)?` `${1}[token]`
+			request>uri regexp `(/email/verify/|/reset-password/|/invitations/)[^?]+(\?.*)?` `${1}[token]`
 			request>headers delete
 		}
 	}
@@ -66,6 +70,14 @@ app.example.com {
 ```
 
 Request a reset link and open it, then read the proxy's log and confirm that neither the token nor the address is there.
+
+## Live updates
+
+The `reverb:start` server that ships with the framework is for development only. In production, use managed Reverb on Laravel Cloud, or another service that speaks the Pusher protocol.
+
+The browser reads `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, and `VITE_REVERB_SCHEME` **at build time**, so set them before `npm run build`. The application secret never gets a `VITE_` name.
+
+Without the service the application still works: the screen that follows a new workspace moves on by itself after ten seconds, and reloading a page shows the current state.
 
 ## Email
 

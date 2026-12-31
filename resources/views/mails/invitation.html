@@ -1,0 +1,9 @@
+{{template "mails.base" .}}
+{{define "content"}}
+<p>{{__ "mail.common.greeting"}}</p>
+<p>{{__ "mail.invitation.intro" "inviter" .Inviter "workspace" .Workspace "app" config.App.Name}}</p>
+{{template "mail::button" (dict "Label" (__ "mail.invitation.action") "URL" .URL)}}
+<p>{{__ "mail.invitation.expiry" "days" .Days}}</p>
+{{end}}
+{{define "subcopy"}}{{if not isText}}{{template "mail::subcopy" (render "link" .)}}{{end}}{{end}}
+{{define "link"}}{{__ "mail.common.link_fallback"}} <a href="{{.URL}}">{{.URL}}</a>{{end}}

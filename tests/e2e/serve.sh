@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the application and its queue worker for the end-to-end tests, on a
+# Runs the application, its queue worker, and the WebSocket server for the end-to-end tests, on a
 # database that this script empties. Their logs go to $E2E_LOG.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -24,6 +24,7 @@ storage/framework/e2e-app migrate:fresh --seed --force
 
 : > "$E2E_LOG"
 trap 'kill 0' EXIT INT TERM
-storage/framework/e2e-app queue:work --queue=mail,default --sleep=1 >> "$E2E_LOG" 2>&1 &
+storage/framework/e2e-app reverb:start >> "$E2E_LOG" 2>&1 &
+storage/framework/e2e-app queue:work --queue=broadcasts,mail,default --sleep=1 >> "$E2E_LOG" 2>&1 &
 storage/framework/e2e-app serve --port "$E2E_PORT" >> "$E2E_LOG" 2>&1 &
 wait

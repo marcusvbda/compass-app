@@ -52,6 +52,26 @@ func (e PasswordResetEmail) Build(ctx context.Context) mail.Message {
 	})
 }
 
+// InvitationEmail asks someone to join a workspace. The workspace and who
+// invites are typed by users: they are in the body, which is escaped, and never
+// in the subject.
+type InvitationEmail struct {
+	URL       string
+	ReplyTo   string
+	Workspace string
+	Inviter   string
+}
+
+// Build implements [mail.Mailable].
+func (e InvitationEmail) Build(ctx context.Context) mail.Message {
+	return message(ctx, "mails.invitation", "mail.invitation.subject", e.ReplyTo, map[string]any{
+		"URL":       e.URL,
+		"Workspace": e.Workspace,
+		"Inviter":   e.Inviter,
+		"Days":      strconv.Itoa(int(InvitationLifetime.Hours() / 24)),
+	})
+}
+
 func message(ctx context.Context, view, subject, replyTo string, data map[string]any) mail.Message {
 	built := mail.Message{
 		Subject: lang.Get(ctx, subject, "app", config.From(ctx).App.Name),

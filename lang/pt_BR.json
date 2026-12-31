@@ -194,5 +194,18 @@
     "Verify email address": "Confirmar e-mail",
     "Verify your email address": "Confirme seu e-mail",
     "We received a request to reset the password for your :app account. Use the button below to choose a new password.": "Recebemos um pedido para redefinir a senha da sua conta no :app. Use o botão abaixo para escolher uma nova senha.",
-    "Your login has expired. Please log in again.": "Sua sessão expirou. Entre novamente."
+    "Your login has expired. Please log in again.": "Sua sessão expirou. Entre novamente.",
+    "mail.invitation.subject": "Você recebeu um convite no :app",
+    "mail.invitation.intro": ":inviter convidou você para o workspace :workspace no :app.",
+    "mail.invitation.action": "Aceitar convite",
+    "mail.invitation.expiry": "O link vale por :days dias e só funciona uma vez. Se você não esperava este convite, ignore este e-mail.",
+    "title.onboarding_ready": "Tudo pronto",
+    "title.invitation": "Convite",
+    "title.settings": "Configurações",
+    "onboarding.drawing": "Não foi possível usar esse desenho. Envie um PNG de até 768 pixels.",
+    "onboarding.already_member": "Você já participa de um workspace.",
+    "team.full": "A equipe chegou ao limite de :max pessoas.",
+    "team.own_email": "Esse é o seu e-mail. Convide outra pessoa.",
+    "team.repeated": "Essa pessoa já está na equipe ou já foi convidada.",
+    "invitation.changed": "Este convite mudou desde que a página foi aberta."
 }
