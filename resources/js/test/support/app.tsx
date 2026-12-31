@@ -20,6 +20,9 @@ export function renderPage(page: ReactElement, client = new QueryClient()) {
 
 /** The toast that says `message`, and not its announcement to screen readers. */
 export async function findToast(message: string | RegExp) {
+    // The first one waits for its code, which can take longer than a search does.
+    await prepareToasts();
+
     return within(await screen.findByRole('region', { name: 'Notificações' })).findByText(message);
 }
 
