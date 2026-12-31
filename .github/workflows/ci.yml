@@ -92,3 +92,21 @@ jobs:
                       playwright-report
                       storage/framework/e2e.log
                   if-no-files-found: ignore
+
+    containers:
+        runs-on: ubuntu-latest
+        env:
+            COMPOSE: docker compose -f compose.production.yaml -f tests/containers/compose.yaml --env-file .env.production
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version-file: .nvmrc
+            - name: Write the environment
+              run: |
+                  cp tests/containers/smoke.env .env.production
+                  echo "APP_KEY=base64:$(openssl rand -base64 32)" >> .env.production
+            - run: $COMPOSE up -d --build --wait
+            - run: node --env-file=.env.production tests/containers/smoke.mjs
+            - run: $COMPOSE logs
+              if: always()

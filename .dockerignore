@@ -1,0 +1,16 @@
+.git
+.github
+.agents
+.env
+.env.*
+node_modules
+public/build
+public/hot
+app
+bootstrap/ssr
+coverage
+docs
+playwright-report
+storage
+test-results
+tests

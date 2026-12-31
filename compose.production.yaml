@@ -1,0 +1,72 @@
+# The processes of production, from one image. See docs/runbook.md, which also
+# says what .env.production holds:
+#
+#   docker compose -f compose.production.yaml --env-file .env.production up -d --build --wait
+name: trakt
+
+x-app: &app
+    image: trakt-app
+    build:
+        context: .
+        args:
+            # Where browsers connect, through the proxy.
+            VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:?}
+            VITE_REVERB_HOST: ${VITE_REVERB_HOST:?}
+            VITE_REVERB_PORT: ${VITE_REVERB_PORT:-443}
+            VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-https}
+    env_file: .env.production
+    environment: &environment
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        BROADCAST_CONNECTION: reverb
+        # Where the application publishes, inside this network. Any other service
+        # that speaks the Pusher protocol takes its place through these three.
+        REVERB_HOST: ${REVERB_HOST:-reverb}
+        REVERB_PORT: ${REVERB_PORT:-8080}
+        REVERB_SCHEME: ${REVERB_SCHEME:-http}
+    restart: unless-stopped
+
+services:
+    migrate:
+        <<: *app
+        command: ['migrate', '--force']
+        restart: 'no'
+
+    web:
+        <<: *app
+        command: ['serve']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
+        ports: ['127.0.0.1:${WEB_PORT:-8000}:8000']
+        volumes: ['storage:/srv/trakt/storage/app']
+        # Not /ready: outside /up, production answers only for the host of APP_URL.
+        healthcheck: &healthcheck
+            test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8000/up']
+            interval: 10s
+            timeout: 5s
+            retries: 6
+
+    worker:
+        <<: *app
+        command: ['queue:work', '--queue=broadcasts,mail,default', '--sleep=1']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
+        # It stores the drawings that the web process receives.
+        volumes: ['storage:/srv/trakt/storage/app']
+
+    # A single process that keeps every connection in memory: never scale it.
+    reverb:
+        <<: *app
+        command: ['reverb:start']
+        environment:
+            <<: *environment
+            # Only pages of the application connect, and no browser publishes.
+            REVERB_APP_ALLOWED_ORIGINS: ${REVERB_APP_ALLOWED_ORIGINS:?}
+            REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM: none
+        ports: ['127.0.0.1:${REVERB_PUBLISHED_PORT:-8080}:8080']
+        healthcheck:
+            <<: *healthcheck
+            test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/up']
+
+volumes:
+    storage:
