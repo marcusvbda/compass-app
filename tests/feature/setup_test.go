@@ -20,6 +20,7 @@ import (
 	"app/maestros"
 	"app/models"
 	"app/tests"
+	"app/workspaces"
 )
 
 func person(email string) map[string]any {
@@ -29,6 +30,7 @@ func person(email string) map[string]any {
 // answers is what the wizard sends, with changes applied.
 func answers(changes ...map[string]any) map[string]any {
 	all := map[string]any{
+		"creation_key":   "5e0f6a3c-6f0e-4c43-9d53-0d6f3a5f1a01",
 		"workspace_name": "Acme", "color": "#17b765", "about": "We make things.",
 		"maestro_name": "Tom", "shape": "ball", "eye_color": "#17b765", "tone": "light",
 		"eyes": nil, "drawing": nil, "skin_color": nil,
@@ -70,7 +72,8 @@ func found(t *testing.T, client *laraveltest.Client, changes ...map[string]any) 
 	owner := account(t, client)
 	signedIn := client.ActingAs(&owner)
 	signedIn.PostJSON("/onboarding", answers(changes...)).AssertNoContent()
-	member, err := model.Query[models.WorkspaceMember]().Where("user_id", "=", owner.ID).First(client.Context())
+	member, err := model.Query[models.WorkspaceMember]().
+		Where("user_id", "=", owner.ID).Where("role", "=", models.RoleOwner).First(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,6 +81,8 @@ func found(t *testing.T, client *laraveltest.Client, changes ...map[string]any) 
 	// The client it returns stays signed in as the owner.
 	return founded{client: signedIn, emails: emails, owner: owner, id: member.WorkspaceID}
 }
+
+const anotherKey = "5e0f6a3c-6f0e-4c43-9d53-0d6f3a5f1a02"
 
 var invitationLink = regexp.MustCompile(`/invitations/([A-Za-z0-9_-]+)`)
 
@@ -123,7 +128,6 @@ func TestTheOnboardingSavesEveryAnswerAtOnce(t *testing.T) {
 	res := setup.client.Get("/onboarding/ready").AssertOK().AssertInertia("OnboardingReady")
 	res.AssertProp("maestro.name", "Tom").AssertProp("setup.drawing", "none")
 	res.AssertProp("setup.invitations.total", 1).AssertProp("setup.invitations.sent", 1)
-	setup.client.WithoutRedirects().Get("/onboarding").AssertRedirectToRoute("home")
 }
 
 func TestARepeatedOnboardingSucceedsAndSavesNothingNew(t *testing.T) {
@@ -185,13 +189,30 @@ func crowd(size int) []any {
 	return people
 }
 
-func TestSomeoneInAnotherPersonsWorkspaceCannotOnboard(t *testing.T) {
+func TestAnotherOnboardingOfAnOwnerIsRefusedAtTheLimit(t *testing.T) {
 	client := tests.New(t)
-	operator, _ := member(t, client, models.RoleOperator)
+	setup := found(t, client)
+	for range workspaces.MaxOwned - 1 {
+		join(t, client, setup.owner, models.RoleOwner, client.Create(factories.Workspace))
+	}
 
-	client.ActingAs(&operator).PostJSON("/onboarding", answers()).AssertInvalid("workspace_name")
+	setup.client.PostJSON("/onboarding", answers(map[string]any{"creation_key": anotherKey, "invitations": []any{}})).
+		AssertInvalid("workspace_name")
+	setup.client.PostJSON("/onboarding", answers(map[string]any{"creation_key": "not-a-key"})).
+		AssertInvalid("creation_key")
 
-	client.AssertDatabaseCount("workspaces", 1)
+	setup.client.AssertDatabaseCount("workspaces", workspaces.MaxOwned)
+}
+
+func TestAnotherPersonsKeyFindsNothing(t *testing.T) {
+	client := tests.New(t)
+	found(t, client)
+	other := account(t, client)
+
+	client.NewBrowser().ActingAs(&other).PostJSON("/onboarding", answers(map[string]any{"invitations": []any{}})).
+		AssertNoContent()
+
+	client.AssertDatabaseCount("workspaces", 2)
 }
 
 func TestAnOwnDrawingIsStoredAndShownToTheWorkspaceAlone(t *testing.T) {
@@ -247,8 +268,7 @@ func TestAnInvitationCreatesAnAccountInsideTheWorkspace(t *testing.T) {
 		"token": link, "name": "Bia", "password": secret, "password_confirmation": secret,
 	}
 	guest.PostJSON("/invitation-acceptances", chosen).AssertNoContent().AssertAuthenticated()
-	guest.Get("/").AssertOK().AssertInertia("Home")
-	guest.WithoutRedirects().Get("/onboarding").AssertRedirectToRoute("home")
+	guest.Get("/").AssertOK().AssertInertia("Home").AssertProp("workspace.id", setup.id)
 	setup.client.AssertDatabaseHas("workspace_members", db.Values{
 		"workspace_id": setup.id, "role": "operator", "position": "Designer",
 	})
@@ -300,13 +320,14 @@ func TestAnUnconfirmedAccountTakesTheInviteesPassword(t *testing.T) {
 	client.NewBrowser().PostJSON("/login", signIn(squatter.Email, chosen)).AssertNoContent()
 }
 
-func TestSomeoneWhoAlreadyHasAWorkspaceCannotJoinAnother(t *testing.T) {
+func TestSomeoneAlreadyInTheWorkspaceCannotJoinItAgain(t *testing.T) {
 	client := tests.New(t)
-	busy, _ := member(t, client, models.RoleOwner)
-	setup := found(t, client, map[string]any{"invitations": []any{person(busy.Email)}})
-	link := token(t, setup.emails, busy.Email)
+	invited := account(t, client)
+	setup := found(t, client, map[string]any{"invitations": []any{person(invited.Email)}})
+	link := token(t, setup.emails, invited.Email)
+	join(t, client, invited, models.RoleOperator, models.Workspace{ID: setup.id})
 
-	signedIn := client.NewBrowser().ActingAs(&busy)
+	signedIn := client.NewBrowser().ActingAs(&invited)
 	signedIn.Get("/invitations/"+link).AssertProp("offer.state", "member")
 	signedIn.PostJSON("/invitation-acceptances", map[string]any{"token": link}).AssertInvalid("token")
 	client.AssertDatabaseHas("workspace_invitations", db.Values{"workspace_id": setup.id, "accepted_at": nil})
@@ -459,20 +480,14 @@ func TestAPersonChangesTheirNameAndPassword(t *testing.T) {
 }
 
 func TestOnlyTheOwnerListensToTheSetupOfAWorkspace(t *testing.T) {
-	client := tests.New(t, laraveltest.Env(map[string]string{
-		"BROADCAST_CONNECTION": "reverb",
-		"REVERB_APP_ID":        "test", "REVERB_APP_KEY": "test-key", "REVERB_APP_SECRET": "test-secret",
-	}))
+	client := tests.New(t, withReverb)
 	owner, mine := member(t, client, models.RoleOwner)
 	operator, _ := member(t, client, models.RoleOperator, mine)
 	outsider, _ := member(t, client, models.RoleOwner)
-	subscribe := map[string]any{
-		"socket_id":    "1.1",
-		"channel_name": "private-workspaces." + strconv.FormatInt(mine.ID, 10) + ".setup",
-	}
+	channel := workspaces.SetupChannel(mine.ID)
 
-	client.NewBrowser().ActingAs(&owner).PostJSON("/broadcasting/auth", subscribe).AssertOK()
-	client.NewBrowser().ActingAs(&operator).PostJSON("/broadcasting/auth", subscribe).AssertForbidden()
-	client.NewBrowser().ActingAs(&outsider).PostJSON("/broadcasting/auth", subscribe).AssertForbidden()
-	client.NewBrowser().PostJSON("/broadcasting/auth", subscribe).AssertForbidden()
+	subscribe(client.NewBrowser().ActingAs(&owner), channel).AssertOK()
+	subscribe(client.NewBrowser().ActingAs(&operator), channel).AssertForbidden()
+	subscribe(client.NewBrowser().ActingAs(&outsider), channel).AssertForbidden()
+	subscribe(client.NewBrowser(), channel).AssertForbidden()
 }

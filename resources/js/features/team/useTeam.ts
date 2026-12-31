@@ -45,10 +45,16 @@ export function useTeam() {
             send(`/settings/team/members/${id}`, { position, responsibilities }, 'PUT'),
         onSuccess,
     });
+    const removeMember = useMutation<void, ApiError, Member>({
+        mutationFn: ({ id }) => send(`/settings/team/members/${id}`, undefined, 'DELETE'),
+        onSuccess,
+        // Another tab may have removed them already: show the team as it is.
+        onError: () => void reload(['team']),
+    });
     const visibility = useMutation<void, ApiError, Visibility>({
         mutationFn: (choice) => send('/settings/team/visibility', { visibility: choice }, 'PUT'),
         onSuccess,
     });
 
-    return { invite, updateInvitation, revoke, updateMember, visibility };
+    return { invite, updateInvitation, revoke, updateMember, removeMember, visibility };
 }

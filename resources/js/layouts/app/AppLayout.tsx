@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { useAccent } from '@/lib/accent';
 import type { SharedProps } from '@/types/page';
 
@@ -7,6 +8,7 @@ import type { SharedProps } from '@/types/page';
 export function AppLayout({ children }: { children: ReactNode }) {
     const { workspace } = usePage<SharedProps & Record<string, unknown>>().props;
     useAccent(workspace?.accentColor);
+    useWorkspaceAccess();
 
     return children;
 }

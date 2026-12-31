@@ -8,7 +8,7 @@ import Autonomy from '@/pages/Settings/Autonomy';
 import Maestro from '@/pages/Settings/Maestro';
 import Team from '@/pages/Settings/Team';
 import Workspace from '@/pages/Settings/Workspace';
-import { renderPage, sentBody, stubFetch } from '../../support/app';
+import { pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
 import { listeners, reload, shared, visit } from '../../support/inertia';
 
@@ -134,6 +134,18 @@ describe('Settings', () => {
         await waitFor(() => expect(name).toHaveAccessibleDescription('Recusado.'));
     });
 
+    it('says that nothing changed when another tab moved to another workspace', async () => {
+        stubFetch({ status: 409, body: { code: 'workspace_changed' } });
+        const user = userEvent.setup();
+        renderPage(<Workspace settings={settings} maestro={maestro} />);
+
+        await user.type(screen.getByRole('textbox', { name: 'Nome do workspace' }), '!');
+        await user.click(save());
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Você mudou de workspace em outra aba');
+        expect(screen.getByRole('button', { name: 'Ir para o workspace atual' })).toBeInTheDocument();
+    });
+
     it('asks before leaving with changes not saved', async () => {
         const user = userEvent.setup();
         renderPage(<Workspace settings={settings} maestro={maestro} />);
@@ -222,7 +234,6 @@ describe('Settings, team', () => {
         expect(screen.getByRole('list', { name: 'Na equipe' })).toHaveTextContent('Bia Souza');
         expect(screen.getByRole('list', { name: 'Convites pendentes' })).toHaveTextContent('Falha no envio');
         expect(screen.getByText('2 de 15 lugares')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Remover Bia Souza' })).not.toBeInTheDocument();
     });
 
     it('says when nobody is in the team yet', () => {
@@ -283,6 +294,43 @@ describe('Settings, team', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
+    });
+
+    it('removes a member only after confirming, and says so', async () => {
+        const request = pendingFetch();
+        const user = userEvent.setup();
+        show();
+
+        await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
+        let dialog = await screen.findByRole('dialog', { name: 'Remover Bia Souza?' });
+        expect(dialog).toHaveTextContent('perde o acesso a Acme agora mesmo');
+        await user.click(within(dialog).getByRole('button', { name: 'Manter na equipe' }));
+        expect(request.fetch).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
+        dialog = await screen.findByRole('dialog', { name: 'Remover Bia Souza?' });
+        const confirm = within(dialog).getByRole('button', { name: 'Remover da equipe' });
+        await user.click(confirm);
+        expect(confirm).toBeDisabled();
+        expect(request.fetch.mock.calls[0]?.[0]).toBe('/settings/team/members/3');
+        expect(request.fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
+        request.finish();
+
+        await screen.findByText('Bia Souza saiu da equipe.');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
+    });
+
+    it('explains a removal that failed, and reads the team again', async () => {
+        stubFetch({ status: 404 });
+        const user = userEvent.setup();
+        show();
+
+        await user.click(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' }));
+        await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remover da equipe' }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir');
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['team'] }));
     });
 
     it('saves who sees the tasks as soon as it is chosen', async () => {

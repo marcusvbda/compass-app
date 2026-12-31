@@ -69,6 +69,7 @@ export const documentKeys = {
 - Mutations call session-authenticated `web` routes through `send` in `lib/http.ts`, the only caller of `fetch`. It:
   - sends `Accept: application/json`, so a validation failure returns `422` with `errors` by field instead of a redirect;
   - sends the `XSRF-TOKEN` cookie's value in the `X-XSRF-TOKEN` header, read at request time because the token changes on login and logout;
+  - sends the page's workspace in `X-Workspace-ID`, so the server refuses a change from a tab whose workspace the session has left;
   - sends `X-Socket-ID` when Echo is connected, so the server can skip the tab that made the change.
 - Handlers for mutations return JSON or no content, not a redirect.
 - To open another page from `onSuccess`, return `visit` from `lib/visit.ts`, so the control stays blocked until the page arrives.
@@ -100,7 +101,9 @@ Every form is validated with a Zod schema before its mutation runs.
 
 ## Changing tenant or logging out
 
-Before showing the next context, cancel in-flight queries, clear the React Query cache, reset tenant-related Zustand stores, and leave the previous tenant's channels. Also protect pages kept in browser history (`inertia.md`, history encryption).
+Before showing the next context, cancel in-flight queries, clear the React Query cache, reset tenant-related Zustand stores, and leave the previous tenant's channels. Also protect pages kept in browser history (`inertia.md`, history encryption): on the server, change workspace only with `workspaces.Enter`, which clears it.
+
+A frame of the signed-in application calls `useWorkspaceAccess`, which names the page's workspace and leaves the page when the person is removed from it.
 
 ## Components
 

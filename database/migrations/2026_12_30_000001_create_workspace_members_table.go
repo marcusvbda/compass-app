@@ -26,14 +26,14 @@ func createWorkspaceMembersTable(ctx context.Context) error {
 		return err
 	}
 
+	// A workspace has one owner. How many a person owns depends on their plan, so
+	// that limit lives in the domain (workspaces.MaxOwned), not here.
+	//
 	// The schema builder has no partial indexes.
-	for _, statement := range []string{
-		"create unique index workspace_members_owner_user_unique on workspace_members (user_id) where role = 'owner'",
-		"create unique index workspace_members_owner_workspace_unique on workspace_members (workspace_id) where role = 'owner'",
-	} {
-		if _, err := db.Exec(ctx, statement); err != nil {
-			return fmt.Errorf("create owner index: %w", err)
-		}
+	const owner = "create unique index workspace_members_owner_workspace_unique " +
+		"on workspace_members (workspace_id) where role = 'owner'"
+	if _, err := db.Exec(ctx, owner); err != nil {
+		return fmt.Errorf("create owner index: %w", err)
 	}
 
 	return nil

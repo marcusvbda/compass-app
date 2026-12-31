@@ -1,4 +1,5 @@
-// Package member changes what someone who joined does in the team.
+// Package member changes what someone who joined does in the team, or removes
+// them from it.
 package member
 
 import (
@@ -37,6 +38,25 @@ func Update(r *web.Request) *web.Response {
 
 	err = workspaces.UpdateMember(r, workspaces.Current(r.Context()).WorkspaceID, models.CurrentUser(r).ID, int64(id),
 		workspaces.TeamRole{Position: input.Position, Responsibilities: input.Responsibilities}, audit.OriginOf(r))
+	if errors.Is(err, workspaces.ErrNotFound) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.NoContent()
+}
+
+// Destroy removes the person from the workspace.
+func Destroy(r *web.Request) *web.Response {
+	id, err := r.PathInt("member")
+	if err != nil {
+		return web.Abort(http.StatusNotFound)
+	}
+
+	err = workspaces.RemoveMember(r, workspaces.Current(r.Context()).WorkspaceID, models.CurrentUser(r).ID, int64(id),
+		audit.OriginOf(r))
 	if errors.Is(err, workspaces.ErrNotFound) {
 		return web.Abort(http.StatusNotFound)
 	}

@@ -9,6 +9,8 @@ import { Dialog } from '@/components/ui/Dialog';
 import { useLogout } from '@/features/auth/useLogout';
 import { SetupFrame, SignOutButton } from '@/features/onboarding/SetupFrame';
 import { useLeaveGuard } from '@/features/settings/useLeaveGuard';
+import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
+import { WorkspaceSwitcher } from '@/features/workspace/WorkspaceSwitcher';
 import type { ApiError } from '@/lib/http';
 import type { SharedProps } from '@/types/page';
 
@@ -46,6 +48,7 @@ export function SettingsFrame({ section, save, children }: SettingsFrameProps) {
     const logout = useLogout();
     const guard = useLeaveGuard(save?.dirty ?? false);
     const owner = workspace?.role === 'owner';
+    useWorkspaceAccess();
 
     const status = () => {
         if (save?.dirty) {
@@ -58,6 +61,7 @@ export function SettingsFrame({ section, save, children }: SettingsFrameProps) {
     return (
         <>
             <SetupFrame
+                context={<WorkspaceSwitcher confirm={guard.confirm} onFailure={guard.rearm} />}
                 navigation={
                     <nav aria-label={t('settings.nav')} className="settings-nav">
                         <ul>

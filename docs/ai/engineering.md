@@ -96,7 +96,7 @@ The decision and its limits are in [ADR 0002](../adr/0002-resend-for-system-emai
 
 ### Schema
 
-- Migrations are the only way to change the schema. They are forward-only: never edit or rename one that has run in a shared environment.
+- Migrations are the only way to change the schema. They are forward-only: never edit or rename one that has run in a shared environment. Until there is one, correct the migration that creates the table and rebuild with `migrate:fresh`, instead of adding one that alters it.
 - Use foreign keys, `NOT NULL`, unique, and check constraints. If the database can guarantee a rule, it must.
 - Index for real queries. Add an index together with the query that needs it.
 - Store timestamps in UTC. Time zone is a presentation and scheduling concern.
@@ -106,6 +106,7 @@ The decision and its limits are in [ADR 0002](../adr/0002-resend-for-system-emai
 
 - Every operational table carries `workspace_id`, or the tenant identifier the project defines, as `NOT NULL` with a foreign key.
 - Identity tables are the only exception, because they exist before any tenant: users, confirmation tokens, and sessions. A table holding anything a tenant owns is not an identity table.
+- A person may belong to several tenants. Resolve the current one from the session, and never from "the user's" tenant.
 - An audit trail records the tenant as a nullable column without a foreign key, so identity events fit and records outlive their subject.
 - Lead indexes with the tenant column when queries filter by it, and include it in every unique constraint whose uniqueness is per tenant.
 - Prevent cross-tenant references in the schema: give the parent a unique key on `(workspace_id, id)` and reference both columns from the child.
@@ -141,4 +142,4 @@ Cache only with a tenant-aware key, a defined invalidation, and evidence that it
 - Use private channels whose names include the tenant, and authorize each one in `routes/channels.go`.
 - Send the minimum payload, usually an identifier and the changed fields. Every subscriber receives the same payload, so include nothing that any of them may not see. Send full state only when a measurement shows it is better.
 - Broadcasts are delivered by the queue, so they need a running worker.
-- The bundled `reverb:start` server is for local development only (`websockets.md`).
+- The server is the framework's own `reverb:start`, in development and in production. The decision and its limits are in [ADR 0004](../adr/0004-reverb-in-production.md).

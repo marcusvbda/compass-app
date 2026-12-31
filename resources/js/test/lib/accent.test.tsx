@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppLayout } from '@/layouts/app/AppLayout';
 import { accentTokens, defaultAccent, ink, panel, white } from '@/lib/accent';
 import { contrast, parseHex, type Rgb, tones } from '@/lib/color';
+import { renderPage } from '../support/app';
 import { shared } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
@@ -56,14 +56,14 @@ describe('the accent', () => {
 
 describe('AppLayout', () => {
     it('keeps the orange theme for a workspace without an accent', () => {
-        render(<AppLayout>{null}</AppLayout>);
+        renderPage(<AppLayout>{null}</AppLayout>);
 
         expect(brand()).toBe('');
     });
 
     it('paints the application with the workspace accent, and undoes it on leaving', () => {
         shared.workspace = { id: 1, name: 'One', role: 'owner', accentColor: '#8a3df0' };
-        const { unmount } = render(<AppLayout>{null}</AppLayout>);
+        const { unmount } = renderPage(<AppLayout>{null}</AppLayout>);
 
         expect(brand()).toMatch(/^rgb\(/);
         unmount();

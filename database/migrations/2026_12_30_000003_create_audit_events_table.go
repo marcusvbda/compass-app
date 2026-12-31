@@ -11,10 +11,12 @@ import (
 func createAuditEventsTable(ctx context.Context) error {
 	err := schema.Create(ctx, "audit_events", func(table *schema.Blueprint) {
 		table.ID()
-		// No foreign keys: a record must outlive what it describes. Both are
-		// null for events about an identity that has no session or workspace.
+		// No foreign keys: a record must outlive what it describes. The first two
+		// are null for events about an identity that has no session or workspace.
 		table.BigInteger("workspace_id").Nullable()
 		table.BigInteger("actor_user_id").Nullable()
+		// Whom the action was done to, when it is someone other than the actor.
+		table.BigInteger("subject_user_id").Nullable()
 		table.String("action").Length(64)
 		table.String("result").Length(16)
 		table.String("ip").Length(45).Nullable()

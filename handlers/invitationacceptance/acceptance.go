@@ -63,7 +63,7 @@ func Store(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	r.Session().Put(workspaces.SessionKey, accepted.WorkspaceID)
+	workspaces.Enter(r, accepted.WorkspaceID)
 
 	return web.NoContent()
 }

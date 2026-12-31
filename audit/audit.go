@@ -28,6 +28,7 @@ const (
 	InvitationRevoked             = "invitation.revoked"
 	InvitationAccepted            = "invitation.accepted"
 	MemberUpdated                 = "member.updated"
+	MemberRemoved                 = "member.removed"
 )
 
 // Origin is where an action came from.
@@ -36,26 +37,29 @@ type Origin struct {
 	RequestID string
 }
 
-// Event is one action to record. ActorUserID and WorkspaceID are zero when
-// there is none.
+// Event is one action to record. ActorUserID, SubjectUserID, and WorkspaceID
+// are zero when there is none.
 type Event struct {
 	Action      string
 	Result      models.AuditResult
 	ActorUserID int64
-	WorkspaceID int64
-	Origin      Origin
+	// SubjectUserID is whom the action was done to.
+	SubjectUserID int64
+	WorkspaceID   int64
+	Origin        Origin
 }
 
 // Record appends event. Pass a transaction's ctx to record with its writes.
 func Record(ctx context.Context, event Event) error {
 	row := models.AuditEvent{
-		Action:      event.Action,
-		Result:      event.Result,
-		ActorUserID: optional(event.ActorUserID),
-		WorkspaceID: optional(event.WorkspaceID),
-		IP:          optional(event.Origin.IP),
-		RequestID:   optional(truncate(event.Origin.RequestID, 64)),
-		CreatedAt:   date.Now(ctx),
+		Action:        event.Action,
+		Result:        event.Result,
+		ActorUserID:   optional(event.ActorUserID),
+		SubjectUserID: optional(event.SubjectUserID),
+		WorkspaceID:   optional(event.WorkspaceID),
+		IP:            optional(event.Origin.IP),
+		RequestID:     optional(truncate(event.Origin.RequestID, 64)),
+		CreatedAt:     date.Now(ctx),
 	}
 	if err := model.Create(ctx, &row); err != nil {
 		return fmt.Errorf("record audit event %s: %w", event.Action, err)

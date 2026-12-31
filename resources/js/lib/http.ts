@@ -1,3 +1,4 @@
+import { pageWorkspace } from '@/lib/pageWorkspace';
 import { socketId } from '@/lib/socket';
 import { xsrfToken } from '@/lib/xsrf';
 
@@ -7,6 +8,8 @@ export type ApiFailure =
     | { kind: 'unverified' }
     | { kind: 'throttled'; seconds: number }
     | { kind: 'expired-session' }
+    /** The session moved to another workspace than the page's. */
+    | { kind: 'workspace-changed' }
     | { kind: 'unexpected' };
 
 export class ApiError extends Error {
@@ -38,6 +41,9 @@ function failureOf(response: Response, body: ErrorBody): ApiFailure {
     if (status === 401 || (status === 403 && headers.get('X-CSRF-Error') === 'token-mismatch')) {
         return { kind: 'expired-session' };
     }
+    if (status === 409 && body.code === 'workspace_changed') {
+        return { kind: 'workspace-changed' };
+    }
     if (status === 403 && body.code === 'email_unverified') {
         return { kind: 'unverified' };
     }
@@ -53,6 +59,8 @@ export async function send<Result = void>(
 ): Promise<Result> {
     // Lets the server leave this tab out of the events its own request causes.
     const socket = socketId();
+    // Lets the server refuse a change meant for a workspace the session has left.
+    const workspace = pageWorkspace();
     let response: Response;
     try {
         response = await fetch(url, {
@@ -63,6 +71,7 @@ export async function send<Result = void>(
                 'Content-Type': 'application/json',
                 'X-XSRF-TOKEN': xsrfToken(),
                 ...(socket && { 'X-Socket-ID': socket }),
+                ...(workspace && { 'X-Workspace-ID': String(workspace) }),
             },
             body: body && JSON.stringify(body),
         });

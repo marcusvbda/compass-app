@@ -61,6 +61,18 @@ describe('Invitation', () => {
         await waitFor(() => expect(reload).toHaveBeenCalled());
     });
 
+    it('leaves nothing of the previous workspace when someone signed in joins', async () => {
+        stubFetch({ status: 204 });
+        const user = userEvent.setup();
+        const { client } = show('accept');
+        client.setQueryData(['workspaces', '1'], 'secret');
+
+        await user.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith('/', expect.anything()));
+        expect(client.getQueryData(['workspaces', '1'])).toBeUndefined();
+    });
+
     it('signs out to continue with the invited address', async () => {
         const fetch = stubFetch({ status: 204 });
         const user = userEvent.setup();
@@ -75,7 +87,7 @@ describe('Invitation', () => {
     it.each([
         ['login', 'Você já tem uma conta', 'Entrar para aceitar', '/login'],
         ['used', 'Este convite já foi usado', 'Entrar', '/login'],
-        ['member', 'Você já tem um workspace', 'Ir para o meu workspace', '/'],
+        ['member', 'Você já está em Acme', 'Continuar', '/'],
     ] as const)('points elsewhere when the state is %s', (state, title, link, href) => {
         show(state);
 

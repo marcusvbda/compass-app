@@ -136,6 +136,47 @@ func UpdateMember(ctx context.Context, workspaceID, actorID, memberID int64, rol
 	})
 }
 
+// RemoveMember ends a person's place in the workspace. Their account, and their
+// place in any other, stay as they are. The owner is not one of the people this
+// reaches.
+func RemoveMember(ctx context.Context, workspaceID, actorID, memberID int64, origin audit.Origin) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		member, err := model.Query[models.WorkspaceMember]().
+			Where("workspace_id", "=", workspaceID).
+			Where("id", "=", memberID).
+			Where("role", "!=", models.RoleOwner).
+			LockForUpdate().
+			First(ctx)
+		if db.IsNotFound(err) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("find member: %w", err)
+		}
+
+		_, err = model.Query[models.WorkspaceMember]().
+			Where("workspace_id", "=", workspaceID).
+			Where("id", "=", member.ID).
+			Delete(ctx)
+		if err != nil {
+			return fmt.Errorf("remove member: %w", err)
+		}
+		err = audit.Record(ctx, audit.Event{
+			Action: audit.MemberRemoved, Result: models.AuditSuccess,
+			ActorUserID: actorID, SubjectUserID: member.UserID, WorkspaceID: workspaceID, Origin: origin,
+		})
+		if err != nil {
+			return err
+		}
+
+		// Both wait for the commit.
+		notifyMembershipEnded(ctx, workspaceID, member.UserID)
+		NotifySetup(ctx, workspaceID)
+
+		return nil
+	})
+}
+
 func value(pointer *string) string {
 	if pointer == nil {
 		return ""

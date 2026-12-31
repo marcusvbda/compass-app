@@ -13,11 +13,15 @@ const (
 )
 
 type Workspace struct {
-	ID             int64          `json:"id"`
-	Name           string         `json:"name"`
-	AccentColor    string         `json:"accent_color" db:",default"`
-	About          *string        `json:"about"`
-	TaskVisibility TaskVisibility `json:"task_visibility" db:",default"`
-	CreatedAt      time.Time      `json:"created_at"`
-	UpdatedAt      time.Time      `json:"updated_at"`
+	ID              int64          `json:"id"`
+	Name            string         `json:"name"`
+	AccentColor     string         `json:"accent_color" db:",default"`
+	About           *string        `json:"about"`
+	TaskVisibility  TaskVisibility `json:"task_visibility" db:",default"`
+	CreatedByUserID *int64         `json:"-"`
+	// CreationKey names the onboarding that made it, so that repeating the request
+	// makes no other.
+	CreationKey *string   `json:"-"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }

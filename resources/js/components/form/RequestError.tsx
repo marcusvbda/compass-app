@@ -27,6 +27,14 @@ export function RequestError({ error }: { error: ApiError | null }) {
                     </Button>
                 </>
             )}
+            {failure.kind === 'workspace-changed' && (
+                <>
+                    <p>{t('request.workspaceChanged')}</p>
+                    <Button variant="secondary" className="mt-2" onClick={() => window.location.assign('/')}>
+                        {t('request.openWorkspace')}
+                    </Button>
+                </>
+            )}
         </Alert>
     );
 }

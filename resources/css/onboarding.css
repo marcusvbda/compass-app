@@ -42,6 +42,15 @@
     border-bottom: 1px solid color-mix(in srgb, var(--color-brand) 26%, var(--color-line));
 }
 
+.onboarding-topbar-start {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
 .onboarding-panel {
     position: relative;
     display: grid;
@@ -411,7 +420,7 @@
         max-width: 100%;
     }
 
-    .onboarding-topbar:has(.settings-nav) > div {
+    .onboarding-topbar:has(.settings-nav) > div:last-child {
         grid-column: 2;
         grid-row: 1;
     }

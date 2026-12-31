@@ -4,7 +4,9 @@ import (
 	"context"
 	"net/http"
 	"slices"
+	"strconv"
 
+	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
 	"app/models"
@@ -20,16 +22,45 @@ const (
 	HomeRoute       = "home"
 )
 
-type currentKey struct{}
+// PageHeader names the workspace of the page a request was sent from. The
+// session is shared by every tab, and another one may have changed workspace.
+const PageHeader = "X-Workspace-ID"
+
+type accessKey struct{}
+
+// access is what the signed-in user can reach in this request.
+type access struct {
+	current     *Membership
+	memberships []Membership
+}
+
+func accessOf(ctx context.Context) access {
+	found, _ := ctx.Value(accessKey{}).(access)
+
+	return found
+}
 
 // Current returns the signed-in user's workspace for this request, or nil.
 func Current(ctx context.Context) *Membership {
-	membership, _ := ctx.Value(currentKey{}).(*Membership)
-
-	return membership
+	return accessOf(ctx).current
 }
 
-// Resolve loads the signed-in user's membership on every request, so a removed
+// All returns every workspace the signed-in user belongs to.
+func All(ctx context.Context) []Membership {
+	return accessOf(ctx).memberships
+}
+
+// Enter makes workspaceID the one the user works in from the next request on.
+// Whoever calls it has checked the membership, and [Resolve] checks it again.
+func Enter(r *web.Request, workspaceID int64) {
+	if current := Current(r.Context()); current != nil && current.WorkspaceID != workspaceID {
+		// The browser keeps the pages of the workspace left behind.
+		inertia.ClearHistory(r)
+	}
+	r.Session().Put(SessionKey, workspaceID)
+}
+
+// Resolve loads the signed-in user's memberships on every request, so a removed
 // member loses access at once. It runs after auth.Session.
 type Resolve struct{}
 
@@ -41,19 +72,20 @@ func (Resolve) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 
 	preferred, _ := r.Session().Value[int64](SessionKey)
-	membership, err := Find(r, user.ID, preferred)
+	memberships, err := List(r, user.ID)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	workspaceID := int64(0)
-	if membership != nil {
-		workspaceID = membership.WorkspaceID
+	current := choose(memberships, preferred)
+	if current != nil {
+		workspaceID = current.WorkspaceID
 		if workspaceID != preferred {
 			r.Session().Put(SessionKey, workspaceID)
 		}
-		r = r.WithContext(context.WithValue(r.Context(), currentKey{}, membership))
 	}
+	r = r.WithContext(context.WithValue(r.Context(), accessKey{}, access{current: current, memberships: memberships}))
 	observability.Identify(r.Context(), user.ID, workspaceID)
 
 	return next(r)
@@ -61,11 +93,19 @@ func (Resolve) Handle(r *web.Request, next web.Next) *web.Response {
 
 // Require keeps out a user who belongs to no workspace: a page sends them to
 // create their first one, and a JSON request is refused.
+//
+// It also refuses a request from a page of another workspace than the current
+// one, which would otherwise be applied to the wrong one.
 type Require struct{}
 
 // Handle implements [web.Middleware].
 func (Require) Handle(r *web.Request, next web.Next) *web.Response {
-	if Current(r.Context()) != nil {
+	if current := Current(r.Context()); current != nil {
+		page := r.Header.Get(PageHeader)
+		if page != "" && page != strconv.FormatInt(current.WorkspaceID, 10) {
+			return web.JSON(map[string]string{"code": "workspace_changed"}).WithStatus(http.StatusConflict)
+		}
+
 		return next(r)
 	}
 	if r.ExpectsJSON() {
@@ -75,13 +115,13 @@ func (Require) Handle(r *web.Request, next web.Next) *web.Response {
 	return web.RedirectRoute(OnboardingRoute)
 }
 
-// WithoutWorkspace keeps the onboarding for people who belong to no workspace,
-// as an owner or otherwise.
-type WithoutWorkspace struct{}
+// BelowOwnedLimit keeps the onboarding for people who can own another
+// workspace, whether or not they belong to someone else's.
+type BelowOwnedLimit struct{}
 
 // Handle implements [web.Middleware].
-func (WithoutWorkspace) Handle(r *web.Request, next web.Next) *web.Response {
-	if Current(r.Context()) != nil {
+func (BelowOwnedLimit) Handle(r *web.Request, next web.Next) *web.Response {
+	if !CanOwnAnother(All(r.Context())) {
 		return web.RedirectRoute(HomeRoute)
 	}
 

@@ -101,10 +101,20 @@ func configure(cfg *config.Config, _ *config.Env) {
 
 // share holds the props every page receives. Send nothing sensitive here.
 func share(r *web.Request) (inertia.Props, error) {
+	memberships := workspaces.All(r.Context())
+	choices := make([]map[string]any, len(memberships))
+	for i, membership := range memberships {
+		choices[i] = map[string]any{
+			"id": membership.WorkspaceID, "name": membership.Name, "role": membership.Role,
+			"accentColor": membership.AccentColor,
+		}
+	}
 	props := inertia.Props{
-		"appName":   config.From(r).App.Name,
-		"auth":      map[string]any{"user": nil},
-		"workspace": nil,
+		"appName":            config.From(r).App.Name,
+		"auth":               map[string]any{"user": nil},
+		"workspace":          nil,
+		"workspaces":         choices,
+		"canCreateWorkspace": workspaces.CanOwnAnother(memberships),
 	}
 	if user := models.CurrentUser(r); user != nil {
 		props["auth"] = map[string]any{"user": map[string]any{"id": user.ID, "name": user.Name}}

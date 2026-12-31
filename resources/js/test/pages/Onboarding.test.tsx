@@ -12,6 +12,7 @@ vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).ine
 beforeEach(() => {
     stubBrowser();
     shared.auth = { user: { id: 1, name: 'Ana' } };
+    shared.workspace = null;
     // A clean history for each test.
     window.history.replaceState(null, '', '/onboarding');
 });
@@ -39,7 +40,7 @@ function warnsOnUnload() {
 async function open() {
     // No pause between keystrokes: with every worker busy, the longer journeys neared the time limit.
     const user = userEvent.setup({ delay: null });
-    renderPage(<Onboarding ownerEmail="ana@example.com" />);
+    renderPage(<Onboarding ownerEmail="ana@example.com" creationKey="key-1" />);
 
     return user;
 }
@@ -64,6 +65,26 @@ describe('Onboarding', () => {
 
         expect(steps.map((step) => step.dataset.state)).toEqual(['current', 'next', 'next', 'next', 'next']);
         expect(steps[0]).toHaveAttribute('aria-current', 'step');
+    });
+
+    it('lets a guest return to the workspace they work in, asking before the answers are lost', async () => {
+        shared.workspace = { id: 8, name: 'Acme', role: 'operator' };
+        const user = await open();
+        await user.type(workspaceName(), 'Minha');
+
+        await user.click(screen.getByRole('button', { name: 'Voltar ao workspace' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Sair sem concluir?' });
+        expect(visit).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole('button', { name: 'Sair mesmo assim' }));
+
+        expect(visit).toHaveBeenCalledWith('/', expect.anything());
+        expect(warnsOnUnload()).toBe(false);
+    });
+
+    it('offers no way back to someone without a workspace', async () => {
+        await open();
+
+        expect(screen.queryByRole('button', { name: 'Voltar ao workspace' })).not.toBeInTheDocument();
     });
 
     it('names the maestro Tom until told otherwise', async () => {
@@ -493,6 +514,7 @@ describe('Onboarding, autonomy and team', () => {
         await waitFor(() => expect(visit).toHaveBeenCalledWith('/onboarding/ready', expect.anything()));
         expect(fetch).toHaveBeenCalledTimes(1);
         expect(sentBody(fetch)).toMatchObject({
+            creation_key: 'key-1',
             workspace_name: 'Agência Exemplo',
             maestro_name: 'Tom',
             shape: 'ball',
@@ -515,6 +537,8 @@ describe('Onboarding, autonomy and team', () => {
 
         await waitFor(() => expect(visit).toHaveBeenCalledWith('/onboarding/ready', expect.anything()));
         expect(fetch).toHaveBeenCalledTimes(2);
+        // The same creation, however many times it is sent.
+        expect(sentBody(fetch, 1)).toMatchObject({ creation_key: 'key-1' });
     });
 
     it.each([

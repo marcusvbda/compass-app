@@ -27,6 +27,8 @@ export function SignOutButton({ loading, disabled, onClick }: SignOutButtonProps
 }
 
 interface SetupFrameProps {
+    /** Beside the logo: what the screen is about. */
+    context?: ReactNode;
     /** Where the person is: the wizard's steps, or the settings' sections. */
     navigation: ReactNode;
     actions: ReactNode;
@@ -37,7 +39,7 @@ interface SetupFrameProps {
 }
 
 /** The screen of the onboarding and of the settings: a top bar, one panel, and a bottom bar. */
-export function SetupFrame({ navigation, actions, footer, children }: SetupFrameProps) {
+export function SetupFrame({ context, navigation, actions, footer, children }: SetupFrameProps) {
     const { appName } = usePage<SharedProps & Record<string, unknown>>().props;
 
     return (
@@ -45,7 +47,10 @@ export function SetupFrame({ navigation, actions, footer, children }: SetupFrame
             <MotionConfig reducedMotion="user">
                 <div className="onboarding">
                     <header className="onboarding-topbar">
-                        <AppLogo name={appName} className="justify-self-start" />
+                        <div className="onboarding-topbar-start">
+                            <AppLogo name={appName} />
+                            {context}
+                        </div>
                         {navigation}
                         <div className="flex items-center justify-self-end">{actions}</div>
                     </header>

@@ -33,6 +33,9 @@ type Asking =
     | { kind: 'invitation'; person: Pending }
     | { kind: 'member'; person: Member };
 
+/** Who is about to lose their place: someone invited, or someone in the team. */
+type Leaving = { kind: 'invitation'; person: Pending } | { kind: 'member'; person: Member };
+
 interface TeamProps {
     ownerEmail: string;
     maestro: SavedMaestro;
@@ -48,9 +51,9 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
     useReloadOnSubscribe(`workspaces.${workspace?.id}.setup`, 'team');
 
     const email = useValidatedForm(inviteEmailSchema, { email: '' });
-    const { invite, updateInvitation, revoke, updateMember, visibility } = useTeam();
+    const { invite, updateInvitation, revoke, updateMember, removeMember, visibility } = useTeam();
     const [asking, setAsking] = useState<Asking | null>(null);
-    const [revoking, setRevoking] = useState<Pending | null>(null);
+    const [leaving, setLeaving] = useState<Leaving | null>(null);
     const [character] = useState(() => savedValues(maestro));
     const form = useRef<HTMLDivElement>(null);
 
@@ -69,6 +72,7 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
         invite.reset();
         updateInvitation.reset();
         updateMember.reset();
+        removeMember.reset();
         setAsking(next);
     };
 
@@ -97,17 +101,29 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
         }
     };
 
-    const confirmRevoke = () => {
-        if (revoking) {
-            revoke.mutate(revoking.id, {
-                onSettled: () => {
-                    setRevoking(null);
-                    // Its button is gone, so the focus would fall to the page.
-                    form.current?.querySelector('input')?.focus();
-                },
-            });
+    const askToRemove = (next: Leaving) => {
+        invite.reset();
+        revoke.reset();
+        removeMember.reset();
+        setLeaving(next);
+    };
+
+    const removing = revoke.isPending || removeMember.isPending;
+
+    const confirmRemoval = () => {
+        const onSettled = () => {
+            setLeaving(null);
+            // Its button is gone, so the focus would fall to the page.
+            form.current?.querySelector('input')?.focus();
+        };
+        if (leaving?.kind === 'invitation') {
+            revoke.mutate(leaving.person.id, { onSettled });
+        } else if (leaving?.kind === 'member') {
+            removeMember.mutate(leaving.person, { onSettled });
         }
     };
+
+    const dialog = leaving?.kind === 'member' ? 'removeDialog' : 'revokeDialog';
 
     return (
         <SettingsFrame section="team">
@@ -143,7 +159,12 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                 <p className="mt-2 text-right text-xs text-subtle tabular-nums">
                     {t('settings.team.seats', { used, max: teamLimits.invitations })}
                 </p>
-                <RequestError error={revoke.error} />
+                <RequestError error={revoke.error ?? removeMember.error} />
+                {removeMember.isSuccess && (
+                    <Alert variant="success" className="mt-4">
+                        {t('settings.team.removed', { name: removeMember.variables.name })}
+                    </Alert>
+                )}
 
                 {used === 0 && (
                     <p className="mt-4 rounded-xl border border-dashed border-control-border/60 px-4 py-8 text-center text-muted">
@@ -167,6 +188,9 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                                         tone: 'success',
                                     }}
                                     onEdit={() => open({ kind: 'member', person })}
+                                    onRemove={() => askToRemove({ kind: 'member', person })}
+                                    removeLabel={t('settings.team.remove', { name: person.name })}
+                                    removing={removeMember.isPending && removeMember.variables.id === person.id}
                                 />
                             ))}
                         </ul>
@@ -192,7 +216,7 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                                             tone,
                                         }}
                                         onEdit={() => open({ kind: 'invitation', person })}
-                                        onRemove={() => setRevoking(person)}
+                                        onRemove={() => askToRemove({ kind: 'invitation', person })}
                                         removeLabel={t('settings.team.revoke', { name: person.name })}
                                         removing={revoke.isPending && revoke.variables === person.id}
                                     />
@@ -228,18 +252,22 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
             )}
 
             <Dialog
-                open={revoking !== null}
-                onClose={() => setRevoking(null)}
-                title={t('settings.team.revokeDialog.title')}
-                description={t('settings.team.revokeDialog.description', { email: revoking?.email ?? '' })}
+                open={leaving !== null}
+                onClose={() => setLeaving(null)}
+                title={t(`settings.team.${dialog}.title`, { name: leaving?.person.name ?? '' })}
+                description={t(`settings.team.${dialog}.description`, {
+                    name: leaving?.person.name ?? '',
+                    email: leaving?.person.email ?? '',
+                    workspace: workspace?.name ?? '',
+                })}
                 closeLabel={t('settings.close')}
                 footer={
                     <>
-                        <Button variant="secondary" disabled={revoke.isPending} onClick={() => setRevoking(null)}>
-                            {t('settings.team.revokeDialog.cancel')}
+                        <Button variant="secondary" disabled={removing} onClick={() => setLeaving(null)}>
+                            {t(`settings.team.${dialog}.cancel`)}
                         </Button>
-                        <Button loading={revoke.isPending} onClick={confirmRevoke}>
-                            {t('settings.team.revokeDialog.confirm')}
+                        <Button loading={removing} onClick={confirmRemoval}>
+                            {t(`settings.team.${dialog}.confirm`)}
                         </Button>
                     </>
                 }
