@@ -13,8 +13,6 @@ export function Toaster() {
         wanted && (
             <Suspense>
                 <GlassToaster
-                    // The page stays still: a toast must not bend what is being read.
-                    gather={false}
                     aria-label={t('toast.region')}
                     title={t('toast.region')}
                     labels={{ less: t('toast.less'), clear: t('toast.clear'), close: t('toast.close') }}

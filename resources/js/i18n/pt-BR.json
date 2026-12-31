@@ -368,53 +368,43 @@
             "title": "Quanta autonomia o {{name}} tem?",
             "description": "Você define até onde ele age sozinho e onde ele para pra te perguntar.",
             "label": "Nível de autonomia",
-            "chargeNote": "Cobrar nunca precisa de aprovação.",
+            "heading": "O que o {{name}} faz sozinho",
+            "abilities": {
+                "charge": "Cobra a equipe",
+                "tasks": "Cria as tarefas do plano",
+                "deadlines": "Muda prazos de tarefas comuns",
+                "archive": "Arquiva tarefas comuns",
+                "critical": "Muda e arquiva tarefas críticas"
+            },
+            "allowed": "Faz sozinho.",
+            "needsApproval": "Precisa do seu ok.",
+            "approvalNote": "Sem a marca, ele só faz com o seu ok. O que ele mudar sozinho, você fica sabendo depois.",
             "lateNote": "Atraso de tarefa crítica sempre te avisa, em qualquer nível.",
             "levels": {
                 "lowest": {
                     "label": "Baixíssima",
                     "description": "Cautela total: o {{name}} cobra e sugere, e você decide o resto.",
-                    "say": "Eu cobro a equipe e te trago sugestões. Nada muda sem o seu ok.",
-                    "charge": "Cobra a equipe sem pedir permissão",
-                    "tasks": "Sugere as tarefas do plano e espera seu ok",
-                    "deadlines": "Pede sua aprovação pra mudar qualquer prazo",
-                    "critical": "Pede sua aprovação pra arquivar e mexer em tarefa crítica"
+                    "say": "Eu cobro a equipe e te trago sugestões. Nada muda sem o seu ok."
                 },
                 "low": {
                     "label": "Baixa",
                     "description": "Pé no chão: o {{name}} monta o plano e pede aprovação pra mudar o combinado.",
-                    "say": "Monto as tarefas e cobro a equipe. Pra mudar prazo, falo com você antes.",
-                    "charge": "Cobra a equipe sem pedir permissão",
-                    "tasks": "Cria as tarefas do plano sozinho",
-                    "deadlines": "Pede sua aprovação pra mudar qualquer prazo",
-                    "critical": "Pede sua aprovação pra arquivar e mexer em tarefa crítica"
+                    "say": "Monto as tarefas e cobro a equipe. Pra mudar prazo, falo com você antes."
                 },
                 "medium": {
                     "label": "Média",
                     "description": "Equilíbrio: o {{name}} resolve a rotina sozinho e pede sua aprovação só no que importa.",
-                    "say": "Cobro a equipe e organizo os prazos sozinho. Só te chamo quando é crítico.",
-                    "charge": "Cobra a equipe sem pedir permissão",
-                    "tasks": "Cria as tarefas do plano sozinho",
-                    "deadlines": "Muda prazo de tarefa normal e te avisa depois",
-                    "critical": "Pede sua aprovação pra arquivar e mexer em tarefa crítica"
+                    "say": "Cobro a equipe e ajusto os prazos sozinho. Pra arquivar ou mexer em tarefa crítica, falo com você."
                 },
                 "high": {
                     "label": "Alta",
                     "description": "Mão livre: o {{name}} toca a operação e só para nas tarefas críticas.",
-                    "say": "Toco o dia a dia inteiro. Só paro pra te ouvir em tarefa crítica.",
-                    "charge": "Cobra a equipe sem pedir permissão",
-                    "tasks": "Cria as tarefas do plano sozinho",
-                    "deadlines": "Muda prazo e arquiva tarefa normal, e te avisa depois",
-                    "critical": "Pede sua aprovação só pra mexer em tarefa crítica"
+                    "say": "Toco o dia a dia inteiro. Só paro pra te ouvir em tarefa crítica."
                 },
                 "highest": {
                     "label": "Altíssima",
                     "description": "Autonomia total: o {{name}} decide tudo e te mantém informado.",
-                    "say": "Deixa comigo. Resolvo tudo e te conto o que mudei.",
-                    "charge": "Cobra a equipe sem pedir permissão",
-                    "tasks": "Cria as tarefas do plano sozinho",
-                    "deadlines": "Muda qualquer prazo e te avisa depois",
-                    "critical": "Arquiva e mexe em tarefa crítica, e te avisa depois"
+                    "say": "Deixa comigo. Resolvo tudo e te conto o que mudei."
                 }
             }
         },
