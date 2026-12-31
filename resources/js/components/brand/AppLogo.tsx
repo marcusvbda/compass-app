@@ -19,7 +19,7 @@ export function AppLogo({ name, size = 'md', className }: AppLogoProps) {
             role="img"
             aria-label={name}
             className={cn(
-                'inline-block font-display font-[430] tracking-[-0.022em] whitespace-nowrap text-light',
+                'inline-block font-display font-bold tracking-[-0.022em] whitespace-nowrap text-light',
                 sizes[size],
                 // After the size, which would otherwise set its own line height.
                 'leading-none',
