@@ -262,6 +262,7 @@
             "workspace": "Workspace",
             "maestro": "Maestro",
             "autonomy": "Autonomia",
+            "you": "Você",
             "team": "Equipe",
             "ready": "Pronto"
         },
@@ -424,6 +425,15 @@
                 }
             }
         },
+        "you": {
+            "title": "E você, o que faz na operação?",
+            "description": "Você administra o workspace. Se também põe a mão no trabalho, conte aqui o que é com você.",
+            "say": {
+                "empty": "E você, no que põe a mão? Me conta, que eu sei quando a tarefa é sua.",
+                "told": "Anotado! Quando aparecer algo assim, eu já sei que é com você.",
+                "off": "Combinado: você decide, e eu não te passo tarefa."
+            }
+        },
         "team": {
             "title": "Quem trabalha com você?",
             "description": "Convide sua equipe. O {{name}} distribui, cobra e acompanha cada um.",
@@ -434,7 +444,8 @@
             "pending": "Falta adicionar este e-mail. Escolha “Adicionar” ou apague o campo.",
             "say": {
                 "empty": "Me diz quem é do time que eu organizo o trabalho de cada um.",
-                "added": "{{person}} cuida de {{position}}. Anotado!"
+                "added": "{{person}} cuida de {{position}}. Anotado!",
+                "addedAdministrator": "{{person}} administra junto com você. Anotado!"
             }
         },
         "creation": {
@@ -494,8 +505,14 @@
             "title": "Quem é essa pessoa?",
             "editTitle": "Editar pessoa",
             "name": "Nome",
+            "role": "Tipo de usuário",
+            "roleHint": {
+                "operator": "Recebe tarefas e cuida da própria conta. Não muda nada no workspace.",
+                "admin": "Configura o workspace e a equipe junto com você. Só o dono escolhe quem administra."
+            },
             "position": "Posição no time",
             "positionPlaceholder": "Ex.: Social media",
+            "positionLocked": "Quem administra o workspace tem sempre esta posição.",
             "responsibilities": "Descrição da função",
             "responsibilitiesPlaceholder": "O que essa pessoa faz no dia a dia?",
             "responsibilitiesHint": "Quanto mais o {{name}} souber, melhor ele distribui as tarefas.",
@@ -504,6 +521,28 @@
             "cancel": "Cancelar",
             "close": "Fechar",
             "nameLocked": "O nome é o do cadastro dessa pessoa."
+        },
+        "roles": {
+            "owner": "Dono",
+            "admin": "Administrador",
+            "operator": "Operador"
+        },
+        "administrator": "Administrador",
+        "onlyAdministers": "Só administra, sem receber tarefas.",
+        "badges": {
+            "role": "Tipo de usuário:",
+            "position": "Posição:"
+        },
+        "duties": {
+            "responsibilities": "O que você faz na operação",
+            "placeholder": "Ex.: falo com os clientes, fecho as propostas e reviso as artes antes de sair.",
+            "participates": "Participar da operação",
+            "on": "Você recebe tarefas e é cobrado como qualquer pessoa do time.",
+            "off": "Você só administra, sem receber tarefas.",
+            "explanation": {
+                "switch": "Com a chave ligada, o {{name}} usa a sua descrição para decidir quando uma tarefa deve ser sua. Desligada, você só administra: aprova, acompanha e decide.",
+                "authority": "Ter uma função na operação não tira nada da sua administração. Você continua decidindo, e é você que o {{name}} chama quando algo dá problema."
+            }
         }
     },
     "invitation": {
@@ -598,7 +637,6 @@
                 "waiting": "Convites a caminho. Aviso assim que alguém chegar."
             },
             "status": {
-                "member": "Na equipe",
                 "sending": "Enviando",
                 "sent": "Convite enviado",
                 "failed": "Falha no envio",
@@ -620,16 +658,19 @@
                 "description": "{{name}} perde o acesso a {{workspace}} agora mesmo. A conta e os outros workspaces dessa pessoa continuam como estão.",
                 "confirm": "Remover",
                 "cancel": "Manter"
-            }
+            },
+            "you": "(você)"
         },
         "account": {
             "title": "Sua conta",
             "description": "Como você é visto pelo time",
-            "owner": "Owner",
             "profile": "Perfil",
             "emailHint": "Não pode ser alterado.",
             "saveProfile": "Salvar perfil",
             "profileSaved": "Perfil salvo.",
+            "operation": "Na operação",
+            "saveOperation": "Salvar função",
+            "operationSaved": "Função salva.",
             "password": "Senha",
             "currentPassword": "Senha atual",
             "savePassword": "Alterar senha",

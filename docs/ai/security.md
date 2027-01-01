@@ -17,6 +17,7 @@ Security is a product and engineering requirement from the first commit, not a f
 - Check authorization on the server in routes, sensitive services, WebSocket channels, file access, user-triggered jobs, and external or MCP tools. Hiding UI is not a control.
 - Authentication, validation, and authorization are three separate checks. Passing one implies nothing about the others.
 - Deny by default. An access path without a policy is a defect.
+- Decide from the role alone (`models.Role.Manages`, `Membership.Manageable`), never from a person's position or responsibilities, which are text they write ([ADR 0006](../adr/0006-permission-and-operation.md)).
 - A job rechecks permission when it runs if access may have changed since dispatch.
 
 ## Tenant isolation

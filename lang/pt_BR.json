@@ -221,6 +221,7 @@
         "many": "Você já tem :count workspaces seus, que é o limite por enquanto.",
         "other": "Você já tem :count workspaces seus, que é o limite por enquanto."
     },
+    "team.administrator": "Administrador",
     "team.full": "A equipe chegou ao limite de :max pessoas.",
     "team.own_email": "Esse é o seu e-mail. Convide outra pessoa.",
     "team.repeated": "Essa pessoa já está na equipe ou já foi convidada.",

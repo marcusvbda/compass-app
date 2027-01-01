@@ -9,7 +9,6 @@ import (
 
 	"app/kanban"
 	"app/maestros"
-	"app/models"
 	"app/workspaces"
 )
 
@@ -17,15 +16,15 @@ type values struct {
 	MaestroName string `json:"maestroName"`
 	Autonomy    string `json:"autonomy"`
 	Columns     int    `json:"columns"`
-	// People is who joined, the owner apart.
+	// People is everyone in the workspace.
 	People int `json:"people"`
 }
 
-// Share gives the owner's settings pages the sidebar's values, read after the
-// handler has saved what it saves. Nobody else gets them.
+// Share gives the settings pages of whoever runs the workspace the sidebar's
+// values, read after the handler has saved what it saves. Nobody else gets them.
 func Share(r *web.Request, next web.Next) *web.Response {
 	current := workspaces.Current(r.Context())
-	if current != nil && current.Role == models.RoleOwner {
+	if current != nil && current.Role.Manages() {
 		workspaceID := current.WorkspaceID
 		// Live, as the team is: someone may join while the page is open.
 		inertia.Share(r, "summary", inertia.Lazy(func(ctx context.Context) (values, error) {

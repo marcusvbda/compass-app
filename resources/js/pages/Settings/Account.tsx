@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
@@ -7,14 +7,17 @@ import { FormField } from '@/components/ui/FormField';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { PasswordFields } from '@/features/auth/PasswordFields';
 import { ProfileForm } from '@/features/account/ProfileForm';
-import { RoleBadge } from '@/features/account/RoleBadge';
+import { type OperationData, OperationForm } from '@/features/account/OperationForm';
 import type { AccountData } from '@/features/account/useProfileForm';
 import { type PasswordChangeValues, passwordChangeSchema } from '@/features/auth/schemas';
 import { SettingsFrame, SettingsPanel } from '@/features/settings/SettingsFrame';
+import { PersonBadges } from '@/features/team/PersonBadges';
 import { type ApiError, send } from '@/lib/http';
 import { notify } from '@/lib/notify';
+import { manages } from '@/lib/role';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import { settingsFrame } from '@/layouts/settings/settingsFrame';
+import type { SharedProps } from '@/types/page';
 
 const noPassword = { current_password: '', password: '', password_confirmation: '' };
 
@@ -67,7 +70,14 @@ function PasswordForm({ email }: { email: string }) {
     );
 }
 
-export default function Account({ account }: { account: AccountData }) {
+interface AccountProps {
+    account: AccountData;
+    operation: OperationData;
+    maestroName: string;
+}
+
+export default function Account({ account, operation, maestroName }: AccountProps) {
+    const { workspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const { t } = useTranslation();
 
     return (
@@ -76,10 +86,17 @@ export default function Account({ account }: { account: AccountData }) {
             <SettingsPanel
                 column
                 title={t('settings.account.title')}
-                badge={<RoleBadge />}
+                badge={workspace && <PersonBadges role={workspace.role} position={workspace.position} />}
                 description={t('settings.account.description')}
             >
                 <ProfileForm account={account} />
+                <OperationForm
+                    // What they do belongs to the workspace, and what is asked of them to the role.
+                    key={`${workspace?.id} ${workspace?.role}`}
+                    operation={operation}
+                    maestroName={maestroName}
+                    administrator={manages(workspace?.role)}
+                />
                 <PasswordForm email={account.email} />
             </SettingsPanel>
         </SettingsFrame>

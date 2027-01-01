@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 
 const tones = {
     brand: 'border-brand/40 bg-brand/5 text-brand',
+    neutral: 'border-control-border/70 text-text',
     success: 'border-success/50 text-success',
     danger: 'border-danger/50 text-danger',
 };

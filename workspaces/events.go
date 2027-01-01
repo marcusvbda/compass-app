@@ -15,8 +15,9 @@ func SetupChannel(workspaceID int64) string {
 	return "workspaces." + strconv.FormatInt(workspaceID, 10) + ".setup"
 }
 
-// SetupChanged tells the owner's browser that the work of setting up, or the
-// team, changed. It carries only the workspace: the page reads the rest itself.
+// SetupChanged tells the browsers of who runs the workspace that the work of
+// setting up, or the team, changed. It carries only the workspace: the page reads
+// the rest itself.
 type SetupChanged struct {
 	WorkspaceID int64 `json:"workspace_id"`
 }
@@ -67,5 +68,29 @@ func (MembershipEnded) BroadcastQueue() (connection, queue string) {
 func notifyMembershipEnded(ctx context.Context, workspaceID, userID int64) {
 	if err := event.Dispatch(ctx, MembershipEnded{WorkspaceID: workspaceID, UserID: userID}); err != nil {
 		slog.WarnContext(ctx, "removal not broadcast", "workspace_id", workspaceID, "error", err)
+	}
+}
+
+// MembershipChanged tells the open pages of a person that what they may do in the
+// workspace changed. The server applies it already.
+type MembershipChanged struct {
+	WorkspaceID int64 `json:"workspace_id"`
+	UserID      int64 `json:"-"`
+}
+
+// BroadcastOn implements [broadcast.ShouldBroadcast].
+func (e MembershipChanged) BroadcastOn() []broadcast.Channel {
+	return []broadcast.Channel{broadcast.Private(MemberChannel(e.WorkspaceID, e.UserID))}
+}
+
+// BroadcastQueue puts these ahead of the emails in the worker's order.
+func (MembershipChanged) BroadcastQueue() (connection, queue string) {
+	return "", "broadcasts"
+}
+
+// notifyMembershipChanged only logs a failure: the role is another either way.
+func notifyMembershipChanged(ctx context.Context, workspaceID, userID int64) {
+	if err := event.Dispatch(ctx, MembershipChanged{WorkspaceID: workspaceID, UserID: userID}); err != nil {
+		slog.WarnContext(ctx, "role change not broadcast", "workspace_id", workspaceID, "error", err)
 	}
 }

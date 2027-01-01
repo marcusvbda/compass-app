@@ -57,13 +57,13 @@ async function toSecondStep(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Onboarding', () => {
-    it('shows the five steps with only the first one current', async () => {
+    it('shows the six steps with only the first one current', async () => {
         await open();
         const steps = within(screen.getByRole('navigation', { name: 'Etapas da configuração' })).getAllByRole(
             'listitem',
         );
 
-        expect(steps.map((step) => step.dataset.state)).toEqual(['current', 'next', 'next', 'next', 'next']);
+        expect(steps.map((step) => step.dataset.state)).toEqual(['current', 'next', 'next', 'next', 'next', 'next']);
         expect(steps[0]).toHaveAttribute('aria-current', 'step');
     });
 
@@ -425,8 +425,15 @@ async function toAutonomy(user: User) {
     await screen.findByRole('slider', { name: 'Nível de autonomia' });
 }
 
-async function toTeam(user: User) {
+async function toYou(user: User) {
     await toAutonomy(user);
+    await user.click(continueButton());
+    await title('E você, o que faz na operação?');
+    await screen.findByRole('switch', { name: 'Participar da operação' });
+}
+
+async function toTeam(user: User) {
+    await toYou(user);
     await user.click(continueButton());
     await title('Quem trabalha com você?');
     await screen.findByRole('textbox', { name: 'Convidar por e-mail' });
@@ -487,6 +494,47 @@ describe('Onboarding, autonomy and team', () => {
         await user.click(screen.getByRole('button', { name: 'Remover Bia Souza' }));
         expect(screen.queryByText('Bia Souza')).not.toBeInTheDocument();
         expect(emailField()).toHaveFocus();
+    });
+
+    it('asks what the owner does, which skipping the team keeps', async () => {
+        const fetch = stubFetch({ status: 204 });
+        const user = await open();
+        await toYou(user);
+        const position = screen.getByRole('textbox', { name: 'Posição no time' });
+        expect(position).toHaveValue('Administrador');
+        expect(position).toHaveAttribute('readonly');
+
+        await user.type(screen.getByRole('textbox', { name: /O que você faz na operação/ }), 'Fecho as vendas.');
+        expect(await screen.findByText(/eu já sei que é com você/)).toBeInTheDocument();
+        await user.click(screen.getByRole('switch', { name: 'Participar da operação' }));
+        expect(await screen.findByText(/eu não te passo tarefa/)).toBeInTheDocument();
+        await user.click(continueButton());
+        await title('Quem trabalha com você?');
+        await user.click(await screen.findByRole('button', { name: 'Pular' }));
+
+        await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+        expect(sentBody(fetch)).toMatchObject({
+            responsibilities: 'Fecho as vendas.',
+            participates_in_operation: false,
+            invitations: [],
+        });
+    });
+
+    it('invites an administrator, whose position is not asked', async () => {
+        const fetch = stubFetch({ status: 204 });
+        const user = await open();
+        await toTeam(user);
+        await user.type(emailField(), 'bia@example.com{Enter}');
+        const dialog = await screen.findByRole('dialog', { name: 'Quem é essa pessoa?' });
+        await user.type(within(dialog).getByRole('textbox', { name: 'Nome' }), 'Bia Souza');
+        await user.click(within(dialog).getByRole('radio', { name: 'Administrador' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Adicionar pessoa' }));
+        expect(await screen.findByText(/Bia administra junto com você/)).toBeInTheDocument();
+
+        await user.click(continueButton());
+
+        await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+        expect(sentBody(fetch)).toMatchObject({ invitations: [{ name: 'Bia Souza', role: 'admin', position: '' }] });
     });
 
     it('asks to invite someone or to skip, and does not lose an address typed', async () => {
@@ -552,8 +600,10 @@ describe('Onboarding, autonomy and team', () => {
             eyes: null,
             drawing: null,
             autonomy: 'medium',
+            responsibilities: '',
+            participates_in_operation: true,
             visibility: 'own',
-            invitations: [{ email: 'bia@example.com', name: 'Bia Souza', position: 'Designer' }],
+            invitations: [{ email: 'bia@example.com', name: 'Bia Souza', role: 'operator', position: 'Designer' }],
         });
     });
 
@@ -576,6 +626,7 @@ describe('Onboarding, autonomy and team', () => {
         ['workspace_name', 'Vamos criar seu workspace'],
         ['maestro_name', 'Escolha o nome do seu maestro'],
         ['autonomy', 'Quanta autonomia o Tom tem?'],
+        ['responsibilities', 'E você, o que faz na operação?'],
     ])('returns to the step the server refused: %s', async (field, step) => {
         stubFetch({ status: 422, body: { errors: { [field]: ['Recusado.'] } } });
         const user = await open();

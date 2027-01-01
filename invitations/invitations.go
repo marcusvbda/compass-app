@@ -29,8 +29,8 @@ const MaxPeople = 15
 var (
 	// ErrFull reports a team that would pass [MaxPeople].
 	ErrFull = errors.New("the team is full")
-	// ErrOwnEmail reports the owner inviting their own address.
-	ErrOwnEmail = errors.New("that is the owner's own address")
+	// ErrOwnEmail reports someone inviting their own address.
+	ErrOwnEmail = errors.New("that is the own address of who invites")
 	// ErrRepeated reports an address already invited to, or in, the workspace.
 	ErrRepeated = errors.New("that address is already in the team")
 )
@@ -64,33 +64,43 @@ func NewService(mailer Mailer) *Service {
 
 // Person is someone to invite, or what an invitation says of them.
 type Person struct {
-	Email    string
-	Name     string
+	Email string
+	Name  string
+	// Role is administrator or operator.
+	Role models.Role
+	// Position is ignored for an administrator.
 	Position string
 	// Responsibilities may be empty.
 	Responsibilities string
 }
 
 // Invite records the invitations and queues their emails, in a transaction of
-// its own or the caller's. The emails leave after the commit.
-func (s *Service) Invite(ctx context.Context, workspaceID, inviterID int64, people []Person, origin audit.Origin) error {
+// its own or the caller's. The emails leave after the commit. Inviting someone to
+// a role that is not the inviter's to give is [workspaces.ErrForbidden].
+func (s *Service) Invite(ctx context.Context, by workspaces.Membership, people []Person, origin audit.Origin) error {
 	if len(people) == 0 {
 		return nil
+	}
+	for _, person := range people {
+		if !slices.Contains(by.Manageable(), person.Role) {
+			return workspaces.ErrForbidden
+		}
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		// Holds the workspace, so that two requests cannot both pass the count.
-		if _, err := model.Query[models.Workspace]().Where("id", "=", workspaceID).LockForUpdate().First(ctx); err != nil {
+		if _, err := model.Query[models.Workspace]().Where("id", "=", by.WorkspaceID).LockForUpdate().First(ctx); err != nil {
 			return fmt.Errorf("lock workspace: %w", err)
 		}
-		taken, err := addresses(ctx, workspaceID)
+		taken, err := addresses(ctx, by.WorkspaceID)
 		if err != nil {
 			return err
 		}
-		if len(taken)+len(people) > MaxPeople {
+		// The owner takes no place.
+		if len(taken)-1+len(people) > MaxPeople {
 			return ErrFull
 		}
-		inviter, err := model.Find[models.User](ctx, inviterID)
+		inviter, err := model.Find[models.User](ctx, by.UserID)
 		if err != nil {
 			return fmt.Errorf("find inviter: %w", err)
 		}
@@ -104,7 +114,7 @@ func (s *Service) Invite(ctx context.Context, workspaceID, inviterID int64, peop
 			}
 			taken = append(taken, person.Email)
 
-			if err := s.create(ctx, workspaceID, inviterID, person, origin); err != nil {
+			if err := s.create(ctx, by, person, origin); err != nil {
 				return err
 			}
 		}
@@ -113,7 +123,8 @@ func (s *Service) Invite(ctx context.Context, workspaceID, inviterID int64, peop
 	})
 }
 
-// addresses returns those of the people in the team and of those invited.
+// addresses returns those of everyone in the workspace, its owner included, and of
+// those invited.
 func addresses(ctx context.Context, workspaceID int64) ([]string, error) {
 	members, err := workspaces.Members(ctx, workspaceID)
 	if err != nil {
@@ -135,10 +146,10 @@ func addresses(ctx context.Context, workspaceID int64) ([]string, error) {
 	return taken, nil
 }
 
-func (s *Service) create(ctx context.Context, workspaceID, inviterID int64, person Person, origin audit.Origin) error {
+func (s *Service) create(ctx context.Context, by workspaces.Membership, person Person, origin audit.Origin) error {
 	// Someone who left an accepted invitation behind may be invited again.
 	_, err := model.Query[models.WorkspaceInvitation]().
-		Where("workspace_id", "=", workspaceID).
+		Where("workspace_id", "=", by.WorkspaceID).
 		Where("email", "=", person.Email).
 		WhereNotNull("accepted_at").
 		Delete(ctx)
@@ -148,13 +159,13 @@ func (s *Service) create(ctx context.Context, workspaceID, inviterID int64, pers
 
 	token := accounts.NewToken()
 	invitation := models.WorkspaceInvitation{
-		WorkspaceID:      workspaceID,
+		WorkspaceID:      by.WorkspaceID,
 		Email:            person.Email,
 		Name:             person.Name,
-		Position:         person.Position,
+		Position:         positionToKeep(person),
 		Responsibilities: optional(person.Responsibilities),
-		Role:             models.RoleOperator,
-		InvitedByUserID:  inviterID,
+		Role:             person.Role,
+		InvitedByUserID:  by.UserID,
 		TokenHash:        accounts.HashToken(token),
 		DeliveryID:       accounts.NewToken(),
 		ExpiresAt:        date.Now(ctx).Add(systemmail.InvitationLifetime),
@@ -171,7 +182,7 @@ func (s *Service) create(ctx context.Context, workspaceID, inviterID int64, pers
 	}
 	// Waits for the commit.
 	_, err = queue.Dispatch(ctx, Send{
-		WorkspaceID: workspaceID, InvitationID: invitation.ID, Link: link, ReplyTo: email.ReplyTo,
+		WorkspaceID: by.WorkspaceID, InvitationID: invitation.ID, Link: link, ReplyTo: email.ReplyTo,
 	})
 	if err != nil {
 		return fmt.Errorf("queue the invitation: %w", err)
@@ -179,8 +190,17 @@ func (s *Service) create(ctx context.Context, workspaceID, inviterID int64, pers
 
 	return audit.Record(ctx, audit.Event{
 		Action: audit.InvitationCreated, Result: models.AuditSuccess,
-		ActorUserID: inviterID, WorkspaceID: workspaceID, Origin: origin,
+		ActorUserID: by.UserID, WorkspaceID: by.WorkspaceID, Origin: origin,
 	})
+}
+
+// positionToKeep leaves out an administrator's, which follows from the role.
+func positionToKeep(person Person) string {
+	if person.Role.Manages() {
+		return ""
+	}
+
+	return person.Position
 }
 
 // Pending returns the invitations not accepted yet, oldest first.
@@ -229,45 +249,58 @@ func DeliveryOf(ctx context.Context, workspaceID int64) (Delivery, error) {
 	return delivery, nil
 }
 
-// Update changes what a pending invitation says of the person.
-func Update(ctx context.Context, workspaceID, invitationID int64, person Person) error {
-	updated, err := model.Query[models.WorkspaceInvitation]().
-		Where("workspace_id", "=", workspaceID).
-		Where("id", "=", invitationID).
-		WhereNull("accepted_at").
-		Update(ctx, db.Values{
-			"name": person.Name, "position": person.Position,
+// Update changes what a pending invitation says of the person, and the role it
+// gives them.
+func Update(
+	ctx context.Context, by workspaces.Membership, invitationID int64, person Person, origin audit.Origin,
+) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if !slices.Contains(by.Manageable(), person.Role) {
+			return workspaces.ErrForbidden
+		}
+		updated, err := within(by, invitationID).Update(ctx, db.Values{
+			"name": person.Name, "role": person.Role, "position": positionToKeep(person),
 			"responsibilities": optional(person.Responsibilities),
 		})
-	if err != nil {
-		return fmt.Errorf("update invitation: %w", err)
-	}
-	if updated == 0 {
-		return workspaces.ErrNotFound
-	}
+		if err != nil {
+			return fmt.Errorf("update invitation: %w", err)
+		}
 
-	return nil
+		return recorded(ctx, by, updated, audit.InvitationUpdated, origin)
+	})
 }
 
 // Revoke ends a pending invitation: its link stops working.
-func Revoke(ctx context.Context, workspaceID, invitationID, actorID int64, origin audit.Origin) error {
+func Revoke(ctx context.Context, by workspaces.Membership, invitationID int64, origin audit.Origin) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		deleted, err := model.Query[models.WorkspaceInvitation]().
-			Where("workspace_id", "=", workspaceID).
-			Where("id", "=", invitationID).
-			WhereNull("accepted_at").
-			Delete(ctx)
+		deleted, err := within(by, invitationID).Delete(ctx)
 		if err != nil {
 			return fmt.Errorf("revoke invitation: %w", err)
 		}
-		if deleted == 0 {
-			return workspaces.ErrNotFound
-		}
 
-		return audit.Record(ctx, audit.Event{
-			Action: audit.InvitationRevoked, Result: models.AuditSuccess,
-			ActorUserID: actorID, WorkspaceID: workspaceID, Origin: origin,
-		})
+		return recorded(ctx, by, deleted, audit.InvitationRevoked, origin)
+	})
+}
+
+// within finds a pending invitation the actor has a say over.
+func within(by workspaces.Membership, invitationID int64) *model.Builder[models.WorkspaceInvitation] {
+	return model.Query[models.WorkspaceInvitation]().
+		Where("workspace_id", "=", by.WorkspaceID).
+		Where("id", "=", invitationID).
+		WhereIn("role", by.Manageable()).
+		WhereNull("accepted_at")
+}
+
+// recorded adds what was done to the audit trail, or reports that there was no
+// such invitation.
+func recorded(ctx context.Context, by workspaces.Membership, changed int64, action string, origin audit.Origin) error {
+	if changed == 0 {
+		return workspaces.ErrNotFound
+	}
+
+	return audit.Record(ctx, audit.Event{
+		Action: action, Result: models.AuditSuccess,
+		ActorUserID: by.UserID, WorkspaceID: by.WorkspaceID, Origin: origin,
 	})
 }
 

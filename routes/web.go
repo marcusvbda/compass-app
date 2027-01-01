@@ -37,6 +37,7 @@ import (
 	"app/handlers/settings/kanban"
 	"app/handlers/settings/maestro"
 	"app/handlers/settings/member"
+	"app/handlers/settings/operation"
 	settingspassword "app/handlers/settings/password"
 	"app/handlers/settings/summary"
 	"app/handlers/settings/team"
@@ -140,9 +141,12 @@ func settingsScreens(route *routing.Router) {
 	route.Put("/settings/account/password", settingspassword.Update).Name("settings.password.update").
 		Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-change"))
 
-	route.Middleware(workspaces.RequireRole{Roles: []models.Role{models.RoleOwner}}).Group(func(route *routing.Router) {
-		route.Get("/onboarding/ready", onboardingready.Show).Name("onboarding.ready")
+	route.Put("/settings/operation", operation.Update).Name("settings.operation.update").
+		Middleware(middleware.ThrottlePerMinute(20).WithBucket("operation"))
 
+	route.Middleware(workspaces.RequireRole{Roles: []models.Role{models.RoleOwner}}).
+		Get("/onboarding/ready", onboardingready.Show).Name("onboarding.ready")
+	route.Middleware(workspaces.RequireRole{Roles: models.ManagerRoles}).Group(func(route *routing.Router) {
 		route.Get("/settings/workspace", workspace.Edit).Name("settings.workspace")
 		route.Put("/settings/workspace", workspace.Update).Name("settings.workspace.update").
 			Middleware(middleware.ThrottlePerMinute(20).WithBucket("workspace")).

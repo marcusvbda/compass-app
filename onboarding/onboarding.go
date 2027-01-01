@@ -16,7 +16,7 @@ import (
 
 // Inviter invites the team.
 type Inviter interface {
-	Invite(ctx context.Context, workspaceID, inviterID int64, people []invitations.Person, origin audit.Origin) error
+	Invite(ctx context.Context, by workspaces.Membership, people []invitations.Person, origin audit.Origin) error
 }
 
 // Service completes the onboarding.
@@ -34,6 +34,8 @@ type Answers struct {
 	// Key is the wizard's own, the same however many times it sends its answers.
 	Key       string
 	Workspace workspaces.Details
+	// Duties is what the owner does in the operation, whether or not there is a team.
+	Duties workspaces.Duties
 	// Logo is from photos.Decode, or nil.
 	Logo     []byte
 	Maestro  maestros.Settings
@@ -65,7 +67,7 @@ func (s *Service) Complete(ctx context.Context, userID int64, answers Answers, o
 			return nil
 		}
 
-		workspace, err := workspaces.Create(ctx, userID, answers.Key, answers.Workspace)
+		workspace, err := workspaces.Create(ctx, userID, answers.Key, answers.Workspace, answers.Duties)
 		if err != nil {
 			return err
 		}
@@ -77,7 +79,8 @@ func (s *Service) Complete(ctx context.Context, userID int64, answers Answers, o
 		if err := maestros.SetAutonomy(ctx, workspace.ID, answers.Autonomy); err != nil {
 			return err
 		}
-		if err := s.inviter.Invite(ctx, workspace.ID, userID, answers.People, origin); err != nil {
+		owner := workspaces.Membership{WorkspaceID: workspace.ID, UserID: userID, Role: models.RoleOwner}
+		if err := s.inviter.Invite(ctx, owner, answers.People, origin); err != nil {
 			return err
 		}
 

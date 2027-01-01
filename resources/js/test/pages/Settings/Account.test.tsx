@@ -7,6 +7,7 @@ import Account from '@/pages/Settings/Account';
 import { dismissToasts, findAlert, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
 import { listeners, reload, shared } from '../../support/inertia';
+import { inOperation } from '../../support/operation';
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
@@ -37,7 +38,7 @@ afterEach(async () => {
     shared.workspace = null;
 });
 
-const show = (data: AccountData = account) => renderPage(<Account account={data} />);
+const show = (data: AccountData = account) => renderPage(<Account account={data} {...inOperation} />);
 const name = () => screen.getByRole('textbox', { name: 'Nome' });
 const save = () => screen.getByRole('button', { name: 'Salvar perfil' });
 const press = (user: ReturnType<typeof userEvent.setup>, label: string) =>
@@ -58,20 +59,78 @@ async function cutAPhoto(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Settings, account', () => {
-    it('says whether the person owns the workspace, or what they do in its team', () => {
-        const { unmount } = show();
-        expect(screen.queryByText('Owner')).not.toBeInTheDocument();
-        unmount();
-
-        shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
-        const owner = show();
-        expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent('Sua contaOwner');
-        owner.unmount();
-
-        shared.workspace = { id: 7, name: 'Acme', role: 'operator', position: 'Designer' };
+    it.each([
+        ['owner', 'Dono', 'Administrador'],
+        ['admin', 'Administrador', 'Administrador'],
+        ['operator', 'Operador', 'Designer'],
+    ])('says what a person may do and what they are in the team: %s', (role, type, position) => {
+        // Whatever is stored, who runs the workspace is its administrator.
+        shared.workspace = { id: 7, name: 'Acme', role, position: 'Designer' };
         show();
-        expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent('Sua contaDesigner');
-        expect(screen.getByText('Como você é visto pelo time')).toBeInTheDocument();
+
+        expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent(
+            `Sua contaTipo de usuário: ${type}Posição: ${position}`,
+        );
+        expect(screen.queryByText('Owner')).not.toBeInTheDocument();
+    });
+
+    it.each(['owner', 'admin'])('lets who runs the workspace leave the operation: %s', async (role) => {
+        const fetch = stubFetch({ status: 204 });
+        const user = userEvent.setup();
+        shared.workspace = { id: 7, name: 'Acme', role };
+        show();
+        const position = screen.getByRole('textbox', { name: 'Posição no time' });
+        expect(position).toHaveValue('Administrador');
+        expect(position).toHaveAttribute('readonly');
+        expect(screen.getByText(/o Tom usa a sua descrição/)).toBeInTheDocument();
+
+        const participates = screen.getByRole('switch', { name: 'Participar da operação' });
+        expect(participates).toBeChecked();
+        await user.click(participates);
+        expect(participates).toHaveAccessibleDescription('Você só administra, sem receber tarefas.');
+        await user.type(screen.getByRole('textbox', { name: /O que você faz na operação/ }), 'Fecho as vendas.');
+        await user.click(screen.getByRole('button', { name: 'Salvar função' }));
+
+        await findToast('Função salva.');
+        expect(fetch.mock.calls[0]?.[0]).toBe('/settings/operation');
+        expect(fetch.mock.calls[0]?.[1]?.method).toBe('PUT');
+        expect(sentBody(fetch)).toEqual({ responsibilities: 'Fecho as vendas.', participates_in_operation: false });
+        expect(reload).toHaveBeenCalled();
+    });
+
+    it('lets an operator say what they do, but not leave the operation', async () => {
+        const fetch = stubFetch({ status: 204 });
+        const user = userEvent.setup();
+        show();
+        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+        const position = screen.getByRole('textbox', { name: 'Posição no time' });
+
+        await user.clear(position);
+        await user.click(screen.getByRole('button', { name: 'Salvar função' }));
+        expect(position).toHaveAccessibleDescription('Informe a posição no time.');
+        expect(fetch).not.toHaveBeenCalled();
+        await user.type(position, 'Editora');
+        await user.click(screen.getByRole('button', { name: 'Salvar função' }));
+
+        await findToast('Função salva.');
+        expect(sentBody(fetch)).toEqual({ position: 'Editora', responsibilities: '' });
+    });
+
+    it('blocks the fields while what the person does is being saved', async () => {
+        const request = pendingFetch();
+        const user = userEvent.setup();
+        shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
+        show();
+        const submit = screen.getByRole('button', { name: 'Salvar função' });
+
+        await user.click(submit);
+
+        expect(submit).toHaveAttribute('aria-busy', 'true');
+        expect(screen.getByRole('switch')).toBeDisabled();
+        await user.click(submit);
+        expect(request.fetch).toHaveBeenCalledTimes(1);
+        request.finish();
+        await findToast('Função salva.');
     });
 
     it('previews the name and the color before they are saved', async () => {

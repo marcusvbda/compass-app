@@ -18,11 +18,11 @@ func Channels(channel *routing.Channels) {
 	channel.Private("workspaces.{workspace}.members.{user}", membership)
 }
 
-// setup lets in only the owner of the workspace the channel names.
+// setup lets in only who runs the workspace the channel names.
 func setup(r *web.Request, _ *models.User) (bool, error) {
 	current := workspaces.Current(r.Context())
 
-	return current != nil && current.Role == models.RoleOwner && names(r, current), nil
+	return current != nil && current.Role.Manages() && names(r, current), nil
 }
 
 // membership lets in only the person the channel names, while they are in the

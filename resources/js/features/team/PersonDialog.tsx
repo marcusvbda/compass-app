@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { FieldGroup } from '@/components/ui/FieldGroup';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Textarea } from '@/components/ui/Textarea';
-import { type Person, personSchema, teamLimits } from '@/features/team/schemas';
+import { givenRoles, type Person, personSchema, teamLimits } from '@/features/team/schemas';
+import { AdministratorPosition } from '@/features/team/AdministratorPosition';
 import type { ApiError } from '@/lib/http';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 
@@ -16,6 +19,8 @@ interface PersonDialogProps {
     editing: boolean;
     /** Set for someone with an account, whose name is theirs to change. */
     nameLocked?: boolean;
+    /** Whether the one who edits may make administrators, as only the owner does. */
+    givesRoles: boolean;
     maestroName: string;
     /** A save that is in flight, and why the last one failed. */
     saving?: boolean;
@@ -30,6 +35,7 @@ export function PersonDialog({
     person,
     editing,
     nameLocked = false,
+    givesRoles,
     maestroName,
     saving = false,
     error = null,
@@ -40,16 +46,20 @@ export function PersonDialog({
     const formId = useId();
     const form = useValidatedForm(personSchema, {
         name: person.name,
-        position: person.position,
+        role: person.role,
+        // An administrator's is not theirs, so there is nothing to start from.
+        position: person.role === 'admin' ? '' : person.position,
         responsibilities: person.responsibilities,
     });
+    const administrator = form.values.role === 'admin';
     // A refused address belongs to no field of this dialog.
     const refused = error?.failure.kind === 'validation' ? error.failure.fields.email : undefined;
 
     const save = (event: SyntheticEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!saving && form.validate(event.currentTarget)) {
-            onSave({ ...personSchema.parse(form.values), email: person.email }, form.fail);
+            const answers = personSchema.parse(form.values);
+            onSave({ ...answers, position: administrator ? '' : answers.position, email: person.email }, form.fail);
         }
     };
 
@@ -87,22 +97,42 @@ export function PersonDialog({
                     <Input
                         name="name"
                         autoComplete="off"
-                        readOnly={nameLocked}
+                        locked={nameLocked}
                         maxLength={teamLimits.inviteeName}
                         value={form.values.name}
                         onChange={(event) => form.set('name', event.target.value)}
                     />
                 </FormField>
-                <FormField label={t('team.person.position')} error={form.errors.position}>
-                    <Input
-                        name="position"
-                        autoComplete="off"
-                        maxLength={teamLimits.position}
-                        placeholder={t('team.person.positionPlaceholder')}
-                        value={form.values.position}
-                        onChange={(event) => form.set('position', event.target.value)}
-                    />
-                </FormField>
+                {givesRoles && (
+                    <FieldGroup
+                        label={t('team.person.role')}
+                        hint={t(`team.person.roleHint.${form.values.role}`)}
+                        error={form.errors.role}
+                    >
+                        {(labelledBy) => (
+                            <SegmentedControl
+                                {...labelledBy}
+                                options={givenRoles.map((role) => ({ value: role, label: t(`team.roles.${role}`) }))}
+                                value={form.values.role}
+                                onChange={(role) => form.set('role', role)}
+                            />
+                        )}
+                    </FieldGroup>
+                )}
+                {administrator ? (
+                    <AdministratorPosition />
+                ) : (
+                    <FormField label={t('team.person.position')} error={form.errors.position}>
+                        <Input
+                            name="position"
+                            autoComplete="off"
+                            maxLength={teamLimits.position}
+                            placeholder={t('team.person.positionPlaceholder')}
+                            value={form.values.position}
+                            onChange={(event) => form.set('position', event.target.value)}
+                        />
+                    </FormField>
+                )}
                 <FormField
                     label={
                         <>

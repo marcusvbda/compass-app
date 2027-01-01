@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Stepper } from '@/components/ui/Stepper';
 
 /** Every step of the onboarding. The last is its success screen. */
-export const setupSteps = ['workspace', 'maestro', 'autonomy', 'team', 'ready'] as const;
+export const setupSteps = ['workspace', 'maestro', 'autonomy', 'you', 'team', 'ready'] as const;
 
 interface SetupStepperProps {
     current: number;

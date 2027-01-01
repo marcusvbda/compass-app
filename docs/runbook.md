@@ -116,10 +116,12 @@ Without the server the application still works: the screen that follows a new wo
 
 - A person can own one workspace. The limit is `workspaces.MaxOwned`: raising it takes a new build and no migration. The database does not hold the limit.
 - A person can belong to any number of other people's workspaces, and changes between them in the settings.
-- The owner removes someone in the settings of the team. It ends their place in that workspace only: the account and their other workspaces stay. To bring them back, invite them again.
+- A workspace has an owner, administrators, and operators. An administrator configures the workspace and its team as the owner does. Only the owner invites, promotes, demotes, or removes an administrator, and nobody reaches the owner. [ADR 0006](adr/0006-permission-and-operation.md) says why what a person may do is apart from what they do.
+- Everyone in a workspace is given work, the owner included. Whoever runs the workspace can leave its operation with a switch in their account, and only administers from then on. It changes no permission.
+- The owner removes anyone in the settings of the team, and an administrator removes operators. It ends their place in that workspace only: the account and their other workspaces stay. To bring them back, invite them again.
 - An invitation is not sent again: revoke it and invite the person once more.
 
-Every removal is in the audit trail:
+Every removal is in the audit trail, as are promotions (`member.promoted`) and demotions (`member.demoted`):
 
 ```sql
 select created_at, actor_user_id, subject_user_id, ip

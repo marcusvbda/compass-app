@@ -25,12 +25,13 @@ const (
 )
 
 type invited struct {
-	ID               int64  `json:"id"`
-	Email            string `json:"email"`
-	Name             string `json:"name"`
-	Position         string `json:"position"`
-	Responsibilities string `json:"responsibilities"`
-	Status           string `json:"status"`
+	ID               int64       `json:"id"`
+	Email            string      `json:"email"`
+	Name             string      `json:"name"`
+	Role             models.Role `json:"role"`
+	Position         string      `json:"position"`
+	Responsibilities string      `json:"responsibilities"`
+	Status           string      `json:"status"`
 }
 
 type team struct {
@@ -50,8 +51,8 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Settings/Team", inertia.Props{
-		"ownerEmail": models.CurrentUser(r).Email,
-		"maestro":    maestros.ProfileOf(maestro),
+		"ownEmail": models.CurrentUser(r).Email,
+		"maestro":  maestros.ProfileOf(maestro),
 		// Reloaded on its own as emails leave and people join.
 		"team": inertia.Lazy(func(ctx context.Context) (team, error) {
 			return current(ctx, workspaceID)
@@ -91,7 +92,9 @@ func current(ctx context.Context, workspaceID int64) (team, error) {
 		}
 		list[i] = invited{
 			ID: invitation.ID, Email: invitation.Email, Name: invitation.Name,
-			Position: invitation.Position, Responsibilities: responsibilities, Status: status,
+			Role:             invitation.Role,
+			Position:         workspaces.PositionOf(ctx, invitation.Role, invitation.Position),
+			Responsibilities: responsibilities, Status: status,
 		}
 	}
 

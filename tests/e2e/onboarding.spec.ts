@@ -143,6 +143,14 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     await expect(page.getByRole('slider', { name: 'Nível de autonomia' })).toBeVisible();
     await continueButton(page).click();
 
+    // What the owner does comes before the team, which can be skipped.
+    await heading(page, 'E você, o que faz na operação?');
+    await expect(page.getByRole('textbox', { name: 'Posição no time' })).toHaveValue('Administrador');
+    await expect(page.getByRole('switch', { name: 'Participar da operação' })).toBeChecked();
+    await page.getByRole('textbox', { name: /O que você faz na operação/ }).fill('Fecha as vendas.');
+    await checkAccessibility(page);
+    await continueButton(page).click();
+
     await heading(page, 'Quem trabalha com você?');
     const invitee = `bia-${browserName}-${Date.now()}@e2e.test`;
     await invite(page, invitee);
@@ -199,6 +207,7 @@ test('sets up a workspace, invites someone, and they join it @cross-browser', as
     // The owner sees them in, live or on the next visit.
     await section(page, 'Equipe').click();
     await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Bia Lima');
+    await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Fecha as vendas.');
 
     await openSettings(joining);
     await heading(joining, 'Sua conta');
@@ -231,6 +240,9 @@ for (const size of [
         await continueButton(page).click();
         await expect(page.getByRole('slider', { name: 'Nível de autonomia' })).toBeVisible();
         await fits('autonomy');
+        await continueButton(page).click();
+        await expect(page.getByRole('switch', { name: 'Participar da operação' })).toBeVisible();
+        await fits('you');
         await continueButton(page).click();
         await expect(emailField(page)).toBeVisible();
         await invite(page, `fit-${size.width}-${Date.now()}@e2e.test`);

@@ -14,13 +14,17 @@ import (
 // Membership is a user's place in a workspace, as the database has it.
 type Membership struct {
 	WorkspaceID int64
+	UserID      int64
 	Name        string
 	AccentColor string
 	LogoColor   *string
 	LogoURL     *string
 	Role        models.Role
-	// Position is what the person does in the team. The owner has none.
-	Position *string
+	// Position and Responsibilities are what the person does in the team.
+	Position         string
+	Responsibilities string
+	// ParticipatesInOperation is whether work can be given to them.
+	ParticipatesInOperation bool
 }
 
 // List returns every workspace the user belongs to, the one they joined first
@@ -56,8 +60,11 @@ func List(ctx context.Context, userID int64) ([]Membership, error) {
 		// Missing when it was deleted between the two queries.
 		if workspace, ok := byID[member.WorkspaceID]; ok {
 			memberships = append(memberships, Membership{
-				WorkspaceID: workspace.ID, Name: workspace.Name, AccentColor: workspace.AccentColor,
-				LogoColor: workspace.LogoColor, LogoURL: workspace.LogoURL(), Role: member.Role, Position: member.Position,
+				WorkspaceID: workspace.ID, UserID: userID, Name: workspace.Name, AccentColor: workspace.AccentColor,
+				LogoColor: workspace.LogoColor, LogoURL: workspace.LogoURL(), Role: member.Role,
+				Position:                PositionOf(ctx, member.Role, value(member.Position)),
+				Responsibilities:        value(member.Responsibilities),
+				ParticipatesInOperation: member.ParticipatesInOperation,
 			})
 		}
 	}

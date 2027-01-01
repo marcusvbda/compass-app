@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sidebar, type SidebarItem } from '@/components/ui/Sidebar';
 import { prepareToasts } from '@/lib/notify';
+import { manages } from '@/lib/role';
 import type { SharedProps } from '@/types/page';
 
 /** The settings' places beside the section, which stays mounted from one to another. */
@@ -22,8 +23,8 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
         current: page.url.startsWith(`/settings/${name}`),
     });
     const groups = [];
-    // The server sends the values to the owner alone, and refuses the sections to everyone else.
-    if (workspace?.role === 'owner') {
+    // The server sends the values to who runs the workspace, and refuses the sections to everyone else.
+    if (workspace && manages(workspace.role)) {
         groups.push({
             name: workspace.name,
             items: [

@@ -27,7 +27,7 @@ func createWorkspaceInvitationsTable(ctx context.Context) error {
 		table.Unique("workspace_id", "email")
 		table.Unique("workspace_id", "id")
 		// An invitation never makes a second owner.
-		table.Check("workspace_invitations_role_check", "role = 'operator'")
+		table.Check("workspace_invitations_role_check", "role in ('admin', 'operator')")
 		table.Check("workspace_invitations_responsibilities_check", "char_length(responsibilities) <= 2000")
 	})
 }

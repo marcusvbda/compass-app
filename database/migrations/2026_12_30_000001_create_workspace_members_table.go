@@ -16,10 +16,13 @@ func createWorkspaceMembersTable(ctx context.Context) error {
 		table.String("role").Length(16)
 		table.String("position").Length(80).Nullable()
 		table.Text("responsibilities").Nullable()
+		table.Boolean("participates_in_operation").Default(true)
 		table.TimestampsTZ()
 
-		table.Check("workspace_members_role_check", "role in ('owner', 'operator')")
+		table.Check("workspace_members_role_check", "role in ('owner', 'admin', 'operator')")
 		table.Check("workspace_members_responsibilities_check", "char_length(responsibilities) <= 2000")
+		// Whoever does not run the workspace is in the team to work in it.
+		table.Check("workspace_members_participation_check", "participates_in_operation or role in ('owner', 'admin')")
 		table.Unique("workspace_id", "user_id")
 		// Lets later tables reference a member together with its workspace.
 		table.Unique("workspace_id", "id")

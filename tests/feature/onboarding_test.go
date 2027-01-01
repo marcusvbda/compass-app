@@ -71,11 +71,11 @@ func TestOnlyOwnedWorkspacesCountForTheLimit(t *testing.T) {
 	}
 
 	for range workspaces.MaxOwned {
-		if _, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "Mine"}); err != nil {
+		if _, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "Mine"}, workspaces.Duties{}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	_, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "One too many"})
+	_, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "One too many"}, workspaces.Duties{})
 	if !errors.Is(err, workspaces.ErrOwnedLimit) {
 		t.Fatalf("error = %v, want the refusal of another workspace", err)
 	}

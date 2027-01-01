@@ -21,6 +21,11 @@ export const maestroFields = {
     skin_color: 'shape',
 } as const;
 
+export const dutiesFields = {
+    responsibilities: 'responsibilities',
+    participates_in_operation: 'participates_in_operation',
+} as const;
+
 /** The server's errors that belong to a form, under the form's names. */
 export function formErrors(fields: Record<string, string>, names: Readonly<Record<string, string>>) {
     const found: Record<string, string> = {};

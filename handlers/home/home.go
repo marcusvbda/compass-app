@@ -9,8 +9,8 @@ import (
 	"app/workspaces"
 )
 
-// Show renders the home of an owner or an operator, whose role is in the shared
-// workspace. Every member sees the maestro, but not what its owner decided.
+// Show renders the home. The person's role is in the shared workspace. Every
+// member sees the maestro, but not what was decided about it.
 func Show(r *web.Request) *web.Response {
 	maestro, err := maestros.Find(r, workspaces.Current(r.Context()).WorkspaceID)
 	if err != nil {
