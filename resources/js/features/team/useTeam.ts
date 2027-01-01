@@ -4,11 +4,13 @@ import type { Person, Visibility } from '@/features/team/schemas';
 import { reload } from '@/features/settings/useSettingsForm';
 import { type ApiError, send } from '@/lib/http';
 import { notify } from '@/lib/notify';
+import type { WorkspaceRole } from '@/lib/role';
 
 /** Someone who joined. */
-export interface Member extends Person {
+export interface Member extends Omit<Person, 'role'> {
     id: number;
-    role: string;
+    role: WorkspaceRole;
+    participatesInOperation: boolean;
     avatarColor: string | null;
     avatarUrl: string | null;
 }
@@ -41,8 +43,8 @@ export function useTeam() {
         onSuccess: () => done(t('settings.team.invited')),
     });
     const updateInvitation = useMutation<void, ApiError, Pending>({
-        mutationFn: ({ id, name, position, responsibilities }) =>
-            send(`/settings/team/invitations/${id}`, { name, position, responsibilities }, 'PUT'),
+        mutationFn: ({ id, name, role, position, responsibilities }) =>
+            send(`/settings/team/invitations/${id}`, { name, role, position, responsibilities }, 'PUT'),
         onSuccess: () => done(t('settings.saved')),
     });
     const revoke = useMutation<void, ApiError, number>({
@@ -51,9 +53,9 @@ export function useTeam() {
         // Someone may have accepted it meanwhile: show the team as it is.
         onError: () => void refresh(),
     });
-    const updateMember = useMutation<void, ApiError, Member>({
-        mutationFn: ({ id, position, responsibilities }) =>
-            send(`/settings/team/members/${id}`, { position, responsibilities }, 'PUT'),
+    const updateMember = useMutation<void, ApiError, Person & { id: number }>({
+        mutationFn: ({ id, role, position, responsibilities }) =>
+            send(`/settings/team/members/${id}`, { role, position, responsibilities }, 'PUT'),
         onSuccess: () => done(t('settings.saved')),
     });
     const removeMember = useMutation<void, ApiError, Member>({

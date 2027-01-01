@@ -65,7 +65,9 @@ func rejects(t *testing.T, ctx context.Context, rule string, write func(ctx cont
 
 func insertMember(workspaceID, userID int64, role models.Role) func(context.Context) error {
 	return func(ctx context.Context) error {
-		return model.Create(ctx, &models.WorkspaceMember{WorkspaceID: workspaceID, UserID: userID, Role: role})
+		return model.Create(ctx, &models.WorkspaceMember{
+			WorkspaceID: workspaceID, UserID: userID, Role: role, ParticipatesInOperation: true,
+		})
 	}
 }
 
@@ -114,7 +116,12 @@ func TestTheDatabaseRefusesInvalidMemberships(t *testing.T) {
 	})
 	rejects(t, ctx, "workspace_members_workspace_id_user_id_unique", insertMember(first.ID, owner.ID, models.RoleOperator))
 	rejects(t, ctx, "workspace_members_owner_workspace_unique", insertMember(first.ID, other.ID, models.RoleOwner))
-	rejects(t, ctx, "workspace_members_role_check", insertMember(second.ID, other.ID, "admin"))
+	rejects(t, ctx, "workspace_members_role_check", insertMember(second.ID, other.ID, "guest"))
+	rejects(t, ctx, "workspace_members_participation_check", func(ctx context.Context) error {
+		return model.Create(ctx, &models.WorkspaceMember{
+			WorkspaceID: second.ID, UserID: other.ID, Role: models.RoleOperator,
+		})
+	})
 	rejects(t, ctx, "workspace_members_user_id_foreign", insertMember(second.ID, other.ID+1_000_000, models.RoleOperator))
 	rejects(t, ctx, "workspace_members_user_id_foreign", func(ctx context.Context) error {
 		_, err := db.Exec(ctx, "delete from users where id = ?", owner.ID)
@@ -156,7 +163,7 @@ func TestConcurrentRequestsCannotPassTheOwnedLimit(t *testing.T) {
 	results := make(chan error, workspaces.MaxOwned+1)
 	for range cap(results) {
 		go func() {
-			_, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "Mine"})
+			_, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{Name: "Mine"}, workspaces.Duties{})
 			results <- err
 		}()
 	}

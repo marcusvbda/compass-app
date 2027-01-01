@@ -4,10 +4,11 @@ import "time"
 
 // WorkspaceInvitation is a person asked to join a workspace.
 type WorkspaceInvitation struct {
-	ID               int64   `json:"id"`
-	WorkspaceID      int64   `json:"workspace_id"`
-	Email            string  `json:"email"`
-	Name             string  `json:"name"`
+	ID          int64  `json:"id"`
+	WorkspaceID int64  `json:"workspace_id"`
+	Email       string `json:"email"`
+	Name        string `json:"name"`
+	// Position is empty for an administrator, whose own follows from the role.
 	Position         string  `json:"position"`
 	Responsibilities *string `json:"responsibilities"`
 	Role             Role    `json:"role"`

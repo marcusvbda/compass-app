@@ -6,17 +6,16 @@ import (
 	"go.laravel.com/web"
 
 	"app/maestros"
-	"app/models"
 	"app/workspaces"
 )
 
-// Index renders the projects of an owner or an operator, whose role is in the
-// shared workspace. Only the owner starts one with the maestro, so only they
-// are sent its name.
+// Index renders the projects of the workspace. The person's role is in the shared
+// workspace. Only who runs the workspace starts a project with the maestro, so
+// only they are sent its name.
 func Index(r *web.Request) *web.Response {
 	membership := workspaces.Current(r.Context())
 	props := inertia.Props{}
-	if membership.Role == models.RoleOwner {
+	if membership.Role.Manages() {
 		maestro, err := maestros.Find(r, membership.WorkspaceID)
 		if err != nil {
 			return web.Fail(err)

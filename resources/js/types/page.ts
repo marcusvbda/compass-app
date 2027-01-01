@@ -1,16 +1,17 @@
 import type { Autonomy } from '@/features/onboarding/schemas';
+import type { WorkspaceRole } from '@/lib/role';
 
 /** A workspace the signed-in person belongs to. */
 export interface WorkspaceAccess {
     id: number;
     name: string;
-    role: string;
+    role: WorkspaceRole;
     /** Themes the signed-in application. */
     accentColor?: string | null;
     /** Behind the logo's initials. Null follows the accent color. */
     logoColor?: string | null;
     logoUrl?: string | null;
-    /** What the person does in the team. Sent for the one in use. */
+    /** What the person is called in the team. Sent for the one in use. */
     position?: string | null;
 }
 
@@ -23,7 +24,7 @@ export interface SharedProps {
     workspace: WorkspaceAccess | null;
     /** Every one they can enter, the one in use included. */
     workspaces: WorkspaceAccess[];
-    /** What the settings' places show of each choice. Sent to the owner, in the settings alone. */
+    /** What the settings' places show of each choice. Sent to who runs the workspace, in the settings alone. */
     summary?: { maestroName: string; autonomy: Autonomy; columns: number; people: number };
     canCreateWorkspace: boolean;
 }

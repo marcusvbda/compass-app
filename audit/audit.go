@@ -25,9 +25,12 @@ const (
 	WorkspaceCreated              = "workspace.created"
 	WorkspaceUpdated              = "workspace.updated"
 	InvitationCreated             = "invitation.created"
+	InvitationUpdated             = "invitation.updated"
 	InvitationRevoked             = "invitation.revoked"
 	InvitationAccepted            = "invitation.accepted"
 	MemberUpdated                 = "member.updated"
+	MemberPromoted                = "member.promoted"
+	MemberDemoted                 = "member.demoted"
 	MemberRemoved                 = "member.removed"
 	KanbanUpdated                 = "kanban.updated"
 )

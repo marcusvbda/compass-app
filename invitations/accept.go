@@ -207,7 +207,8 @@ func accept(ctx context.Context, acceptance Acceptance, viewer *models.User, ori
 
 		member := models.WorkspaceMember{
 			WorkspaceID: invitation.WorkspaceID, UserID: user.ID, Role: invitation.Role,
-			Position: &invitation.Position, Responsibilities: invitation.Responsibilities,
+			Position: optional(invitation.Position), Responsibilities: invitation.Responsibilities,
+			ParticipatesInOperation: true,
 		}
 		if err := model.Create(ctx, &member); err != nil {
 			return Accepted{}, fmt.Errorf("add member: %w", err)

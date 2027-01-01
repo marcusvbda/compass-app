@@ -1,5 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import { CircleCheck, CircleDashed, Clock, Mail, TriangleAlert } from 'lucide-react';
+import { CircleDashed, Clock, Mail, TriangleAlert } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
@@ -15,6 +15,7 @@ import { inviteEmailSchema, type Person, teamLimits } from '@/features/team/sche
 import { type Member, type Pending, type Team as TeamData, useTeam } from '@/features/team/useTeam';
 import { VisibilityField } from '@/features/team/VisibilityField';
 import { defaultAccent, useAccent } from '@/lib/accent';
+import type { WorkspaceRole } from '@/lib/role';
 import { useReloadOnSubscribe } from '@/lib/realtime';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
@@ -31,15 +32,16 @@ const badges = {
 type Asking =
     | { kind: 'new'; person: Person }
     | { kind: 'invitation'; person: Pending }
-    | { kind: 'member'; person: Member };
+    | { kind: 'member'; person: Person & { id: number } };
 
 interface TeamProps {
-    ownerEmail: string;
+    /** The address of who is looking. */
+    ownEmail: string;
     maestro: SavedMaestro;
     team: TeamData;
 }
 
-export default function Team({ ownerEmail, maestro, team }: TeamProps) {
+export default function Team({ ownEmail, maestro, team }: TeamProps) {
     const { workspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const { t } = useTranslation();
     const accent = workspace?.accentColor || defaultAccent;
@@ -54,10 +56,14 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
     const form = useRef<HTMLDivElement>(null);
 
     const { members, invitations } = team;
-    const used = members.length + invitations.length;
+    // The owner takes none of the places.
+    const used = members.filter((person) => person.role !== 'owner').length + invitations.length;
+    const isOwner = workspace?.role === 'owner';
+    /** Only the owner has a say over administrators, and nobody over the owner. */
+    const reaches = (role: WorkspaceRole) => role === 'operator' || (role === 'admin' && isOwner);
 
     const line = () => {
-        if (members.length > 0) {
+        if (members.length > 1) {
             return t('settings.team.say.team', { count: members.length });
         }
 
@@ -71,6 +77,12 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
         removeMember.reset();
         setAsking(next);
     };
+
+    /** Opens a member who is not the one looking, and whom they have a say over. */
+    const edit = ({ role, ...person }: Member) =>
+        role !== 'owner' && reaches(role) && person.email !== ownEmail
+            ? () => open({ kind: 'member', person: { ...person, role } })
+            : undefined;
 
     const mutation = asking?.kind === 'new' ? invite : asking?.kind === 'invitation' ? updateInvitation : updateMember;
 
@@ -131,13 +143,19 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                 <div ref={form}>
                     <InviteForm
                         email={email}
-                        ownEmail={ownerEmail}
+                        ownEmail={ownEmail}
                         taken={[...members, ...invitations].map((person) => person.email)}
                         full={used >= teamLimits.invitations}
                         onAddress={(address) =>
                             open({
                                 kind: 'new',
-                                person: { email: address, name: '', position: '', responsibilities: '' },
+                                person: {
+                                    email: address,
+                                    name: '',
+                                    role: 'operator',
+                                    position: '',
+                                    responsibilities: '',
+                                },
                             })
                         }
                     />
@@ -153,23 +171,21 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                     </p>
                 )}
 
-                {members.length > 0 && (
-                    <>
-                        <h2 className="mt-4 mb-2.5 text-[0.8125rem] font-medium text-muted">
-                            {t('settings.team.members')}
-                        </h2>
-                        <ul aria-label={t('settings.team.members')} className="grid gap-3.5">
-                            {members.map((person) => (
-                                <PersonCard
-                                    key={person.id}
-                                    person={person}
-                                    badge={{
-                                        label: t('settings.team.status.member'),
-                                        icon: <CircleCheck aria-hidden />,
-                                        tone: 'success',
-                                    }}
-                                    onEdit={() => open({ kind: 'member', person })}
-                                    remove={
+                <>
+                    <h2 className="mt-5 mb-2.5 text-[0.8125rem] font-medium text-muted">
+                        {t('settings.team.members')}
+                    </h2>
+                    <ul aria-label={t('settings.team.members')} className="grid gap-3.5">
+                        {members.map((person) => (
+                            <PersonCard
+                                key={person.id}
+                                person={person}
+                                note={person.email === ownEmail ? t('settings.team.you') : undefined}
+                                // What one does is changed with the rest of one's account.
+                                href={person.email === ownEmail ? '/settings/account' : undefined}
+                                onEdit={edit(person)}
+                                remove={
+                                    reaches(person.role) && (
                                         <ConfirmPopover
                                             trigger={
                                                 <RemoveBadge
@@ -189,12 +205,12 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                                             onOpen={forgetFailures}
                                             onConfirm={() => removeMember.mutateAsync(person).then(focusInvite)}
                                         />
-                                    }
-                                />
-                            ))}
-                        </ul>
-                    </>
-                )}
+                                    )
+                                }
+                            />
+                        ))}
+                    </ul>
+                </>
 
                 {invitations.length > 0 && (
                     <>
@@ -209,32 +225,40 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                                     <PersonCard
                                         key={person.id}
                                         person={person}
-                                        badge={{
+                                        status={{
                                             label: t(`settings.team.status.${person.status}`),
                                             icon: <Icon aria-hidden />,
                                             tone,
                                         }}
-                                        onEdit={() => open({ kind: 'invitation', person })}
+                                        onEdit={
+                                            reaches(person.role)
+                                                ? () => open({ kind: 'invitation', person })
+                                                : undefined
+                                        }
                                         remove={
-                                            <ConfirmPopover
-                                                trigger={
-                                                    <RemoveBadge
-                                                        aria-label={t('settings.team.revoke', { name: person.name })}
-                                                    />
-                                                }
-                                                title={t('settings.team.revokeDialog.title')}
-                                                description={t('settings.team.revokeDialog.description', {
-                                                    name: person.name,
-                                                    email: person.email,
-                                                })}
-                                                confirmLabel={t('settings.team.revokeDialog.confirm')}
-                                                cancelLabel={t('settings.team.revokeDialog.cancel')}
-                                                tone="danger"
-                                                pending={revoke.isPending && revoke.variables === person.id}
-                                                error={revoke.variables === person.id ? revoke.error : null}
-                                                onOpen={forgetFailures}
-                                                onConfirm={() => revoke.mutateAsync(person.id).then(focusInvite)}
-                                            />
+                                            reaches(person.role) && (
+                                                <ConfirmPopover
+                                                    trigger={
+                                                        <RemoveBadge
+                                                            aria-label={t('settings.team.revoke', {
+                                                                name: person.name,
+                                                            })}
+                                                        />
+                                                    }
+                                                    title={t('settings.team.revokeDialog.title')}
+                                                    description={t('settings.team.revokeDialog.description', {
+                                                        name: person.name,
+                                                        email: person.email,
+                                                    })}
+                                                    confirmLabel={t('settings.team.revokeDialog.confirm')}
+                                                    cancelLabel={t('settings.team.revokeDialog.cancel')}
+                                                    tone="danger"
+                                                    pending={revoke.isPending && revoke.variables === person.id}
+                                                    error={revoke.variables === person.id ? revoke.error : null}
+                                                    onOpen={forgetFailures}
+                                                    onConfirm={() => revoke.mutateAsync(person.id).then(focusInvite)}
+                                                />
+                                            )
                                         }
                                     />
                                 );
@@ -255,6 +279,7 @@ export default function Team({ ownerEmail, maestro, team }: TeamProps) {
                     person={asking.person}
                     editing={asking.kind !== 'new'}
                     nameLocked={asking.kind === 'member'}
+                    givesRoles={isOwner}
                     maestroName={maestro.name}
                     saving={mutation.isPending}
                     error={mutation.error}

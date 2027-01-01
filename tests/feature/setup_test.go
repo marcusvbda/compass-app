@@ -24,7 +24,9 @@ import (
 )
 
 func person(email string) map[string]any {
-	return map[string]any{"email": email, "name": "Bia Souza", "position": "Designer", "responsibilities": ""}
+	return map[string]any{
+		"email": email, "name": "Bia Souza", "role": "operator", "position": "Designer", "responsibilities": "",
+	}
 }
 
 // answers is what the wizard sends, with changes applied.
@@ -34,6 +36,7 @@ func answers(changes ...map[string]any) map[string]any {
 		"workspace_name": "Acme", "color": "#17b765", "about": "We make things.",
 		"maestro_name": "Tom", "shape": "ball", "eye_color": "#17b765", "tone": "light",
 		"eyes": nil, "drawing": nil, "skin_color": nil,
+		"responsibilities": "Closes the deals.", "participates_in_operation": true,
 		"autonomy": "high", "visibility": "all", "invitations": []any{person("bia@example.com")},
 	}
 	for _, change := range changes {
@@ -158,7 +161,7 @@ func TestARefusedAnswerSavesNothing(t *testing.T) {
 		"maestro_name":        {"maestro_name": ""},
 		"drawing":             {"shape": "own", "skin_color": "#ffffff"},
 		"invitations.0.position": {"invitations": []any{map[string]any{
-			"email": "bia@example.com", "name": "Bia", "position": "", "responsibilities": "",
+			"email": "bia@example.com", "name": "Bia", "role": "operator", "position": "", "responsibilities": "",
 		}}},
 	} {
 		client.NewBrowser().ActingAs(&owner).PostJSON("/onboarding", answers(change)).AssertInvalid(field)
@@ -427,14 +430,14 @@ func TestAnOwnerChangesWhatAPersonDoes(t *testing.T) {
 	pending := "/settings/team/invitations/" + strconv.FormatInt(invitation.ID, 10)
 	link := token(t, setup.emails, "bia@example.com")
 
-	client.PutJSON(pending, map[string]any{"name": "Bia S.", "position": "Lead", "responsibilities": "Design"}).
+	client.PutJSON(pending, map[string]any{"name": "Bia S.", "role": "operator", "position": "Lead", "responsibilities": "Design"}).
 		AssertNoContent()
 	client.Get("/settings/team").AssertProp("team.invitations.0.position", "Lead")
 
 	// Another owner reaches none of it.
 	outsider, _ := member(t, client, models.RoleOwner)
 	other := client.NewBrowser().ActingAs(&outsider)
-	other.PutJSON(pending, map[string]any{"name": "Xavier", "position": "X"}).AssertNotFound()
+	other.PutJSON(pending, map[string]any{"name": "Xavier", "role": "operator", "position": "X"}).AssertNotFound()
 	other.DeleteJSON(pending).AssertNotFound()
 
 	client.NewBrowser().PostJSON("/invitation-acceptances", map[string]any{
@@ -450,9 +453,9 @@ func TestAnOwnerChangesWhatAPersonDoes(t *testing.T) {
 
 	// What was accepted is no longer an invitation.
 	owner.DeleteJSON(pending).AssertNotFound()
-	owner.PutJSON(target, map[string]any{"position": "Head of design", "responsibilities": ""}).AssertNoContent()
-	owner.Get("/settings/team").AssertProp("team.members.0.position", "Head of design")
-	other.PutJSON(target, map[string]any{"position": "X"}).AssertNotFound()
+	owner.PutJSON(target, map[string]any{"role": "operator", "position": "Head of design", "responsibilities": ""}).AssertNoContent()
+	owner.Get("/settings/team").AssertProp("team.members.1.position", "Head of design")
+	other.PutJSON(target, map[string]any{"role": "operator", "position": "X"}).AssertNotFound()
 	client.AssertDatabaseHas("workspace_members", db.Values{"id": joined.ID, "position": "Head of design"})
 }
 

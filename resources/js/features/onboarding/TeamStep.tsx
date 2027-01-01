@@ -56,7 +56,7 @@ export function TeamStep({ id, values, onChange, email, errors, ownerEmail, maes
                     onAddress={(address) =>
                         setAsking({
                             editing: false,
-                            person: { email: address, name: '', position: '', responsibilities: '' },
+                            person: { email: address, name: '', role: 'operator', position: '', responsibilities: '' },
                         })
                     }
                 />
@@ -75,7 +75,7 @@ export function TeamStep({ id, values, onChange, email, errors, ownerEmail, maes
                             <PersonCard
                                 key={person.email}
                                 person={person}
-                                badge={{ label: t('onboarding.team.badge'), icon: <Mail aria-hidden /> }}
+                                status={{ label: t('onboarding.team.badge'), icon: <Mail aria-hidden /> }}
                                 onEdit={() => setAsking({ person, editing: true })}
                                 remove={
                                     <RemoveBadge
@@ -110,6 +110,7 @@ export function TeamStep({ id, values, onChange, email, errors, ownerEmail, maes
                 <PersonDialog
                     person={asking.person}
                     editing={asking.editing}
+                    givesRoles
                     maestroName={maestroName}
                     onSave={save}
                     onClose={() => setAsking(null)}

@@ -28,11 +28,15 @@ type form struct {
 	forms.Workspace
 	forms.Maestro
 	// Logo may be left out: the initials stand in for it.
-	Logo        *string         `json:"logo"`
-	CreationKey string          `json:"creation_key"`
-	Autonomy    string          `json:"autonomy"`
-	Visibility  string          `json:"visibility"`
-	Invitations []forms.Invitee `json:"invitations"`
+	Logo        *string `json:"logo"`
+	CreationKey string  `json:"creation_key"`
+	Autonomy    string  `json:"autonomy"`
+	Visibility  string  `json:"visibility"`
+	// What the owner does in the operation. Their position is not asked: it
+	// follows from the role.
+	Responsibilities        string          `json:"responsibilities"`
+	ParticipatesInOperation *bool           `json:"participates_in_operation"`
+	Invitations             []forms.Invitee `json:"invitations"`
 }
 
 // Rules implements the validation of every answer of the wizard.
@@ -42,6 +46,8 @@ func (f *form) Rules() validation.Rules {
 		rule.Field(&f.CreationKey, rule.Required, rule.UUID),
 		rule.Field(&f.Autonomy, forms.AutonomyRules()...),
 		rule.Field(&f.Visibility, rule.Required, rule.In("own", "all")),
+		forms.ResponsibilitiesField(&f.Responsibilities),
+		rule.Field(&f.ParticipatesInOperation, rule.Required),
 		rule.Field(&f.Invitations, rule.Max(invitations.MaxPeople)),
 	)
 
@@ -75,7 +81,12 @@ func Store(r *web.Request) *web.Response {
 
 	details := input.Workspace.Details()
 	details.TaskVisibility = models.TaskVisibility(input.Visibility)
-	answers := onboarding.Answers{Key: input.CreationKey, Workspace: details, Maestro: settings, Autonomy: input.Autonomy}
+	answers := onboarding.Answers{
+		Key: input.CreationKey, Workspace: details, Maestro: settings, Autonomy: input.Autonomy,
+		Duties: workspaces.Duties{
+			Responsibilities: input.Responsibilities, ParticipatesInOperation: *input.ParticipatesInOperation,
+		},
+	}
 	for _, invitee := range input.Invitations {
 		answers.People = append(answers.People, invitee.Person())
 	}

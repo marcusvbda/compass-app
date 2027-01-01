@@ -13,7 +13,8 @@ const forms = {
     account: (name: string) => profileSchema.safeParse({ name, avatar_color: null }),
     registration: (name: string) => registerSchema.safeParse({ name, email: 'a@example.com', ...passwords }),
     acceptance: (name: string) => joinSchema.safeParse({ name, ...passwords }),
-    invitation: (name: string) => personSchema.safeParse({ name, position: 'Lead', responsibilities: '' }),
+    invitation: (name: string) =>
+        personSchema.safeParse({ name, role: 'operator', position: 'Lead', responsibilities: '' }),
 };
 
 describe.each(Object.entries(forms))('the name of the %s', (_, parse) => {

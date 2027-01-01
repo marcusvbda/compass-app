@@ -14,6 +14,7 @@ import (
 
 	"app/invitations"
 	"app/maestros"
+	"app/models"
 	"app/workspaces"
 )
 
@@ -109,18 +110,34 @@ func AutonomyRules() []validation.Rule {
 	return []validation.Rule{rule.Required, rule.In("lowest", "low", "medium", "high", "highest")}
 }
 
-// Role is what a person does in the team.
-type Role struct {
+// TeamRole is what a person may do in the workspace, and what they do in its team.
+type TeamRole struct {
+	Role             string `json:"role"`
 	Position         string `json:"position"`
 	Responsibilities string `json:"responsibilities"`
 }
 
 // Fields returns the rules of the role's fields.
-func (f *Role) Fields() []validation.FieldRules {
+func (f *TeamRole) Fields() []validation.FieldRules {
 	return []validation.FieldRules{
-		rule.Field(&f.Position, rule.Required, rule.Max(80)),
-		rule.Field(&f.Responsibilities, rule.Max(2000)),
+		rule.Field(&f.Role, rule.Required, rule.In(string(models.RoleAdmin), string(models.RoleOperator))),
+		PositionField(&f.Position, models.Role(f.Role).Manages()),
+		ResponsibilitiesField(&f.Responsibilities),
 	}
+}
+
+// PositionField is the rule of what a person is called in the team. An
+// administrator's follows from the role, and nobody writes it.
+func PositionField(position *string, administrator bool) validation.FieldRules {
+	return rule.Field(position,
+		rule.When(administrator, rule.Prohibited),
+		rule.When(!administrator, rule.Required, rule.Max(80)),
+	)
+}
+
+// ResponsibilitiesField is the rule of what a person does day to day.
+func ResponsibilitiesField(responsibilities *string) validation.FieldRules {
+	return rule.Field(responsibilities, rule.Max(2000))
 }
 
 // NameField is the rule of a person's name, wherever one is written. The
@@ -148,14 +165,14 @@ var twoLetters = rule.Func(func(ctx context.Context, field validation.Field) err
 
 // Invitee is someone to invite.
 type Invitee struct {
-	Role
+	TeamRole
 	Email string `json:"email" transform:"lowercase"`
 	Name  string `json:"name"`
 }
 
 // Rules implements the validation of one person.
 func (f *Invitee) Rules() validation.Rules {
-	return validation.For(f, append(f.Role.Fields(),
+	return validation.For(f, append(f.TeamRole.Fields(),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(254)),
 		NameField(&f.Name),
 	)...)
@@ -164,6 +181,7 @@ func (f *Invitee) Rules() validation.Rules {
 // Person converts the validated input.
 func (f Invitee) Person() invitations.Person {
 	return invitations.Person{
-		Email: f.Email, Name: f.Name, Position: f.Position, Responsibilities: f.Responsibilities,
+		Email: f.Email, Name: f.Name, Role: models.Role(f.Role),
+		Position: f.Position, Responsibilities: f.Responsibilities,
 	}
 }

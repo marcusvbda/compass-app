@@ -12,6 +12,7 @@ import {
     signIn,
     sql,
     test,
+    toast,
     watch,
 } from './support';
 
@@ -73,7 +74,7 @@ test('works in several workspaces, and leaves one the moment they are removed @c
     await expect(page.getByText('Bia Souza saiu da equipe.')).toBeVisible();
     await expect(page.getByText('Ninguém além de você por enquanto.')).toBeVisible();
     // The sidebar counts who is left.
-    await expect(section(page, 'Equipe')).toHaveAccessibleName(/^Equipe\s*0$/);
+    await expect(section(page, 'Equipe')).toHaveAccessibleName(/^Equipe\s*1$/);
 
     // The open tab leaves by itself, for the workspace that is still theirs.
     await atHome(guest);
@@ -81,6 +82,52 @@ test('works in several workspaces, and leaves one the moment they are removed @c
     await heading(guest, 'Seu workspace');
     await expect(guest.getByRole('textbox', { name: 'Nome do workspace' })).toHaveValue(shop);
     await expect(switcher(guest)).toHaveCount(0);
+    await theirs.close();
+});
+
+test('an operator becomes an administrator, and leaves the operation', async ({ page, browser, problems }) => {
+    sql('delete from cache');
+    const studio = `Estudio admin ${Date.now()}`;
+    const ana = addAccount('Ana Dona', 'promotes');
+    const bia = addAccount('Bia Souza', 'promoted');
+    giveWorkspace(ana.email, studio);
+    addToTeam(bia.email, studio);
+
+    const theirs = await browser.newContext({ locale: 'pt-BR' });
+    const member = await theirs.newPage();
+    watch(member, problems);
+    await open(member, bia);
+    await heading(member, 'Sua conta');
+    await expect(member.getByText('Operador', { exact: true })).toBeVisible();
+    await expect(member.getByText('Designer', { exact: true })).toBeVisible();
+    await checkAccessibility(member);
+    const joined = member.waitForResponse((response) => response.url().endsWith('/broadcasting/auth') && response.ok());
+    await member.reload();
+    await joined;
+
+    await open(page, ana);
+    await section(page, 'Equipe').click();
+    await page.getByRole('button', { name: 'Editar Bia Souza' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar pessoa' });
+    await dialog.getByRole('radio', { name: 'Administrador' }).click();
+    await expect(dialog.getByRole('textbox', { name: 'Posição no time' })).toHaveValue('Administrador');
+    await checkAccessibility(page);
+    await dialog.getByRole('button', { name: 'Salvar' }).click();
+    await expect(toast(page, 'Alterações salvas.')).toBeVisible();
+
+    // Their open page has the rest of the settings at once.
+    await expect(section(member, 'Autonomia')).toBeVisible();
+    await member.getByRole('switch', { name: 'Participar da operação' }).click();
+    await member.getByRole('button', { name: 'Salvar função' }).click();
+    await expect(toast(member, 'Função salva.')).toBeVisible();
+    await checkAccessibility(member);
+    await section(member, 'Equipe').click();
+    await heading(member, 'Sua equipe');
+    // The owner is out of their reach.
+    await expect(member.getByRole('button', { name: /Ana Dona/ })).toHaveCount(0);
+
+    // The owner's open page says so too.
+    await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Só administra, sem receber tarefas.');
     await theirs.close();
 });
 
@@ -128,6 +175,8 @@ test('a guest creates a workspace of their own', async ({ page }) => {
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page.getByRole('slider', { name: 'Nível de autonomia' })).toBeVisible();
     await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('switch', { name: 'Participar da operação' })).toBeVisible();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('button', { name: 'Pular' }).click();
     await heading(page, 'Tudo pronto, maestro a postos.');
 
@@ -170,6 +219,10 @@ for (const size of [
         await page.keyboard.press('Escape');
         await expect(switcher(page)).toBeFocused();
         await page.goto('/settings/team');
+        await page.getByRole('button', { name: 'Editar Bia Souza' }).click();
+        await page.getByRole('radio', { name: 'Administrador' }).click();
+        await fits('role');
+        await page.getByRole('button', { name: 'Cancelar' }).click();
         await page.getByRole('button', { name: 'Remover Bia Souza da equipe' }).click();
         await fits('removal');
     });

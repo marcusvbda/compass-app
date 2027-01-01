@@ -1,6 +1,6 @@
 import * as z from 'zod/mini';
 import { savedDrawing } from '@/features/maestro/savedDrawing';
-import { characters, message, type Person, type Visibility } from '@/features/team/schemas';
+import { characters, message, type Person, responsibilities, type Visibility } from '@/features/team/schemas';
 
 // Equal to the server's: see the form structs in handlers/onboarding.
 export const limits = { workspaceNameMin: 2, workspaceNameMax: 120, about: 2000, maestroName: 40 };
@@ -62,6 +62,9 @@ export const maestroSchema = z
             message: message('validation.shape.own'),
         }),
     );
+
+/** What the owner does in the operation, which they say whether or not there is a team. */
+export const dutiesSchema = z.object({ responsibilities, participates_in_operation: z.boolean() });
 
 export type WorkspaceValues = z.input<typeof workspaceSchema>;
 export type MaestroValues = z.input<typeof maestroSchema>;

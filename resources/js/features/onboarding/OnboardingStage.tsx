@@ -8,12 +8,13 @@ import { useEyeDrag } from '@/features/onboarding/useEyeDrag';
 import { useSpokenLine } from '@/features/onboarding/useSpokenLine';
 
 /** What the panel is about, which decides how the maestro listens. */
-type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'team' | 'account';
+type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'you' | 'team' | 'account';
 
 const moods = {
     workspace: 'attentive',
     maestro: 'relaxed',
     autonomy: 'relaxed',
+    you: 'attentive',
     team: 'cheerful',
     account: 'attentive',
 } as const;

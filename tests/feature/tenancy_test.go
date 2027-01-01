@@ -51,7 +51,9 @@ func member(t *testing.T, client *laraveltest.Client, role models.Role, workspac
 // join adds user to workspace with role.
 func join(t *testing.T, client *laraveltest.Client, user models.User, role models.Role, workspace models.Workspace) {
 	t.Helper()
-	err := model.Create(client.Context(), &models.WorkspaceMember{WorkspaceID: workspace.ID, UserID: user.ID, Role: role})
+	err := model.Create(client.Context(), &models.WorkspaceMember{
+		WorkspaceID: workspace.ID, UserID: user.ID, Role: role, ParticipatesInOperation: true,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

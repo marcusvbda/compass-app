@@ -15,8 +15,10 @@ import (
 	"app/accounts"
 	"app/audit"
 	"app/handlers/forms"
+	"app/maestros"
 	"app/models"
 	"app/photos"
+	"app/workspaces"
 )
 
 type form struct {
@@ -39,12 +41,24 @@ func (f *form) Rules() validation.Rules {
 func Edit(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: lang.Get(r, "title.settings")})
 	user := models.CurrentUser(r)
+	membership := workspaces.Current(r.Context())
+	maestro, err := maestros.Find(r, membership.WorkspaceID)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Settings/Account", inertia.Props{
 		"account": map[string]any{
 			"name": user.Name, "email": user.Email,
 			"avatarColor": user.AvatarColor, "avatarUrl": user.AvatarURL(),
 		},
+		// What they do in this workspace, which settings/operation saves.
+		"operation": map[string]any{
+			"position": membership.Position, "responsibilities": membership.Responsibilities,
+			"participates": membership.ParticipatesInOperation,
+		},
+		// Who reads it.
+		"maestroName": maestro.Name,
 	})
 }
 

@@ -178,6 +178,8 @@ describe('The workspace logo', () => {
         await user.click(next());
         await screen.findByRole('slider', { name: 'Nível de autonomia' });
         await user.click(next());
+        await screen.findByRole('switch', { name: 'Participar da operação' });
+        await user.click(next());
         await user.click(await screen.findByRole('button', { name: 'Pular' }));
 
         await waitFor(() => expect(fetch).toHaveBeenCalled());

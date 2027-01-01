@@ -53,14 +53,7 @@ export function ProfileForm({ account }: { account: AccountData }) {
                 />
             </FormField>
             <FormField label={t('auth.fields.email')} hint={t('settings.account.emailHint')}>
-                <Input
-                    type="email"
-                    autoComplete="username"
-                    value={account.email}
-                    readOnly
-                    // Set apart from the fields that can be edited.
-                    className="border-dashed text-muted hover:border-control-border focus:border-control-border-hover focus:bg-field focus:shadow-none focus-visible:outline-2"
-                />
+                <Input type="email" autoComplete="username" value={account.email} locked />
             </FormField>
             <RequestError error={save.error} />
             <div className="mt-5 flex justify-end">

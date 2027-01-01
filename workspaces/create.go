@@ -70,9 +70,11 @@ func CreatedWith(ctx context.Context, userID int64, key string) (int64, error) {
 	return workspace.ID, nil
 }
 
-// Create makes a workspace and its owner membership together. The key, which
+// Create makes a workspace and its owner's place in it together. The key, which
 // may be empty, is what [CreatedWith] finds it by.
-func Create(ctx context.Context, ownerID int64, key string, details Details) (models.Workspace, error) {
+func Create(
+	ctx context.Context, ownerID int64, key string, details Details, duties Duties,
+) (models.Workspace, error) {
 	workspace := models.Workspace{
 		CreatedByUserID: &ownerID,
 		CreationKey:     optional(key),
@@ -98,7 +100,11 @@ func Create(ctx context.Context, ownerID int64, key string, details Details) (mo
 		if err := model.Create(ctx, &workspace); err != nil {
 			return fmt.Errorf("create workspace: %w", err)
 		}
-		member := models.WorkspaceMember{WorkspaceID: workspace.ID, UserID: ownerID, Role: models.RoleOwner}
+		member := models.WorkspaceMember{
+			WorkspaceID: workspace.ID, UserID: ownerID, Role: models.RoleOwner,
+			Responsibilities:        optional(duties.Responsibilities),
+			ParticipatesInOperation: duties.ParticipatesInOperation,
+		}
 		if err := model.Create(ctx, &member); err != nil {
 			return fmt.Errorf("add owner: %w", err)
 		}

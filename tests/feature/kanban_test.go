@@ -68,7 +68,7 @@ func TestAWorkspaceThatFailsToBeMadeKeepsNoColumns(t *testing.T) {
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		if _, err := workspaces.Create(ctx, user.ID, "", workspaces.Details{
 			Name: "Undone", AccentColor: "#000000", TaskVisibility: models.VisibilityOwn,
-		}); err != nil {
+		}, workspaces.Duties{}); err != nil {
 			return err
 		}
 

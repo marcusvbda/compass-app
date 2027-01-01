@@ -43,24 +43,39 @@ export const inviteEmailSchema = z.object({
     ),
 });
 
-/** What the maestro needs to know about someone to give them work. */
-const roleSchema = z.object({
-    position: required(teamLimits.position, 'validation.position.required', 'validation.position.max'),
-    responsibilities: z.string().check(
-        z.trim(),
-        z.refine(
-            (value) => characters(value) <= teamLimits.responsibilities,
-            message('validation.responsibilities.max'),
-        ),
-    ),
-});
+/** What someone does day to day, which the maestro reads to give them work. */
+export const responsibilities = z.string().check(
+    z.trim(),
+    z.refine((value) => characters(value) <= teamLimits.responsibilities, message('validation.responsibilities.max')),
+);
 
-export const personSchema = z.object({
-    name: required(teamLimits.inviteeName, 'validation.inviteeName.required', 'validation.inviteeName.max').check(
-        twoLetters,
-    ),
-    ...roleSchema.shape,
-});
+/** What an operator is called in the team. */
+export const position = required(teamLimits.position, 'validation.position.required', 'validation.position.max');
+
+/** The roles a person can be given. A workspace has one owner, who is never made here. */
+export const givenRoles = ['operator', 'admin'] as const;
+
+export const personSchema = z
+    .object({
+        name: required(teamLimits.inviteeName, 'validation.inviteeName.required', 'validation.inviteeName.max').check(
+            twoLetters,
+        ),
+        role: z.enum(givenRoles),
+        position: z.string().check(z.trim()),
+        responsibilities,
+    })
+    .check((context) => {
+        // An administrator's position follows from the role, so nothing is asked.
+        const result = context.value.role === 'operator' ? position.safeParse(context.value.position) : null;
+        for (const issue of result?.error?.issues ?? []) {
+            context.issues.push({
+                code: 'custom',
+                input: context.value.position,
+                path: ['position'],
+                message: issue.message,
+            });
+        }
+    });
 
 export type Person = z.output<typeof personSchema> & { email: string };
 export type Visibility = (typeof visibilities)[number];

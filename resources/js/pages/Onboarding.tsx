@@ -13,9 +13,17 @@ import { keepCreatedDrawing } from '@/features/onboarding/createdDrawing';
 import { drawing, initialEyes } from '@/features/maestro/eyePlacement';
 import { MaestroStepSkeleton } from '@/features/onboarding/MaestroStepSkeleton';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
-import { formErrors, maestroBody, maestroFields, workspaceBody, workspaceFields } from '@/features/onboarding/requests';
+import {
+    dutiesFields,
+    formErrors,
+    maestroBody,
+    maestroFields,
+    workspaceBody,
+    workspaceFields,
+} from '@/features/onboarding/requests';
 import {
     type Autonomy,
+    dutiesSchema,
     type MaestroValues,
     maestroSchema,
     type TeamValues,
@@ -34,6 +42,7 @@ import { inviteEmailSchema } from '@/features/team/schemas';
 import { defaultAccent, defaultEyeColor, useAccent } from '@/lib/accent';
 import { clearClientState } from '@/lib/clearClientState';
 import type { ApiError } from '@/lib/http';
+import { firstName } from '@/lib/personName';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import { visit } from '@/lib/visit';
@@ -42,12 +51,14 @@ import type { SharedProps } from '@/types/page';
 // Not part of the first load: each step after the first comes in a file of its own.
 const loadMaestroStep = () => import('@/features/onboarding/MaestroStep');
 const loadAutonomyStep = () => import('@/features/onboarding/AutonomyStep');
+const loadYouStep = () => import('@/features/onboarding/YouStep');
 const loadTeamStep = () => import('@/features/onboarding/TeamStep');
 const MaestroStep = lazy(() => loadMaestroStep().then((loaded) => ({ default: loaded.MaestroStep })));
 const AutonomyStep = lazy(() => loadAutonomyStep().then((loaded) => ({ default: loaded.AutonomyStep })));
+const YouStep = lazy(() => loadYouStep().then((loaded) => ({ default: loaded.YouStep })));
 const TeamStep = lazy(() => loadTeamStep().then((loaded) => ({ default: loaded.TeamStep })));
 
-const steps = ['workspace', 'maestro', 'autonomy', 'team'] as const;
+const steps = ['workspace', 'maestro', 'autonomy', 'you', 'team'] as const;
 
 /** What the maestro comments on in the first step: the last thing answered. */
 type Topic = 'name' | 'color' | 'about';
@@ -85,6 +96,7 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
             eyes: initialEyes,
         } as MaestroValues,
         autonomy: 'medium' as Autonomy,
+        duties: { responsibilities: '', participates_in_operation: true },
         team: { invitations: [], visibility: 'own' } as TeamValues,
         invite: { email: '' },
     }));
@@ -92,13 +104,14 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
     // Here, so that the image chosen outlives the step it was chosen on.
     const logo = useWorkspaceLogo(workspace.values, null, workspace.set);
     const maestro = useValidatedForm(maestroSchema, initial.maestro);
+    const duties = useValidatedForm(dutiesSchema, initial.duties);
     const invite = useValidatedForm(inviteEmailSchema, initial.invite);
     const [autonomy, setAutonomy] = useState(initial.autonomy);
     const [team, setTeam] = useState(initial.team);
     const [teamErrors, setTeamErrors] = useState<Partial<Record<string, string>>>({});
     const [topic, setTopic] = useState<Topic>('name');
     const dirty =
-        JSON.stringify([workspace.values, maestro.values, autonomy, team, invite.values]) !==
+        JSON.stringify([workspace.values, maestro.values, autonomy, duties.values, team, invite.values]) !==
         JSON.stringify(Object.values(initial));
     // Once sent, the answers stay as they are until the server says otherwise.
     const creating = create.status !== 'idle';
@@ -111,6 +124,7 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
     useEffect(() => {
         void loadMaestroStep();
         void loadAutonomyStep();
+        void loadYouStep();
         void loadTeamStep();
     }, []);
 
@@ -151,12 +165,23 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
         if (step === 'autonomy') {
             return t(`onboarding.autonomy.levels.${autonomy}.say`);
         }
+        if (step === 'you') {
+            if (!duties.values.participates_in_operation) {
+                return t('onboarding.you.say.off');
+            }
+
+            return t(duties.values.responsibilities.trim() ? 'onboarding.you.say.told' : 'onboarding.you.say.empty');
+        }
         if (step === 'team') {
             const last = team.invitations.at(-1);
+            if (!last) {
+                return t('onboarding.team.say.empty');
+            }
+            const person = firstName(last.name);
 
-            return last
-                ? t('onboarding.team.say.added', { person: last.name.split(/\s+/)[0], position: last.position })
-                : t('onboarding.team.say.empty');
+            return last.role === 'admin'
+                ? t('onboarding.team.say.addedAdministrator', { person })
+                : t('onboarding.team.say.added', { person, position: last.position });
         }
 
         return workspaceLine();
@@ -169,32 +194,38 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
         }
         const inWorkspace = formErrors(failure.fields, workspaceFields);
         const inMaestro = formErrors(failure.fields, maestroFields);
+        const inDuties = formErrors(failure.fields, dutiesFields);
         const onTeam = Object.keys(failure.fields).some((field) => field.split('.')[0] === 'invitations');
-        const shown = Object.keys({ ...inWorkspace, ...inMaestro }).length > 0 || onTeam || failure.fields.autonomy;
+        const shown =
+            Object.keys({ ...inWorkspace, ...inMaestro, ...inDuties }).length > 0 || onTeam || failure.fields.autonomy;
         // No step has the field: the failure stays on the screen instead of returning without a word.
         if (!shown) {
             return;
         }
         workspace.fail(inWorkspace);
         maestro.fail(inMaestro);
+        duties.fail(inDuties);
         setTeamErrors({ ...failure.fields, team: failure.fields.invitations });
         create.reset();
 
         if (Object.keys(inWorkspace).length > 0) {
-            wizard.back(0);
+            wizard.back(steps.indexOf('workspace'));
         } else if (Object.keys(inMaestro).length > 0) {
-            wizard.back(1);
+            wizard.back(steps.indexOf('maestro'));
         } else if (failure.fields.autonomy) {
-            wizard.back(2);
+            wizard.back(steps.indexOf('autonomy'));
+        } else if (Object.keys(inDuties).length > 0) {
+            wizard.back(steps.indexOf('you'));
         }
     };
 
     const send = (answers: TeamValues) => {
         const about = workspaceSchema.safeParse(workspace.values);
         const character = maestroSchema.safeParse(maestro.values);
+        const own = dutiesSchema.safeParse(duties.values);
         // Only reachable through the browser's "forward", after emptying a field.
-        if (!about.success || !character.success) {
-            wizard.back(about.success ? 1 : 0);
+        if (!about.success || !character.success || !own.success) {
+            wizard.back(steps.indexOf(!about.success ? 'workspace' : !character.success ? 'maestro' : 'you'));
 
             return;
         }
@@ -205,6 +236,7 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                 ...maestroBody(character.data),
                 creation_key: creationKey,
                 autonomy,
+                ...own.data,
                 visibility: answers.visibility,
                 invitations: answers.invitations,
             },
@@ -441,6 +473,16 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                                             }}
                                         />
                                     )}
+                                    {step === 'you' && (
+                                        <YouStep
+                                            id={formId}
+                                            values={duties.values}
+                                            errors={duties.errors}
+                                            maestroName={maestroName}
+                                            onChange={duties.set}
+                                            onSubmit={advance(duties)}
+                                        />
+                                    )}
                                     {step === 'team' && (
                                         <TeamStep
                                             id={formId}
@@ -488,6 +530,7 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                                     wizard.exit(() => {
                                         workspace.reset();
                                         maestro.reset();
+                                        duties.reset();
                                         invite.reset();
                                         setAutonomy(initial.autonomy);
                                         setTeam(initial.team);

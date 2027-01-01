@@ -11,13 +11,14 @@ import { findAlert, pendingFetch, sentBody, stubFetch } from '../../support/app'
 import { stubBrowser } from '../../support/dom';
 import { renderSettings } from '../../support/frame';
 import { listeners, reload, shared, signedIn, visit } from '../../support/inertia';
+import { inOperation } from '../../support/operation';
 
-const live = vi.hoisted(() => ({ channel: '' as string | null, event: '', receive: () => {} }));
+const live = vi.hoisted(() => ({ channel: '' as string | null, events: {} as Record<string, () => void> }));
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 vi.mock('@/lib/realtime', () => ({
     usePrivateEvent: (channel: string | null, event: string, receive: () => void) =>
-        Object.assign(live, { channel, event, receive }),
+        Object.assign(live, { channel, events: { ...live.events, [event]: receive } }),
     useReloadOnSubscribe: () => undefined,
 }));
 
@@ -55,7 +56,7 @@ async function openMenu(user: ReturnType<typeof userEvent.setup>) {
     await user.click(trigger());
 }
 
-const show = () => renderSettings(<Account account={signedIn} />);
+const show = () => renderSettings(<Account account={signedIn} {...inOperation} />);
 
 describe('WorkspaceSwitcher', () => {
     it('only says where the person is while there is nowhere to go', () => {
@@ -207,12 +208,20 @@ describe('useWorkspaceAccess', () => {
         client.setQueryData(['workspaces', '7'], 'secret');
         mount(client);
         expect(live.channel).toBe('workspaces.7.members.1');
-        expect(live.event).toBe('MembershipEnded');
 
-        act(() => live.receive());
+        act(() => live.events.MembershipEnded());
 
         await waitFor(() => expect(visit).toHaveBeenCalledWith('/', expect.anything()));
         expect(client.getQueryData(['workspaces', '7'])).toBeUndefined();
+    });
+
+    it('reads the page again as soon as the role is another', () => {
+        mount();
+
+        act(() => live.events.MembershipChanged());
+
+        expect(reload).toHaveBeenCalledWith();
+        expect(visit).not.toHaveBeenCalled();
     });
 
     it('listens to nothing without a workspace', () => {

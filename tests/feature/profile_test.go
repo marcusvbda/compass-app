@@ -117,10 +117,10 @@ func TestAPersonsNameTakesTwoLettersWhereverItIsWritten(t *testing.T) {
 		owner := client.NewBrowser().ActingAs(&setup.owner)
 		owner.PutJSON("/settings/account", profile(map[string]any{"name": name})).
 			AssertInvalidMessage("name", tooFewLetters)
-		owner.PutJSON(pending, map[string]any{"name": name, "position": "Lead"}).
+		owner.PutJSON(pending, map[string]any{"name": name, "role": "operator", "position": "Lead"}).
 			AssertInvalidMessage("name", tooFewLetters)
 		owner.PostJSON("/settings/team/invitations", map[string]any{
-			"email": "caio@example.com", "name": name, "position": "Lead",
+			"email": "caio@example.com", "name": name, "role": "operator", "position": "Lead",
 		}).AssertInvalidMessage("name", tooFewLetters)
 		client.NewBrowser().PostJSON("/invitation-acceptances", map[string]any{
 			"token": link, "name": name, "password": secret, "password_confirmation": secret,
@@ -133,7 +133,7 @@ func TestAPersonsNameTakesTwoLettersWhereverItIsWritten(t *testing.T) {
 	founder := account(t, client)
 	client.NewBrowser().ActingAs(&founder).PostJSON("/onboarding", answers(map[string]any{
 		"creation_key": anotherKey,
-		"invitations":  []any{map[string]any{"email": "eva@example.com", "name": "E1", "position": "Dev"}},
+		"invitations":  []any{map[string]any{"email": "eva@example.com", "name": "E1", "role": "operator", "position": "Dev"}},
 	})).AssertInvalidMessage("invitations.0.name", tooFewLetters)
 
 	// Two letters are enough, whatever their alphabet, accents, or neighbors.
@@ -405,7 +405,7 @@ func TestTheTeamShowsEachMembersAvatar(t *testing.T) {
 
 	asAna := client.ActingAs(&ana)
 	res := page(asAna, "/settings/team").AssertInertia("Settings/Team")
-	res.AssertProp("team.members.0.avatarColor", "#047857")
-	res.AssertProp("team.members.0.avatarUrl", *client.Find[models.User](bia.ID).AvatarURL())
+	res.AssertProp("team.members.1.avatarColor", "#047857")
+	res.AssertProp("team.members.1.avatarUrl", *client.Find[models.User](bia.ID).AvatarURL())
 	res.AssertDontSee("users/")
 }

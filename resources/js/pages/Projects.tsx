@@ -6,9 +6,10 @@ import { FirstProject } from '@/features/projects/FirstProject';
 import { AppLayout } from '@/layouts/app/AppLayout';
 import { defaultAccent } from '@/lib/accent';
 import { prepareToasts } from '@/lib/notify';
+import { manages } from '@/lib/role';
 import type { SharedProps } from '@/types/page';
 
-/** The projects of the workspace, of which there are none yet. `maestroName` is sent to the owner alone. */
+/** The projects of the workspace, of which there are none yet. `maestroName` is sent to who runs the workspace. */
 export default function Projects({ maestroName = '' }: { maestroName?: string }) {
     const { auth, workspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function Projects({ maestroName = '' }: { maestroName?: string })
     return (
         <>
             <Head title={t('nav.projects')} />
-            {workspace?.role === 'owner' ? (
+            {workspace && manages(workspace.role) ? (
                 // What was typed for one workspace does not follow the person to another.
                 <FirstProject key={workspace.id} maestroName={maestroName} accent={accent} />
             ) : (

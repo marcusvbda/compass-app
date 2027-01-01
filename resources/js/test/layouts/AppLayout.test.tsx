@@ -8,6 +8,7 @@ import { dismissToasts, findToast, pendingFetch, renderPage, stubFetch } from '.
 import { stubBrowser } from '../support/dom';
 import { renderSettings } from '../support/frame';
 import { listeners, shared, signedIn, visit } from '../support/inertia';
+import { inOperation } from '../support/operation';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
@@ -92,7 +93,7 @@ describe('the frame', () => {
 
     it('says that Rotinas is not there yet, and stays where it is', async () => {
         const user = userEvent.setup();
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
         const toggle = screen.getByRole('button', { name: 'Abrir as páginas' });
         await user.click(toggle);
 
@@ -105,20 +106,20 @@ describe('the frame', () => {
     });
 
     it('keeps the pages in order', () => {
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
         const items = within(screen.getByRole('navigation', { name: 'Páginas' })).getAllByRole('listitem');
 
         expect(items.map((item) => item.textContent)).toEqual(['Início', 'Projetos', 'Rotinas', 'Configurações']);
     });
 
     it('leads home from the logo', () => {
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
 
         expect(screen.getByRole('link', { name: 'Sample' })).toHaveAttribute('href', '/');
     });
 
     it('marks where the person is, and shows an owner what is chosen in each place', () => {
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
 
         expect(current(pages())).toEqual(['Configurações']);
         expect(sections().map((link) => link.textContent)).toEqual([
@@ -137,14 +138,14 @@ describe('the frame', () => {
     it('gives an operator only the account', () => {
         shared.workspace = { id: 7, name: 'Acme', role: 'operator' };
         shared.summary = undefined;
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
 
         expect(sections().map((link) => link.textContent)).toEqual(['Conta']);
     });
 
     it('opens the pages from a button on a phone, and closes them with Escape or a choice', async () => {
         const user = userEvent.setup();
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
         const toggle = screen.getByRole('button', { name: 'Abrir as páginas' });
 
         await user.click(toggle);
@@ -159,7 +160,7 @@ describe('the frame', () => {
 
     it("says who is signed in, and leads to their account, in the person's menu", async () => {
         const user = userEvent.setup();
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
 
         await openPersonMenu(user);
 
@@ -174,7 +175,7 @@ describe('the frame', () => {
     it('signs out from the menu, once', async () => {
         const request = pendingFetch();
         const user = userEvent.setup();
-        renderSettings(<Account account={signedIn} />);
+        renderSettings(<Account account={signedIn} {...inOperation} />);
 
         await openPersonMenu(user);
         await user.click(screen.getByRole('menuitem', { name: 'Sair' }));

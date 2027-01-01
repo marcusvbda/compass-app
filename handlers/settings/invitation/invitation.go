@@ -21,12 +21,12 @@ import (
 
 type update struct {
 	Name string `json:"name"`
-	forms.Role
+	forms.TeamRole
 }
 
 // Rules implements the validation of a change.
 func (f *update) Rules() validation.Rules {
-	return validation.For(f, append(f.Role.Fields(), forms.NameField(&f.Name))...)
+	return validation.For(f, append(f.TeamRole.Fields(), forms.NameField(&f.Name))...)
 }
 
 // Store invites one person.
@@ -36,9 +36,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	err = services.From(r).Invitations.Invite(r, workspaces.Current(r.Context()).WorkspaceID,
-		models.CurrentUser(r).ID, []invitations.Person{input.Person()}, audit.OriginOf(r))
+	err = services.From(r).Invitations.Invite(r, *workspaces.Current(r.Context()),
+		[]invitations.Person{input.Person()}, audit.OriginOf(r))
 	switch {
+	case errors.Is(err, workspaces.ErrForbidden):
+		return web.Abort(http.StatusForbidden)
 	case errors.Is(err, invitations.ErrFull):
 		return web.Invalid("email", lang.Get(r, "team.full", "max", strconv.Itoa(invitations.MaxPeople)))
 	case errors.Is(err, invitations.ErrOwnEmail):
@@ -63,11 +65,15 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	err = invitations.Update(r, workspaces.Current(r.Context()).WorkspaceID, int64(id), invitations.Person{
-		Name: input.Name, Position: input.Position, Responsibilities: input.Responsibilities,
-	})
+	err = invitations.Update(r, *workspaces.Current(r.Context()), int64(id), invitations.Person{
+		Name: input.Name, Role: models.Role(input.Role),
+		Position: input.Position, Responsibilities: input.Responsibilities,
+	}, audit.OriginOf(r))
 	if errors.Is(err, workspaces.ErrNotFound) {
 		return web.Abort(http.StatusNotFound)
+	}
+	if errors.Is(err, workspaces.ErrForbidden) {
+		return web.Abort(http.StatusForbidden)
 	}
 	if err != nil {
 		return web.Fail(err)
@@ -83,8 +89,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	}
 
-	err = invitations.Revoke(r, workspaces.Current(r.Context()).WorkspaceID, int64(id),
-		models.CurrentUser(r).ID, audit.OriginOf(r))
+	err = invitations.Revoke(r, *workspaces.Current(r.Context()), int64(id), audit.OriginOf(r))
 	if errors.Is(err, workspaces.ErrNotFound) {
 		return web.Abort(http.StatusNotFound)
 	}

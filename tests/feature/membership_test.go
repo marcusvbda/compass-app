@@ -258,5 +258,5 @@ func TestThePageSaysWhatThePersonDoesInTheWorkspaceInUse(t *testing.T) {
 	}
 
 	page(client.NewBrowser().ActingAs(&operator), "/settings/account").AssertProp("workspace.position", "Designer")
-	page(client.NewBrowser().ActingAs(&owner), "/settings/account").AssertProp("workspace.position", nil)
+	page(client.NewBrowser().ActingAs(&owner), "/settings/account").AssertProp("workspace.position", administrator)
 }
