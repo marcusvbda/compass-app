@@ -51,7 +51,7 @@ func TestThePolicyOnlyReportsWhileViteDevelops(t *testing.T) {
 
 func TestProductionRefusesAForgedHostAndAMissingCSRFToken(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{
-		"APP_ENV": "production", "APP_DEBUG": "false", "MAIL_MAILER": "resend",
+		"APP_ENV": "production", "APP_DEBUG": "false", "MAIL_MAILER": "resend", "AI_PROVIDER": "anthropic", "AI_TRANSCRIPTION_PROVIDER": "openai",
 	}))
 
 	client.Get("http://evil.example/no-such-page").AssertBadRequest()

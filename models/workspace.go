@@ -25,9 +25,11 @@ type Workspace struct {
 	// LogoColor is nil while the logo follows the accent color.
 	LogoColor *string `json:"logo_color"`
 	// LogoPath is where the logo is stored. Screens get [Workspace.LogoURL].
-	LogoPath        *string        `json:"-"`
-	TaskVisibility  TaskVisibility `json:"task_visibility" db:",default"`
-	CreatedByUserID *int64         `json:"-"`
+	LogoPath       *string        `json:"-"`
+	TaskVisibility TaskVisibility `json:"task_visibility" db:",default"`
+	// Timezone is the IANA name of where the workspace's days begin and end.
+	Timezone        string `json:"timezone" db:",default"`
+	CreatedByUserID *int64 `json:"-"`
 	// CreationKey names the onboarding that made it, so that repeating the request
 	// makes no other.
 	CreationKey *string   `json:"-"`

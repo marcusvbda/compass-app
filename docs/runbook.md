@@ -8,13 +8,14 @@ How to run the application outside a developer's machine. The deploy target is n
 | --- | --- | --- |
 | Web | `./app serve` | `/up` for liveness, `/ready` also checks the database |
 | Worker | `./app queue:work --queue=broadcasts,mail,default --sleep=1` | Restart it on every release. Without it no email leaves and no live update is sent |
+| Maestro's worker | `./app queue:work --queue=ai --sleep=1` | Answers people in conversation with the maestro. Give it 11 minutes to stop, so that a release does not cut an answer |
 | WebSocket | `./app reverb:start` | One process only. See [Live updates](#live-updates) |
 
 Build with `npm run build`, then `go build -o app .`. Ship the binary with the `public/` directory. Or run them all as [containers](#containers).
 
 ## Containers
 
-`compose.production.yaml` runs every process from one image: `migrate`, which finishes before the others start, `web`, `worker`, and `reverb`. The database is not in it: `DATABASE_URL` names one that is backed up.
+`compose.production.yaml` runs every process from one image: `migrate`, which finishes before the others start, `web`, `worker`, `worker-ai`, and `reverb`. The database is not in it: `DATABASE_URL` names one that is backed up.
 
 1. Write `.env.production` beside it, from the table in [Environment](#environment). Git ignores the file.
 2. Start:
@@ -34,7 +35,7 @@ docker compose -f compose.production.yaml --env-file .env.production up -d --bui
 2. Back up the database.
 3. Build.
 4. Run `./app migrate --force`. Migrations are forward-only and only add, so the previous build keeps working.
-5. Replace the web process, then the worker, then the WebSocket server. Browsers reconnect by themselves.
+5. Replace the web process, then the workers, then the WebSocket server. Browsers reconnect by themselves.
 6. Check `/ready`, sign in, and request a password link to an address you own.
 
 With containers, the command that starts them does steps 3 to 5.
@@ -57,6 +58,7 @@ Start from `.env.example`. In production these differ:
 | `MAIL_MAILER` | `resend` |
 | `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO` | Addresses on the verified domain |
 | `RESEND_API_KEY` | A sending-only key of this environment |
+| `AI_*`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | See [The maestro](#the-maestro) |
 | `BROADCAST_CONNECTION` | `reverb`, or `log` to run without live updates |
 | `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | Values of your own, long and random. The secret signs every subscription |
 | `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` | Where the application publishes. Without containers, `127.0.0.1`, `8080`, and `http` |
@@ -111,6 +113,38 @@ To check it, open a screen of the settings and look for a `101` answer to `wss:/
 If it stops being enough, take another service that speaks the Pusher protocol: set `REVERB_*` and `VITE_REVERB_*` to it, build, and stop `reverb`. No code changes.
 
 Without the server the application still works: the screen that follows a new workspace moves on by itself after ten seconds, and reloading a page shows the current state. Someone removed from a team is refused by the server at once either way; only their open screen waits for the next click.
+
+## The maestro
+
+[ADR 0007](adr/0007-maestro-foundation.md) says how it works. It needs two providers, because **Anthropic does not transcribe**:
+
+| Variable | Value |
+| --- | --- |
+| `AI_PROVIDER` | Who answers, such as `anthropic`. Unset, it is Laravel Cloud's gateway |
+| `ANTHROPIC_API_KEY` | The key of that provider, of this environment only |
+| `AI_TRANSCRIPTION_PROVIDER` | Who turns speech into text: `openai` by default |
+| `OPENAI_API_KEY` | The key of that provider |
+| `AI_UNDERSTAND_MODEL`, `AI_MEETING_MODEL`, `AI_PLAN_MODEL` | `cheapest`, `balanced`, `smartest`, or a model's name. The defaults are `cheapest`, `balanced`, and `balanced` |
+| `AI_UNDERSTAND_EFFORT`, `AI_MEETING_EFFORT`, `AI_PLAN_EFFORT` | `none`, `minimal`, `low`, `medium`, `high`, or `max`. The defaults are `none`, `low`, and `high` |
+| `AI_<WORK>_MAX_OUTPUT_TOKENS`, `_MAX_STEPS`, `_TIMEOUT_SECONDS` | The limits of one answer. The longest time is 300 seconds |
+| `AI_PERSON_PER_MINUTE`, `AI_WORKSPACE_PER_HOUR` | How many calls a person and a workspace may cause. 20 and 300 by default |
+| `AI_WORKSPACE_MONTHLY_USD` | What a workspace may cost in a month of UTC, in dollars. 20 by default, and `0` is no cap |
+| `AI_PRICES` | Prices missing from `aiusage/prices.json`, in the same format |
+
+A value that makes no sense stops the application, which names the variable. So does the provider `script` outside local and testing: it gives ready answers.
+
+What each workspace spent this month, with the calls of unknown cost apart:
+
+```sql
+select workspace_id, sum(cost_micros) / 1e6 as dollars, count(*) as calls,
+       count(*) filter (where cost_micros is null) as unknown_cost
+from ai_usage
+where created_at >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'
+group by workspace_id
+order by dollars desc nulls last;
+```
+
+Look for `ai call without a known cost` in the log: that model needs a price, and the monthly cap does not count it meanwhile. Prices change, so compare `aiusage/prices.json` with the provider's page when you change models.
 
 ## Workspaces and people
 

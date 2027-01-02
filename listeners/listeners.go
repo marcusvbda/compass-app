@@ -7,4 +7,8 @@ import laravel "go.laravel.com"
 // never runs.
 var All = []laravel.Listener{
 	laravel.Listen(logFailedEmail),
+	laravel.Listen(recordPrompt),
+	laravel.Listen(recordFailedPrompt),
+	laravel.Listen(recordTranscription),
+	laravel.Listen(recordFailedTranscription),
 }

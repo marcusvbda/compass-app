@@ -31,15 +31,6 @@
     --y: 13cqh;
 }
 
-.home-stage .maestro-stage-character {
-    opacity: 0;
-    transition: opacity 0.5s ease-out;
-}
-
-.home-stage .maestro-stage-character[data-ready] {
-    opacity: 1;
-}
-
 /* The rings are gone before they reach the words at their left and below. */
 .home-stage .maestro-stage-space {
     mask-image:
@@ -438,10 +429,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .home-stage .maestro-stage-character {
-        transition: none;
-    }
-
     .home-pending-actions:not([hidden]) {
         animation: none;
     }

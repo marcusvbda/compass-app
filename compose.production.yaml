@@ -31,6 +31,9 @@ services:
         <<: *app
         command: ['migrate', '--force']
         restart: 'no'
+        # It runs first and alone, so Docker fills the new volume once. The web process
+        # and the worker, created together, would both try, and one would fail.
+        volumes: ['storage:/srv/trakt/storage/app']
 
     web:
         <<: *app
@@ -53,6 +56,15 @@ services:
             migrate: { condition: service_completed_successfully }
         # It stores the drawings that the web process receives.
         volumes: ['storage:/srv/trakt/storage/app']
+
+    # A slow answer of the maestro must not hold back an email or a live update.
+    worker-ai:
+        <<: *app
+        command: ['queue:work', '--queue=ai', '--sleep=1']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
+        # Longer than the longest job, so that a release does not cut an answer.
+        stop_grace_period: 11m
 
     # A single process that keeps every connection in memory: never scale it.
     reverb:
