@@ -1,0 +1,461 @@
+/*
+ * The maestro asks at the left, and the person answers at the right. On a phone
+ * the answer is a sheet at the bottom, in reach of the thumb. Unlayered, like
+ * shell.css.
+ */
+.talk {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    min-height: 38.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.5rem;
+    background: linear-gradient(to bottom right, var(--color-panel-raised), var(--color-panel));
+    box-shadow: 0 1.5rem 3rem -0.75rem color-mix(in srgb, var(--color-shade) 55%, transparent);
+}
+
+.talk::before {
+    content: '';
+    position: absolute;
+    inset: -1px 14% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--art-highlight) 50%, transparent);
+}
+
+/* ---- the maestro ---- */
+.talk-maestro {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid var(--color-line);
+    border-radius: 1.5rem 0 0 1.5rem;
+}
+
+.talk-bubble {
+    position: relative;
+    z-index: 1;
+    margin: 2.5rem 2.75rem 0;
+    padding: 1.5rem 1.75rem 1.625rem;
+    border: 1px solid color-mix(in srgb, var(--color-brand) 62%, var(--color-control-border));
+    border-radius: 1.5rem 1.5rem 1.5rem 0.25rem;
+    background: color-mix(in srgb, var(--color-panel-raised) 94%, transparent);
+    box-shadow: 0 1rem 2.25rem color-mix(in srgb, var(--color-shade) 45%, transparent);
+    overflow-wrap: anywhere;
+}
+
+.talk-name {
+    color: var(--color-brand);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.talk-speech {
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+.talk-question {
+    margin-top: 0.375rem;
+    outline: none;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.8125rem;
+    font-weight: 450;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.talk-dots {
+    display: inline-flex;
+    gap: 0.3125rem;
+    margin-left: 0.375rem;
+}
+
+.talk-dots:first-child {
+    margin-left: 0;
+}
+
+.talk-dots i {
+    width: 0.3125rem;
+    height: 0.3125rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    animation: onboarding-dot 1s infinite;
+}
+
+.talk-dots i:nth-child(2) {
+    animation-delay: 0.14s;
+}
+
+.talk-dots i:nth-child(3) {
+    animation-delay: 0.28s;
+}
+
+.talk .talk-stage {
+    flex: 1;
+    min-height: 18rem;
+    margin: -1.5rem 0 0;
+    --w: min(46cqw, 74cqh);
+    --x: 45cqw;
+    --y: 17cqh;
+}
+
+.talk-stage .maestro-stage-space {
+    mask-image: linear-gradient(to bottom, transparent 3%, black 24%);
+}
+
+/* ---- the answer ---- */
+.talk-answer {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 3rem 3.875rem 2.5rem;
+}
+
+.talk-slot {
+    flex: 1;
+    min-width: 0;
+}
+
+.talk-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2rem;
+}
+
+.talk-link {
+    min-height: 2.75rem;
+    cursor: pointer;
+    color: var(--color-muted);
+    font-size: 1rem;
+    text-decoration: underline;
+    text-decoration-color: var(--color-control-border);
+    text-underline-offset: 0.3125rem;
+    transition: color 0.2s;
+}
+
+.talk-link:hover:enabled {
+    color: var(--color-light);
+}
+
+.talk-link:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.talk-submit {
+    margin-left: auto;
+}
+
+.talk-sent {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 1.75rem auto;
+    padding: 0.875rem 1.25rem;
+    border-radius: 1.25rem 1.25rem 0.25rem;
+    background: color-mix(in srgb, var(--color-light) 13%, var(--color-panel));
+    color: var(--color-text);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    animation: talk-arrive 0.3s ease-out;
+}
+
+.talk-sent svg {
+    display: inline;
+    width: 1rem;
+    height: 1rem;
+    margin: -0.1875rem 0.625rem 0 0;
+    color: var(--color-muted);
+}
+
+@keyframes talk-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+/* Where the next answer will be. */
+.talk-waiting {
+    display: grid;
+    gap: 0.875rem;
+}
+
+.talk-waiting i {
+    height: 5.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+    border-radius: 1.125rem;
+    background: color-mix(in srgb, var(--color-light) 2%, transparent);
+    animation: talk-wait 1.8s ease-in-out infinite;
+}
+
+.talk-waiting i:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.talk-waiting i:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes talk-wait {
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* ---- in the person's own words ---- */
+.talk-words-box {
+    position: relative;
+    height: 20rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 1.5rem;
+    background: var(--color-field);
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.talk-words-box:is(:focus-within, [data-listening]) {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 2rem color-mix(in srgb, var(--color-brand-strong) 20%, transparent);
+}
+
+.talk-words-box textarea {
+    width: 100%;
+    height: calc(100% - 4rem);
+    padding: 1.5rem 1.75rem 0;
+    outline: none;
+    resize: none;
+    background: none;
+    color: var(--color-text);
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+
+.talk-words-box textarea::placeholder {
+    color: var(--color-placeholder);
+}
+
+.talk-mic {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+}
+
+.talk-mic svg {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.talk-listening {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem 1.125rem 0.875rem 2rem;
+}
+
+.talk-listening > p {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+}
+
+.talk-recorder {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.talk-wave {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    min-width: 0;
+    height: 3rem;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 70%);
+}
+
+.talk-wave i {
+    flex: none;
+    width: 0.1875rem;
+    height: 100%;
+    border-radius: 0.125rem;
+    background: var(--color-brand);
+}
+
+.talk-clock {
+    color: var(--color-muted);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.talk-recorder .talk-stop {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--color-brand) 24%, transparent);
+}
+
+.talk-hint {
+    margin-top: 1.25rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+.talk-hint[data-failure] {
+    color: var(--color-danger);
+}
+
+/* ---- a tablet: one over the other ---- */
+@media (max-width: 1023px) {
+    .talk {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        min-height: 0;
+    }
+
+    .talk-maestro {
+        flex-direction: row;
+        min-height: 15rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--color-line);
+        border-radius: 1.5rem 1.5rem 0 0;
+    }
+
+    .talk-bubble {
+        flex: 1.6;
+        align-self: center;
+        margin: 2rem 0 2rem 2rem;
+    }
+
+    .talk .talk-stage {
+        min-height: 0;
+        margin: 0;
+        --w: min(84cqw, 70cqh);
+        --x: 50cqw;
+        --y: 18cqh;
+    }
+
+    .talk-answer {
+        padding: 2rem;
+    }
+}
+
+/* ---- a phone: the answer is a sheet ---- */
+@media (max-width: 767px) {
+    .talk {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .talk::before {
+        display: none;
+    }
+
+    .talk-maestro {
+        min-height: 11.5rem;
+        overflow: visible;
+        border: 0;
+    }
+
+    .talk-bubble {
+        flex: 1;
+        align-self: start;
+        margin: 0;
+        padding: 0.5rem 0 1.5rem 1.5rem;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .talk-name {
+        font-size: 0.875rem;
+    }
+
+    .talk-speech {
+        margin-top: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .talk-question {
+        font-size: 1.5625rem;
+        line-height: 1.22;
+    }
+
+    .talk .talk-stage {
+        flex: none;
+        align-self: end;
+        width: 8.5rem;
+        height: 7.5rem;
+        --w: 7.75rem;
+        --x: 50cqw;
+        --y: 4cqh;
+    }
+
+    .talk-stage :is(.maestro-stage-space, .maestro-stage-glow) {
+        display: none;
+    }
+
+    .talk-answer {
+        padding: 1.375rem 1.125rem 1.25rem;
+        border-top: 1px solid color-mix(in srgb, var(--color-brand) 55%, var(--color-line));
+        border-radius: 1.75rem 1.75rem 0 0;
+        background: linear-gradient(var(--color-panel-raised), var(--color-panel));
+    }
+
+    .talk-foot {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .talk-submit {
+        width: 100%;
+        min-height: 3.5rem;
+        margin: 0;
+        border-radius: 1rem;
+    }
+
+    .talk-link {
+        text-decoration: none;
+    }
+
+    .talk-words-box {
+        height: 14rem;
+    }
+
+    .talk-words-box textarea {
+        padding: 1.125rem 1.25rem 0;
+        font-size: 1.0625rem;
+    }
+
+    .talk-waiting i {
+        height: 4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .talk-dots i,
+    .talk-waiting i,
+    .talk-sent {
+        animation: none;
+    }
+}

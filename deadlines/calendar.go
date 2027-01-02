@@ -1,0 +1,86 @@
+// Package deadlines does the arithmetic of a plan: workdays, when each step
+// starts and ends, what cannot slip, and the first date that fits. It is pure:
+// it reads no clock, no database, and no model's answer.
+package deadlines
+
+import (
+	"time"
+
+	"go.laravel.com/date"
+)
+
+// Workday reports whether work is done on the day: not on a weekend, a Brazilian
+// national holiday, or the Monday and Tuesday of carnival.
+func Workday(day date.Date) bool {
+	if weekday := day.Weekday(); weekday == time.Saturday || weekday == time.Sunday {
+		return false
+	}
+
+	return !dayOff(day)
+}
+
+// The holidays of Brazil that fall on the same day every year.
+var fixedHolidays = map[[2]int]bool{
+	{1, 1}: true, {4, 21}: true, {5, 1}: true, {9, 7}: true, {10, 12}: true,
+	{11, 2}: true, {11, 15}: true, {11, 20}: true, {12, 25}: true,
+}
+
+func dayOff(day date.Date) bool {
+	if fixedHolidays[[2]int{int(day.Month), day.Day}] {
+		return true
+	}
+	// Carnival Monday and Tuesday, and Good Friday, follow Easter.
+	switch easter(day.Year).DaysUntil(day) {
+	case -48, -47, -2:
+		return true
+	default:
+		return false
+	}
+}
+
+// easter returns Easter Sunday by the anonymous Gregorian algorithm.
+func easter(year int) date.Date {
+	a, b, c := year%19, year/100, year%100
+	d, e, f := b/4, b%4, (b+8)/25
+	g := (b - f + 1) / 3
+	h := (19*a + b - d - g + 15) % 30
+	i, k := c/4, c%4
+	l := (32 + 2*e + 2*i - h - k) % 7
+	m := (a + 11*h + 22*l) / 451
+	sum := h + l - 7*m + 114
+
+	return date.Date{Year: year, Month: time.Month(sum / 31), Day: sum%31 + 1}
+}
+
+// NextWorkday returns the day itself when it is a workday, or the first one after.
+func NextWorkday(day date.Date) date.Date {
+	for !Workday(day) {
+		day = day.AddDays(1)
+	}
+
+	return day
+}
+
+// Workdays counts the workdays from one day to another, both included. It is 0
+// when the second comes first.
+func Workdays(from, to date.Date) int {
+	count := 0
+	for day := from; !day.After(to); day = day.AddDays(1) {
+		if Workday(day) {
+			count++
+		}
+	}
+
+	return count
+}
+
+// LastDay returns the day on which work of so many workdays ends, when it starts
+// on the day given or on the first workday after it.
+func LastDay(start date.Date, workdays int) date.Date {
+	day := NextWorkday(start)
+	for range workdays - 1 {
+		day = NextWorkday(day.AddDays(1))
+	}
+
+	return day
+}

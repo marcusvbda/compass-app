@@ -81,6 +81,18 @@ Define a small interface, next to its consumer, only at a boundary that needs a 
 - Retry only what is safe to repeat: a read, or a write with an idempotency key. Cap total time across attempts.
 - Slow work goes to a queue or workflow, not a normal request. Use a workflow for multi-step processes that wait or span a long time, and keep all I/O inside its steps.
 
+## AI
+
+The decisions and their limits are in [ADR 0007](../adr/0007-maestro-foundation.md).
+
+- Call a provider only through `aiwork.Runner`. A test fails on any other caller, because limits and the record of usage depend on it.
+- The agent of a use case lives in its domain: its layer of the prompt, its output type, and its check.
+- What people wrote goes in the message, inside `prompts.Data`. Never put it in the instructions.
+- Changing a layer's text takes a new version of it.
+- The model never does arithmetic with dates. Use `deadlines`.
+- Answers that take more than a few seconds run on the queue `ai`.
+- Test with `aitest` and `PreventStrayPrompts`. The end-to-end tests get their answers from `aiscript`.
+
 ## Transactional email
 
 The decision and its limits are in [ADR 0002](../adr/0002-resend-for-system-email.md).

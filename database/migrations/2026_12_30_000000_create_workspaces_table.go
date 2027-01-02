@@ -19,6 +19,8 @@ func createWorkspacesTable(ctx context.Context) error {
 		table.String("logo_path").Nullable()
 		table.Text("about").Nullable()
 		table.String("task_visibility").Length(8).Default("own")
+		// What "today" is for the workspace's deadlines. An IANA name.
+		table.String("timezone").Length(64).Default("America/Sao_Paulo")
 		table.TimestampsTZ()
 
 		table.Unique("created_by_user_id", "creation_key")

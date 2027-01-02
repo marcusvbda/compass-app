@@ -2,6 +2,7 @@
 package bootstrap
 
 import (
+	"errors"
 	"log/slog"
 	"time"
 
@@ -70,7 +71,7 @@ func Options() laravel.Options {
 			return observability.Redact(next), nil
 		},
 		Configure:    configure,
-		Register:     registerMail,
+		Register:     register,
 		Views:        resources.Views,
 		Translations: lang.Files,
 
@@ -86,6 +87,12 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
+}
+
+// register adds what needs the environment, and stops the application when a part
+// of it is set up unsafely.
+func register(app *laravel.Registrar) error {
+	return errors.Join(registerMail(app), registerAI(app))
 }
 
 // configure adjusts what the environment variables cannot express.

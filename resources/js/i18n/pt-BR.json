@@ -842,5 +842,29 @@
             "photoHint": "Enquanto isso, coloque sua foto. A equipe te acha mais rápido.",
             "completeProfile": "Completar perfil"
         }
+    },
+    "conversation": {
+        "thinking": "{{maestro}} está pensando.",
+        "sent": "Sua resposta:",
+        "goAhead": "Claro, fala do seu jeito.",
+        "otherAnswer": "Outra resposta",
+        "backToOptions": "Voltar às opções",
+        "answer": "Responder",
+        "placeholder": "Escreva do seu jeito",
+        "retry": "Tentar de novo"
+    },
+    "dictation": {
+        "listening": "Estou ouvindo",
+        "transcribing": "Passando para texto",
+        "stop": "Parar de gravar",
+        "hint": "Quando você parar, o que disse vira texto aqui. Nada é enviado antes de você conferir.",
+        "failure": {
+            "denied": "O navegador bloqueou o microfone. Libere nas permissões do site e tente de novo.",
+            "no-microphone": "Nenhum microfone encontrado. Conecte um ou escreva sua resposta.",
+            "silent": "Não ouvi nada. Fale mais perto do microfone e tente de novo.",
+            "too-many": "Muitas gravações seguidas. Aguarde um minuto e tente de novo.",
+            "over-budget": "O workspace chegou ao limite de uso da IA neste mês. Escreva sua resposta.",
+            "failed": "Não consegui passar sua fala para texto. Tente de novo ou escreva."
+        }
     }
 }

@@ -189,6 +189,16 @@
     width: 100%;
 }
 
+/* One whose pictures come after the page appears whole. */
+.maestro-stage-character[data-arrives] {
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+}
+
+.maestro-stage-character[data-arrives][data-ready] {
+    opacity: 1;
+}
+
 /* The eyes of a chosen drawing can be dragged, while the rest of the stage lets the pointer through. */
 .maestro-stage-character[data-adjustable] {
     cursor: grab;
@@ -200,7 +210,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .maestro-stage-orbits {
+    .maestro-stage-orbits,
+    .maestro-stage-character[data-arrives] {
         transition: none;
     }
 }

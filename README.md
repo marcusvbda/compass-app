@@ -26,7 +26,7 @@ Without a local PostgreSQL, `docker compose up -d --wait` starts one on port 543
 
 The application answers at http://localhost:8000. `laravel migrate` offers to create the database named in `DATABASE_URL`.
 
-With `MAIL_MAILER=log`, emails are written to the application log and none is sent. Email is delivered by the queue: `npm run dev` runs a worker, and one started by hand needs `queue:work --queue=broadcasts,mail,default`.
+With `MAIL_MAILER=log`, emails are written to the application log and none is sent. Email is delivered by the queue: `npm run dev` runs a worker, and one started by hand needs `queue:work --queue=broadcasts,mail,default`. The maestro has a worker of its own, `queue:work --queue=ai`.
 
 Live updates travel over WebSocket. Set the `REVERB_APP_*` values in `.env` (any values will do locally), and `npm run dev` also starts the server, `laravel reverb:start`, on port 8080. With `BROADCAST_CONNECTION=log` the application works without it, only without live updates.
 
@@ -62,7 +62,7 @@ npm run test:e2e
 
 ## Running it elsewhere
 
-See the [runbook](docs/runbook.md). `compose.production.yaml` runs the web server, the worker, and the WebSocket server.
+See the [runbook](docs/runbook.md). `compose.production.yaml` runs the web server, the workers, and the WebSocket server.
 
 ## Standards
 

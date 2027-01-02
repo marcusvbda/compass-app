@@ -9,8 +9,8 @@ import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
 import { firstName } from '@/lib/personName';
 import { useUnfinished } from '@/lib/useUnfinished';
 
-const HomeMaestro = lazy(() =>
-    import('@/features/home/HomeMaestro').then((loaded) => ({ default: loaded.HomeMaestro })),
+const StandingMaestro = lazy(() =>
+    import('@/features/maestro/StandingMaestro').then((loaded) => ({ default: loaded.StandingMaestro })),
 );
 
 /** Up to here a number is written as a word. */
@@ -55,7 +55,7 @@ export function HomeScreen({ role, person, maestro, accent, briefing, now }: Hom
             {/* Its place is kept while it is on its way. */}
             <div aria-hidden className="maestro-stage home-stage">
                 <Suspense>
-                    <HomeMaestro maestro={maestro} accent={accent} />
+                    <StandingMaestro maestro={maestro} accent={accent} />
                 </Suspense>
             </div>
             <div className="home-talk">

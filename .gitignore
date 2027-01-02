@@ -21,6 +21,7 @@
 *.log
 /storage/framework/air
 /storage/framework/air-queue
+/storage/framework/air-ai
 /storage/framework/e2e-app
 .env.backup
 /.idea

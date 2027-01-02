@@ -44,6 +44,9 @@ export const serverEnv = {
     VITE_REVERB_HOST: 'localhost',
     VITE_REVERB_PORT: reverbPort,
     VITE_REVERB_SCHEME: 'http',
+    // Answers by script: no journey reaches a provider.
+    AI_PROVIDER: 'script',
+    AI_TRANSCRIPTION_PROVIDER: 'script',
     INERTIA_SSR: 'false',
     MAIL_MAILER: 'log',
     MAIL_FROM_ADDRESS: 'hello@e2e.test',
