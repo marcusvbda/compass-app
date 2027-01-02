@@ -50,29 +50,40 @@ func TestTheUsageOfTheMonthIsShownAgainstItsCap(t *testing.T) {
 	page().AssertOK().AssertInertia("Settings/Usage").
 		AssertProp("usage.state", "within").
 		AssertProp("usage.start", "2027-01-01").AssertProp("usage.renews", "2027-02-01").
-		AssertProp("usage.spent", 8*dollar).AssertProp("usage.cap", 20*dollar).AssertProp("usage.left", 12*dollar).
-		AssertProp("usage.percent", 40).AssertProp("usage.unpriced", 1).
+		AssertProp("usage.percent", 40).
 		AssertProp("summary.usagePercent", 40)
 
 	spend(t, client, workspace.ID, ana.ID, new(8*dollar), monday)
 	page().AssertProp("usage.state", "near").AssertProp("usage.percent", 80)
 	spend(t, client, workspace.ID, ana.ID, new(6*dollar), monday)
-	page().AssertProp("usage.state", "reached").
-		AssertProp("usage.spent", 22*dollar).AssertProp("usage.left", 0).AssertProp("usage.percent", 100)
+	page().AssertProp("usage.state", "reached").AssertProp("usage.percent", 100)
 
 	// The next month, in UTC, starts from nothing.
 	client.TravelTo(time.Date(2027, time.February, 1, 0, 0, 0, 0, time.UTC))
-	page().AssertProp("usage.state", "within").AssertProp("usage.spent", 0).
+	page().AssertProp("usage.state", "within").AssertProp("usage.percent", 0).
 		AssertProp("usage.start", "2027-02-01")
 }
 
-func TestAWorkspaceWithoutACapSeesWhatItUsed(t *testing.T) {
+// What the AI costs is ours: the page's data is open to whoever reads it in the
+// browser, so an amount must not be there even when the screen does not show it.
+func TestTheUsageNeverTellsWhatItCosts(t *testing.T) {
+	client := tests.New(t, capped("20"))
+	client.TravelTo(monday)
+	ana, workspace := member(t, client, models.RoleOwner)
+	spend(t, client, workspace.ID, ana.ID, new(8*dollar), monday)
+
+	client.ActingAs(&ana).Get("/settings/usage").AssertOK().AssertProp("usage", map[string]any{
+		"state": "within", "start": "2027-01-01", "renews": "2027-02-01", "percent": 40,
+	})
+}
+
+func TestAWorkspaceWithoutACapHasNoShareOfIt(t *testing.T) {
 	client := tests.New(t, capped("0"))
 	ana, workspace := member(t, client, models.RoleOwner)
 	spend(t, client, workspace.ID, ana.ID, new(3*dollar), date.Now(client.Context()))
 
 	client.ActingAs(&ana).Get("/settings/usage").AssertOK().
-		AssertProp("usage.state", "uncapped").AssertProp("usage.spent", 3*dollar).
+		AssertProp("usage.state", "uncapped").AssertProp("usage.percent", 0).
 		AssertProp("summary.usagePercent", nil)
 }
 

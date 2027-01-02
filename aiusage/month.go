@@ -32,9 +32,6 @@ type Month struct {
 	Spent int64
 	// Cap is 0 when there is none.
 	Cap int64
-	// Unpriced counts the calls that used something at a cost nobody knows. They
-	// are not in Spent, and the cap does not see them.
-	Unpriced int64
 }
 
 // Month returns what the workspace used. The cap and the screen read this alone,
@@ -42,18 +39,13 @@ type Month struct {
 func (l *Ledger) Month(ctx context.Context, workspaceID int64) (Month, error) {
 	now := date.Now(ctx).UTC()
 	month := Month{Start: time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC), Cap: l.cap}
-	sum, err := db.SelectOne[struct {
-		Spent    int64
-		Unpriced int64
-	}](ctx, `select coalesce(sum(cost_micros), 0)::bigint as spent,
-			count(*) filter (
-				where cost_micros is null and (input_tokens > 0 or output_tokens > 0 or audio_ms > 0)
-			) as unpriced
-		from ai_usage where workspace_id = ? and created_at >= ?`, workspaceID, month.Start)
+	sum, err := db.SelectOne[struct{ Spent int64 }](ctx,
+		`select coalesce(sum(cost_micros), 0)::bigint as spent from ai_usage where workspace_id = ? and created_at >= ?`,
+		workspaceID, month.Start)
 	if err != nil {
 		return Month{}, fmt.Errorf("sum the workspace's ai cost: %w", err)
 	}
-	month.Spent, month.Unpriced = sum.Spent, sum.Unpriced
+	month.Spent = sum.Spent
 
 	return month, nil
 }
@@ -81,9 +73,6 @@ func (m Month) Percent() int64 {
 
 	return min(100, m.Spent*100/m.Cap)
 }
-
-// Left is what may still be used. It is 0 once the cap is reached or passed.
-func (m Month) Left() int64 { return max(0, m.Cap-m.Spent) }
 
 // Renews is the day the next month begins.
 func (m Month) Renews() time.Time { return m.Start.AddDate(0, 1, 0) }

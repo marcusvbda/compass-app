@@ -16,16 +16,13 @@ import (
 	"app/workspaces"
 )
 
-// month is in millionths of a dollar, and its days are in UTC, as the cap's.
+// month has no amount of money: what the AI costs is ours, and whatever is here
+// can be read in the browser. Its days are in UTC, as the cap's.
 type month struct {
-	State    aiusage.State `json:"state"`
-	Start    string        `json:"start"`
-	Renews   string        `json:"renews"`
-	Spent    int64         `json:"spent"`
-	Cap      int64         `json:"cap"`
-	Left     int64         `json:"left"`
-	Percent  int64         `json:"percent"`
-	Unpriced int64         `json:"unpriced"`
+	State   aiusage.State `json:"state"`
+	Start   string        `json:"start"`
+	Renews  string        `json:"renews"`
+	Percent int64         `json:"percent"`
 }
 
 // Show shows the month.
@@ -46,7 +43,7 @@ func Show(r *web.Request) *web.Response {
 		"maestro": maestros.ProfileOf(maestro),
 		"usage": month{
 			State: used.State(), Start: used.Start.Format(time.DateOnly), Renews: used.Renews().Format(time.DateOnly),
-			Spent: used.Spent, Cap: used.Cap, Left: used.Left(), Percent: used.Percent(), Unpriced: used.Unpriced,
+			Percent: used.Percent(),
 		},
 	})
 }
