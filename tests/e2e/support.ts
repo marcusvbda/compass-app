@@ -1,11 +1,41 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { type Browser, expect, type Page, test as base } from '@playwright/test';
 import { baseURL, databaseURL, logFile, owner } from './environment';
 
+/**
+ * The first screens that WebKit draws take it some ten seconds more than the same ones later, on the
+ * machines of the CI. That start belongs to the browser and to no journey: inside the time of the one
+ * that happens to come first, it made that one fail whenever the machine was slow.
+ */
+async function warmUp(browser: Browser) {
+    const account = addAccount('Ana Dona', 'warm-up');
+    giveWorkspace(account.email, `Partida ${Date.now()}`);
+    const context = await browser.newContext({ baseURL, locale: 'pt-BR' });
+    const page = await context.newPage();
+    watch(page, []);
+    await page.goto('/login');
+    await signIn(page, account);
+    await openSettings(page);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await context.close();
+    // The journeys count their own attempts.
+    sql('delete from cache');
+}
+
 /** A test that also fails on a script error or a breach of the security policy. */
-export const test = base.extend<{ problems: string[] }>({
+export const test = base.extend<{ problems: string[] }, { warm: void }>({
+    warm: [
+        async ({ browser, browserName }, use) => {
+            if (browserName === 'webkit') {
+                await warmUp(browser);
+            }
+            await use();
+        },
+        // A time of its own, apart from the test's.
+        { scope: 'worker', auto: true, timeout: 90_000 },
+    ],
     problems: [
         async ({ page }, use) => {
             const problems: string[] = [];
