@@ -28,7 +28,8 @@ func (Headers) Handle(r *web.Request, next web.Next) *web.Response {
 		header = "Content-Security-Policy-Report-Only"
 	}
 	res.Header.Set(header, policy(nonce))
-	res.Header.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+	// The microphone is for dictation, and only for our own pages.
+	res.Header.Set("Permissions-Policy", "camera=(), microphone=(self), geolocation=(), payment=(), usb=()")
 	referrer := "strict-origin-when-cross-origin"
 	// These addresses carry a secret that must not travel to another page.
 	if carriesSecret(r.URL.Path) {

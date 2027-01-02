@@ -1,0 +1,1906 @@
+/*
+ * The meeting: a bar with the subjects, the conversation, and the plan that takes
+ * shape below. On a phone the plan is a strip at the bottom that opens. Unlayered,
+ * like shell.css. The conversation itself is in conversation.css.
+ */
+.meeting {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background:
+        radial-gradient(
+            ellipse 34rem 9rem at 62% 0,
+            color-mix(in srgb, var(--color-brand-strong) 26%, transparent),
+            transparent
+        ),
+        var(--color-ink);
+}
+
+/* ---- the bar ---- */
+.meeting-bar {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    height: 4.625rem;
+    padding: 0 calc(var(--gutter) + 4.375rem);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-brand) 40%, var(--color-line));
+}
+
+.meeting-bar-start {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.meeting-bar-start p {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--color-line);
+    color: var(--color-light);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.meeting-bar nav {
+    /* More subjects than the bar has room for scroll inside it. Reversed, it starts at the last one. */
+    display: flex;
+    flex-direction: row-reverse;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, var(--color-ink) 1.5rem);
+}
+
+.meeting-bar ol {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-left: 1.5rem;
+}
+
+.meeting-bar li {
+    display: flex;
+    align-items: center;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+}
+
+.meeting-bar li + li::before {
+    content: '';
+    width: 1rem;
+    height: 1px;
+    margin: 0 0.5rem;
+    background: color-mix(in srgb, var(--color-brand) 60%, transparent);
+}
+
+.meeting-bar li > * {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border-radius: 2rem;
+}
+
+.meeting-bar li button {
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.meeting-bar li button:hover:enabled {
+    color: var(--color-light);
+}
+
+.meeting-bar li button:disabled {
+    cursor: default;
+}
+
+.meeting-bar li svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: var(--color-brand);
+}
+
+.meeting-bar li[data-state='current'] > span::before {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    box-shadow: 0 0 0.75rem var(--color-brand-strong);
+}
+
+.meeting-bar li[aria-current] {
+    color: var(--color-light);
+}
+
+/* While another subject is being changed, the one the meeting was at waits. */
+.meeting-bar li[data-state='current']:not([aria-current]) > span::before {
+    border: 1px solid var(--color-brand);
+    background: none;
+    box-shadow: none;
+}
+
+.meeting-bar li[data-state='changing'] button {
+    min-height: 2.25rem;
+    margin: 0.25rem 0;
+    padding: 0 1rem;
+    border: 1px solid var(--color-brand);
+    background: color-mix(in srgb, var(--color-brand-strong) 22%, var(--color-ink));
+    color: var(--color-light);
+}
+
+.meeting-leave {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    min-height: 2.75rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+
+.meeting-leave:hover {
+    color: var(--color-light);
+}
+
+.meeting-leave svg {
+    display: none;
+}
+
+.meeting-offline {
+    padding: 0.625rem 1.5rem;
+    background: color-mix(in srgb, var(--color-danger) 12%, var(--color-ink));
+    color: var(--color-danger);
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+.meeting-main {
+    display: grid;
+    flex: 1 0 auto;
+    padding: 1.625rem calc(var(--gutter) + 4.375rem) 0;
+}
+
+.meeting-control {
+    animation: talk-arrive 0.3s ease-out;
+}
+
+/* ---- the closing: one wide button, and the other way under it ---- */
+.talk[data-closing] .talk-foot {
+    flex-direction: column-reverse;
+    align-items: center;
+}
+
+.talk[data-closing] .talk-submit {
+    width: 100%;
+    min-height: 4.25rem;
+    margin: 0;
+    font-size: 1.25rem;
+    box-shadow: 0 0 3rem color-mix(in srgb, var(--color-brand-strong) 50%, transparent);
+}
+
+/* ---- a whole number ---- */
+.amount {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.amount-step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    border: 1px solid var(--color-control-border);
+    border-radius: 50%;
+    color: var(--color-light);
+    transition:
+        border-color 0.2s,
+        opacity 0.2s;
+}
+
+.amount-step:hover:enabled {
+    border-color: var(--color-control-border-hover);
+}
+
+.amount-step:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.amount-step svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.amount-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.5rem;
+    cursor: text;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.amount-box input {
+    min-width: 1ch;
+    box-sizing: content-box;
+    padding: 0 0.125rem;
+    border-radius: 0.25rem;
+    outline: none;
+    background: none;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.3;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--color-brand);
+}
+
+.amount-box input:focus-visible {
+    outline: 2px solid var(--color-brand);
+}
+
+.amount[data-size='md'] {
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.amount[data-size='md'] .amount-step {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+.amount[data-size='md'] .amount-box input {
+    font-size: 4.5rem;
+    line-height: 1.1;
+}
+
+.amount[data-size='lg'] {
+    justify-content: center;
+    gap: 1.875rem;
+}
+
+.amount[data-size='lg'] .amount-step {
+    width: 3.75rem;
+    height: 3.75rem;
+}
+
+.amount[data-size='lg'] .amount-box {
+    gap: 1rem;
+    min-width: 22rem;
+    padding: 0.875rem 1.5rem;
+    border: 1px solid var(--color-brand);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--color-brand-strong) 4%, var(--color-field));
+    box-shadow: 0 0 2.5rem color-mix(in srgb, var(--color-brand-strong) 18%, transparent);
+    font-size: 1.375rem;
+}
+
+.amount[data-size='lg'] .amount-box:focus-within {
+    box-shadow:
+        0 0 0 1px var(--color-brand),
+        0 0 2.5rem color-mix(in srgb, var(--color-brand-strong) 30%, transparent);
+}
+
+.amount[data-size='lg'] .amount-box input {
+    outline: none;
+    font-size: 6.5rem;
+    line-height: 1.1;
+}
+
+.number {
+    padding-top: 3rem;
+}
+
+.number p {
+    margin-top: 1.25rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+/* ---- the person's own sentence ---- */
+.goal {
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.goal mark {
+    border-bottom: 2px solid var(--color-brand);
+    background: none;
+    color: var(--color-light);
+}
+
+.goal-rewritten {
+    margin-bottom: 1.25rem;
+}
+
+.goal-rewritten > p:first-child {
+    color: var(--color-muted);
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+.goal-rewritten mark[data-unclear] {
+    border-bottom: 2px dashed var(--color-control-border-hover);
+    background: none;
+    color: inherit;
+}
+
+.goal-rewritten .goal {
+    min-height: 3.4em;
+    color: var(--color-light);
+    line-height: 1.55;
+}
+
+/* ---- a few ways to go ---- */
+.choices {
+    display: grid;
+    gap: 0.8125rem;
+}
+
+.choice {
+    border: 1px solid var(--color-line);
+    border-radius: 1.125rem;
+    background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+    transition:
+        border-color 0.2s,
+        background-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.choice:hover {
+    border-color: var(--color-control-border);
+}
+
+.choice[data-chosen] {
+    border-color: var(--color-brand);
+    background: linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--color-brand-strong) 17%, transparent),
+        color-mix(in srgb, var(--color-brand-strong) 4%, transparent)
+    );
+    box-shadow: 0 0 2rem color-mix(in srgb, var(--color-brand-strong) 14%, transparent);
+}
+
+.choice-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    border-radius: inherit;
+    text-align: left;
+}
+
+.choice-item:disabled {
+    cursor: default;
+}
+
+.choice-words {
+    display: grid;
+    flex: 1;
+    gap: 0.25rem;
+    min-width: 0;
+    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.choice-words b {
+    color: var(--color-light);
+    font-size: 1.25rem;
+    font-weight: 450;
+}
+
+.choice-words svg {
+    display: inline;
+    width: 1rem;
+    height: 1rem;
+    margin: -0.125rem 0.5rem 0 0;
+    color: var(--color-brand);
+}
+
+.choice-check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+}
+
+.choice-check svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.choice-check[data-empty] {
+    border: 1px solid var(--color-control-border);
+    background: none;
+}
+
+.choice-extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin: 0 1.5rem;
+    padding: 0.875rem 0 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-brand) 40%, var(--color-line));
+    color: var(--color-light);
+}
+
+.choice-extra .talk-link {
+    font-size: 0.875rem;
+}
+
+.measure {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+}
+
+.measure label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.measure input {
+    height: 2.875rem;
+    min-width: 4rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 0.75rem;
+    outline: none;
+    background: var(--color-field);
+    color: var(--color-light);
+    font-size: 1.5rem;
+    text-align: center;
+    caret-color: var(--color-brand);
+}
+
+.measure input:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 1px var(--color-brand);
+}
+
+.measure > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--color-brand);
+}
+
+/* ---- a person ---- */
+.choice-person {
+    padding: 1rem 1.25rem;
+}
+
+.choice-person .choice-words {
+    gap: 0.125rem;
+    font-size: 0.9375rem;
+}
+
+.choice-person .choice-words b {
+    font-size: 1.0625rem;
+    font-weight: 500;
+}
+
+.choice-person b {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.625rem;
+}
+
+.choice-person small {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.choice-load {
+    flex: none;
+    width: 11rem;
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+/* ---- an amount in two ---- */
+.split {
+    display: grid;
+    gap: 1.125rem;
+}
+
+.split-halves,
+.split-alternatives,
+.yes-no {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.split-half {
+    padding: 1.5rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 1.25rem;
+}
+
+.split-half p {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+}
+
+.split-half p::before {
+    content: '';
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+}
+
+.split-half[data-side='right'] p::before {
+    background: color-mix(in srgb, var(--color-brand) 28%, var(--color-light));
+}
+
+.split-alternatives .ui-button {
+    min-height: 3.5rem;
+    border-color: var(--color-line);
+    background: none;
+}
+
+.yes-no {
+    padding-top: 2rem;
+}
+
+.yes-no .ui-button {
+    min-height: 6rem;
+    border-radius: 1.25rem;
+    font-size: 1.375rem;
+}
+
+/* ---- a day ---- */
+.calendar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 3rem;
+}
+
+.calendar-head {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.calendar-head h2 {
+    flex: 1;
+    color: var(--color-light);
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+.calendar-head svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.calendar table {
+    width: 100%;
+    table-layout: fixed;
+    text-align: center;
+    border-spacing: 0.25rem;
+    border-collapse: separate;
+    margin: 0 -0.25rem;
+}
+
+.calendar th {
+    height: 2.25rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.calendar td {
+    height: 2.875rem;
+    padding: 0;
+}
+
+.calendar-past {
+    color: var(--color-control-border);
+}
+
+.calendar td button {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 2.75rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    color: var(--color-muted);
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.2s;
+}
+
+.calendar td button[data-state='off'] {
+    cursor: default;
+    color: var(--color-control-border);
+}
+
+.calendar td button[data-state='no']:hover {
+    border-color: var(--color-line);
+}
+
+.calendar td button[data-state='cut'],
+.calendar-legend li[data-state='cut']::before {
+    border: 1px dashed var(--color-control-border-hover);
+    color: var(--color-light);
+}
+
+.calendar td button[data-state='fits'] {
+    background: color-mix(in srgb, var(--color-brand-strong) 20%, transparent);
+    color: var(--color-light);
+}
+
+.calendar td button[data-state='fits']:hover {
+    border-color: var(--color-brand);
+}
+
+.calendar td button[data-chosen] {
+    border: 1px solid var(--color-brand);
+    background: var(--color-brand);
+    box-shadow: 0 0 1.25rem color-mix(in srgb, var(--color-brand-strong) 50%, transparent);
+    color: var(--color-on-brand);
+    font-weight: 600;
+}
+
+.calendar td small {
+    position: absolute;
+    inset: auto 0 0.1875rem;
+    font-size: 0.625rem;
+    line-height: 1;
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.calendar-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.calendar-legend li::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.1875rem;
+    background: var(--color-line);
+}
+
+.calendar-legend li[data-state='cut']::before {
+    background: none;
+}
+
+.calendar-legend li[data-state='fits']::before {
+    background: var(--color-brand);
+}
+
+.calendar-day {
+    padding-top: 2.75rem;
+}
+
+.calendar-day h3 {
+    margin-bottom: 1rem;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.3;
+}
+
+.calendar-day p {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.calendar-day p b {
+    color: var(--color-brand);
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.calendar-estimate {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-muted);
+    line-height: 1.5;
+}
+
+/* ---- a day that does not fit ---- */
+.shortage-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    color: var(--color-muted);
+}
+
+/* A link inside a sentence does not open its line, and is as easy to touch. */
+:is(.calendar-estimate, .shortage-note) .talk-link {
+    position: relative;
+    min-height: 0;
+    font-size: inherit;
+}
+
+:is(.calendar-estimate, .shortage-note) .talk-link::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem 0;
+}
+
+.shortage b {
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.shortage-head [data-missing],
+.shortage-head [data-missing] b,
+.shortage .way-count b {
+    color: var(--color-brand);
+}
+
+.queue {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.queue ol {
+    display: flex;
+    gap: 0.1875rem;
+}
+
+.queue li {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+}
+
+.queue-days {
+    display: grid;
+    place-items: center;
+    height: 3.5rem;
+    /* The number stands on the side of the day where most of the stage is. */
+    padding-right: calc((1 - var(--inside)) * 100%);
+    border-radius: 0.625rem;
+    /* Up to the day it is full, and after it hatched. */
+    background:
+        linear-gradient(90deg, var(--color-brand) calc(var(--inside) * 100%), transparent 0),
+        repeating-linear-gradient(
+            -45deg,
+            color-mix(in srgb, var(--color-brand) 34%, transparent) 0 0.25rem,
+            transparent 0 0.625rem
+        ),
+        color-mix(in srgb, var(--color-brand-strong) 14%, var(--color-ink));
+    color: var(--color-on-brand);
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.queue-days[data-late] {
+    padding: 0 0 0 calc(var(--inside) * 100%);
+    color: var(--color-light);
+}
+
+.queue-name {
+    display: block;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The day that was asked for. */
+.queue > i {
+    position: absolute;
+    top: -0.5rem;
+    left: calc(var(--deadline) * 100%);
+    width: 2px;
+    height: 4.25rem;
+    background: var(--color-light);
+}
+
+.queue > i::before {
+    content: '';
+    position: absolute;
+    top: -0.375rem;
+    left: -0.3125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-light);
+    box-shadow: 0 0 1rem var(--color-brand);
+}
+
+.shortage-note {
+    color: var(--color-muted);
+    line-height: 1.55;
+}
+
+.ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.way {
+    display: flex;
+    flex-direction: column;
+    padding: 1.375rem 1.5rem 1.5rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.way h2 {
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.3;
+}
+
+.way p {
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+}
+
+.way .way-count {
+    margin: auto 0 1rem;
+    padding-top: 0.75rem;
+    color: var(--color-text);
+}
+
+.way .way-count b {
+    font-size: 1.1875rem;
+    font-weight: 500;
+}
+
+/* ---- the closing ---- */
+.summary li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.summary span:first-child {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+.summary b {
+    color: var(--color-light);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.summary svg,
+.plan-sheet-facts .ui-button svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* ---- what a change does ---- */
+.revision {
+    display: grid;
+    gap: 1.75rem;
+}
+
+.revision h2 {
+    margin-bottom: 0.75rem;
+    color: var(--color-muted);
+    font-size: 1rem;
+}
+
+.revision-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.625rem;
+}
+
+.revision-options button {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    width: 100%;
+    height: 100%;
+    min-height: 5.75rem;
+    padding: 1.125rem;
+    cursor: pointer;
+    border: 1px solid var(--color-line);
+    border-radius: 1.125rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.revision-options button[data-previous] {
+    border: 1px dashed var(--color-control-border-hover);
+}
+
+.revision-options button[aria-pressed='true'] {
+    border-color: var(--color-brand);
+    background: color-mix(in srgb, var(--color-brand-strong) 12%, transparent);
+}
+
+.revision-options b {
+    color: var(--color-light);
+    font-size: 1.0625rem;
+    font-weight: 450;
+}
+
+.revision-options .choice-check {
+    position: absolute;
+    right: 0.875rem;
+    bottom: 0.875rem;
+}
+
+.revision-change {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-brand);
+    border-radius: 1.125rem;
+    background: color-mix(in srgb, var(--color-brand-strong) 8%, transparent);
+    overflow-wrap: anywhere;
+}
+
+.revision-change dt,
+.revision-later dt {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.revision-change dd {
+    color: var(--color-light);
+    font-size: 1.125rem;
+}
+
+.revision s {
+    color: var(--color-muted);
+}
+
+.revision-later > div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    overflow-wrap: anywhere;
+}
+
+.revision-later > div + div {
+    border-top: 1px solid var(--color-line);
+}
+
+.revision-later b,
+.revision-later s {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 450;
+}
+
+.revision-later b {
+    color: var(--color-light);
+}
+
+.revision-later b[data-current] {
+    color: var(--color-brand);
+}
+
+.revision-later span {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.revision-slack {
+    color: var(--color-brand);
+}
+
+/* ---- the durations ---- */
+.stages li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.stages p span {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.stages .amount {
+    gap: 0.75rem;
+}
+
+.stages .amount-box {
+    min-width: 7rem;
+}
+
+.stages .amount-box input {
+    font-size: 1.5rem;
+}
+
+/* ---- the plan so far ---- */
+.plan-strip {
+    position: relative;
+    flex: none;
+    padding: 1.25rem calc(var(--gutter) + 4.375rem) 2rem;
+}
+
+/* Light falls on the labels too, which have a background to cut the line behind them. */
+.plan-strip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+        ellipse 18rem 5rem at calc(100% - var(--gutter) - 9rem) 62%,
+        color-mix(in srgb, var(--color-brand-strong) 30%, transparent),
+        transparent
+    );
+}
+
+.plan-facts {
+    display: flex;
+    gap: 1rem;
+}
+
+.plan-facts h2 {
+    flex: none;
+    padding-left: 0.5rem;
+    color: var(--color-light);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 2rem;
+}
+
+.plan-facts ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+}
+
+.plan-facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0 0.875rem;
+    border-radius: 1rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+.plan-facts li svg,
+.plan-sheet-facts > li > svg {
+    flex: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: var(--color-brand);
+}
+
+.plan-facts li[data-new] {
+    background: color-mix(in srgb, var(--color-brand-strong) 20%, var(--color-ink));
+    box-shadow: 0 0 1rem color-mix(in srgb, var(--color-brand-strong) 22%, transparent);
+    color: var(--color-light);
+    animation: talk-arrive 0.4s ease-out;
+}
+
+.plan-facts li[data-state='open'] {
+    color: var(--color-text);
+}
+
+.plan-facts li[data-state='open'] svg {
+    color: var(--color-muted);
+}
+
+.plan-facts small {
+    color: var(--color-muted);
+    font-size: inherit;
+}
+
+/* ---- the line, wide ---- */
+.line {
+    position: relative;
+    height: 8rem;
+    margin: 1rem 4.5rem 0 0.5rem;
+}
+
+.line > svg {
+    position: absolute;
+    inset: 0 auto auto 0;
+    overflow: visible;
+    fill: none;
+}
+
+.line-ahead path {
+    stroke: var(--color-control-border);
+    stroke-width: 2;
+    stroke-dasharray: 2 7;
+}
+
+.line-done path {
+    stroke: var(--color-brand);
+    stroke-width: 2.5;
+}
+
+/* Grown from the left, which the browser does without a new layout. */
+.line-lit {
+    transform: scaleX(max(0.05, var(--lit)));
+    transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.line-moved {
+    stroke: color-mix(in srgb, var(--color-brand) 45%, var(--color-light));
+    stroke-width: 1.5;
+}
+
+.line li {
+    --offset: 0px;
+    position: absolute;
+    top: 44px;
+    left: calc(var(--at) * 100%);
+    translate: 0 var(--offset);
+    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+/* The mark: a state the project goes through. */
+.line li::before {
+    content: '';
+    position: absolute;
+    top: -0.375rem;
+    left: -0.375rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    rotate: 45deg;
+    border: 2px solid var(--color-control-border-hover);
+    background: var(--color-ink);
+}
+
+.line li[data-settled]::before {
+    border-color: var(--color-brand);
+}
+
+.line li[data-settled] {
+    color: var(--color-light);
+}
+
+.line li > span {
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.line li > span[data-side='below'] {
+    top: 1.25rem;
+}
+
+.line li > span[data-side='above'] {
+    bottom: 1rem;
+}
+
+.line li > span[data-side='hidden'] {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.line li > span:is([data-side='after'], [data-side='before']) {
+    top: -0.7rem;
+    left: 1rem;
+    padding-right: 0.5rem;
+    translate: none;
+    background: var(--color-ink);
+    font-size: 0.9375rem;
+}
+
+.line li > span[data-side='before'] {
+    right: 1rem;
+    left: auto;
+    padding: 0 0 0 0.5rem;
+}
+
+.line-branch b {
+    margin-right: 0.5rem;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-brand);
+    border-radius: 0.625rem;
+    color: var(--color-light);
+    font-size: 0.875rem;
+    font-weight: 450;
+}
+
+.line small {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.line li[data-late] small,
+.line .line-spare {
+    color: var(--color-brand);
+}
+
+.line .line-spare::before {
+    display: none;
+}
+
+.line .line-before::before {
+    border: 1px dashed var(--color-control-border-hover);
+}
+
+.line .line-today::before,
+.line .line-end::before {
+    top: -0.4375rem;
+    left: -0.4375rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    rotate: none;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-brand) 30%, var(--color-light));
+    box-shadow: 0 0 0.875rem var(--color-brand);
+}
+
+.line .line-today > span {
+    left: -0.5rem;
+    translate: none;
+}
+
+.line .line-end {
+    color: var(--color-light);
+}
+
+.line .line-end::before {
+    top: -0.625rem;
+    left: -0.625rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: color-mix(in srgb, var(--color-light) 45%, var(--color-brand));
+    filter: blur(0.25rem);
+}
+
+.line .line-end[data-firm] {
+    font-weight: 600;
+}
+
+.line .line-end[data-firm]::before {
+    background: var(--color-light);
+    filter: none;
+}
+
+.line .line-end small {
+    font-weight: 400;
+}
+
+/* ---- the plan on a phone ---- */
+.plan-tab {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    gap: 0.625rem;
+    padding: 1rem 1.375rem max(1rem, env(safe-area-inset-bottom));
+    cursor: pointer;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-ink);
+    font-size: 0.875rem;
+    text-align: left;
+}
+
+.plan-tab-words,
+.plan-tab-words > span,
+.plan-tab-ends {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem;
+    color: var(--color-muted);
+}
+
+.plan-tab-words b {
+    color: var(--color-light);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.plan-tab svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.plan-tab-line {
+    position: relative;
+    height: 0.75rem;
+    margin: 0 0.5rem 0 0;
+}
+
+.plan-tab-line::before,
+.plan-tab-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    border-top: 2px dotted var(--color-control-border);
+}
+
+.plan-tab-line::after {
+    border-top: 2px solid var(--color-brand);
+    transform: scaleX(max(0.08, var(--lit)));
+    transform-origin: left;
+}
+
+.plan-tab-line i {
+    position: absolute;
+    top: 0.1875rem;
+    z-index: 1;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: -0.25rem;
+    rotate: 45deg;
+    border: 1.5px solid var(--color-control-border-hover);
+    background: var(--color-ink);
+}
+
+.plan-tab-line i[data-settled] {
+    border-color: var(--color-brand);
+}
+
+.plan-tab-line i[data-end] {
+    top: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-light) 45%, var(--color-brand));
+    box-shadow: 0 0 1rem var(--color-brand);
+}
+
+.plan-tab-line i[data-end][data-firm] {
+    background: var(--color-light);
+}
+
+.plan-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.375rem max(1.5rem, env(safe-area-inset-bottom));
+    outline: none;
+    background: linear-gradient(var(--color-panel-raised), var(--color-ink));
+}
+
+.plan-sheet[data-state='open'] {
+    animation: plan-open 0.3s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@keyframes plan-open {
+    from {
+        transform: translateY(40%);
+        opacity: 0;
+    }
+}
+
+.plan-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+}
+
+.plan-sheet-head svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.plan-sheet-facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.25rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 1.0625rem;
+}
+
+.plan-sheet-facts li > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.plan-sheet-facts small {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.plan-sheet-line {
+    flex: 1;
+    margin: 2rem 0;
+}
+
+.plan-sheet-line li {
+    position: relative;
+    min-height: 4.5rem;
+    padding-left: 2.75rem;
+    color: var(--color-light);
+}
+
+.plan-sheet-line li::before {
+    content: '';
+    position: absolute;
+    top: 0.3125rem;
+    left: 0.25rem;
+    z-index: 1;
+    width: 0.875rem;
+    height: 0.875rem;
+    rotate: 45deg;
+    border: 2px solid var(--color-control-border-hover);
+    background: var(--color-ink);
+}
+
+/* From this mark to the next. */
+.plan-sheet-line li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    bottom: -0.75rem;
+    left: 0.625rem;
+    border-left: 2px dotted var(--color-control-border);
+}
+
+.plan-sheet-line li[data-settled]::before {
+    border-color: var(--color-brand);
+}
+
+.plan-sheet-line li[data-settled]:has(+ [data-settled])::after {
+    border-left: 2px solid var(--color-brand);
+}
+
+.plan-sheet-line li:is([data-today], [data-end])::before {
+    rotate: none;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-brand) 30%, var(--color-light));
+    box-shadow: 0 0 1rem var(--color-brand);
+}
+
+.plan-sheet-line li[data-end]::before {
+    top: 0.1875rem;
+    left: 0.0625rem;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.plan-sheet-line li[data-end][data-firm]::before {
+    background: var(--color-light);
+}
+
+.plan-sheet-line b {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 450;
+}
+
+.plan-sheet-line li[data-end] b {
+    font-size: 1.375rem;
+}
+
+.plan-sheet-line small {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+/* ---- narrower computers ---- */
+@media (max-width: 1365px) {
+    .meeting-bar,
+    .meeting-main,
+    .plan-strip {
+        padding-inline: 2rem;
+    }
+
+    .calendar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .calendar-day {
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 1023px) {
+    .meeting-bar {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .meeting-bar nav {
+        justify-self: center;
+        max-width: 100%;
+    }
+
+    .meeting-bar-start p {
+        display: none;
+    }
+}
+
+/* ---- a phone ---- */
+@media (max-width: 767px) {
+    .meeting {
+        background:
+            radial-gradient(
+                ellipse 18rem 16rem at 88% 6rem,
+                color-mix(in srgb, var(--color-brand-strong) 34%, transparent),
+                transparent
+            ),
+            var(--color-ink);
+    }
+
+    .meeting-bar {
+        grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+        gap: 0.5rem;
+        height: 3.5rem;
+        padding: 0 0.75rem;
+        border: 0;
+    }
+
+    .meeting-bar-start {
+        display: none;
+    }
+
+    .meeting-leave {
+        grid-area: 1 / 1;
+        justify-content: center;
+        justify-self: stretch;
+    }
+
+    .meeting-leave svg {
+        display: block;
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+
+    .meeting-leave span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .meeting-bar nav {
+        grid-area: 1 / 2;
+    }
+
+    /* Dots, which the plan below has the words of. */
+    .meeting-bar li {
+        font-size: 0;
+    }
+
+    .meeting-bar li + li::before,
+    .meeting-bar li svg {
+        display: none;
+    }
+
+    .meeting-bar li > *,
+    .meeting-bar li[data-state='changing'] button {
+        min-width: 1.25rem;
+        min-height: 2.75rem;
+        margin: 0;
+        padding: 0 0.3125rem;
+        border: 0;
+        background: none;
+    }
+
+    .meeting-bar li > *::before,
+    .meeting-bar li[data-state='current'] > span::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 0.25rem;
+        background: color-mix(in srgb, var(--color-brand) 60%, var(--color-ink));
+        box-shadow: none;
+    }
+
+    .meeting-bar li[aria-current] > :is(button, span)::before {
+        width: 1.625rem;
+        background: var(--color-brand);
+    }
+
+    .meeting-main {
+        padding: 0;
+    }
+
+    .talk {
+        grid-template-rows: auto 1fr;
+    }
+
+    /* It stands on the edge of the answer, which would catch its shadow. */
+    .talk .maestro-shadow {
+        display: none;
+    }
+
+    .talk[data-closing] .talk-submit {
+        min-height: 3.5rem;
+        font-size: 1rem;
+    }
+
+    .goal {
+        font-size: 1.1875rem;
+        line-height: 1.6;
+    }
+
+    .number {
+        padding-top: 1.5rem;
+    }
+
+    .amount[data-size='lg'] {
+        gap: 0.75rem;
+    }
+
+    .amount[data-size='lg'] .amount-step {
+        width: 3.25rem;
+        height: 3.25rem;
+    }
+
+    .amount[data-size='lg'] .amount-box {
+        flex: 1;
+        flex-wrap: wrap;
+        gap: 0 0.625rem;
+        min-width: 0;
+        padding: 0.5rem;
+        font-size: 1.0625rem;
+    }
+
+    .amount[data-size='lg'] .amount-box input {
+        font-size: 4rem;
+    }
+
+    .choices {
+        gap: 0.625rem;
+    }
+
+    .choice-item {
+        padding: 1rem 1.125rem;
+    }
+
+    .choice-words b {
+        font-size: 1.125rem;
+    }
+
+    .choice-extra {
+        margin: 0 1.125rem;
+    }
+
+    .measure {
+        gap: 0.5rem;
+    }
+
+    .measure label {
+        gap: 0.375rem;
+    }
+
+    .choice-person {
+        flex-wrap: wrap;
+        gap: 0.25rem 0.875rem;
+    }
+
+    .choice-person .choice-words b {
+        font-size: 1rem;
+    }
+
+    .choice-person .choice-check {
+        order: 1;
+    }
+
+    .choice-load {
+        order: 2;
+        width: 100%;
+        padding-left: 3.625rem;
+        color: var(--color-muted);
+        font-weight: 400;
+    }
+
+    .split-halves {
+        gap: 0.625rem;
+    }
+
+    .split-half {
+        padding: 0.875rem;
+    }
+
+    .split-half .amount[data-size='md'] {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        justify-items: center;
+    }
+
+    .split-half .amount-box {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+
+    .amount[data-size='md'] .amount-box input {
+        font-size: 3.25rem;
+    }
+
+    .amount[data-size='md'] .amount-step {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .split-alternatives {
+        grid-template-columns: 1fr;
+        gap: 0.625rem;
+    }
+
+    .calendar-head h2 {
+        order: 1;
+        text-align: center;
+    }
+
+    .calendar-head .ui-button:last-child {
+        order: 2;
+    }
+
+    .calendar-legend {
+        justify-content: center;
+        margin-top: 0.625rem;
+        font-size: 0.8125rem;
+    }
+
+    .calendar-day {
+        padding: 0.875rem 1rem;
+        border-radius: 0.875rem;
+        background: color-mix(in srgb, var(--color-brand-strong) 14%, transparent);
+    }
+
+    .calendar-day h3 {
+        margin-bottom: 0.25rem;
+        font-size: 1.0625rem;
+    }
+
+    .calendar-day p {
+        display: block;
+        margin: 0;
+    }
+
+    .calendar-day p b {
+        margin-right: 0.375rem;
+        font-size: 1.0625rem;
+        font-weight: 600;
+    }
+
+    .calendar-estimate {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .queue-name {
+        font-size: 0.75rem;
+    }
+
+    .summary li {
+        grid-template-columns: 1fr auto;
+        gap: 0 0.75rem;
+        padding: 0.625rem 0;
+    }
+
+    .summary span:first-child {
+        grid-column: 1;
+        font-size: 0.875rem;
+    }
+
+    .summary b {
+        grid-column: 1;
+        font-size: 1.0625rem;
+    }
+
+    .summary .ui-button {
+        grid-row: 1 / 3;
+        grid-column: 2;
+    }
+
+    .revision-change {
+        grid-template-columns: 1fr;
+    }
+
+    .revision-later > div {
+        grid-template-columns: 5rem 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .meeting-control,
+    .plan-facts li[data-new],
+    .plan-sheet[data-state='open'] {
+        animation: none;
+    }
+
+    .line-lit {
+        transition: none;
+    }
+}

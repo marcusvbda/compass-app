@@ -18,6 +18,8 @@ export function RequestError({ error }: { error: ApiError | null }) {
     return (
         <Alert variant="error" className="mt-4">
             {failure.kind === 'throttled' && t('request.throttled', { count: failure.seconds })}
+            {failure.kind === 'maestro-unavailable' && t(`maestro.unavailable.${failure.reason}`)}
+            {failure.kind === 'meeting-moved-on' && t('meeting.movedOn')}
             {failure.kind === 'unexpected' && t('request.unexpected')}
             {failure.kind === 'expired-session' && (
                 <>

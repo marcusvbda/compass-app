@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { OwnWords } from '@/features/conversation/OwnWords';
 import type { ConversationState, ConversationTurn, SentAnswer } from '@/features/conversation/turn';
+import { wordsSchema } from '@/features/conversation/words';
 import type { Dictation } from '@/features/dictation/dictation';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
 
@@ -57,6 +58,12 @@ interface ConversationProps {
     submit?: { label: string; onSubmit: () => void; disabled?: boolean };
     /** Another way out, at the end of the answer, such as leaving everything as it was. */
     aside?: ReactNode;
+    /** The button sends across the whole answer, with the other ways out under it. */
+    closing?: boolean;
+    /** What the way to the person's own words says. */
+    otherAnswer?: string;
+    /** What the button says while they write. */
+    wordsSubmit?: string;
     /** Receives an answer in the person's own words. Without it, there is no "another answer". */
     onOwnWords?: (answer: SentAnswer) => void;
     /** The turn has no control of its own: the person writes. */
@@ -82,6 +89,9 @@ export function Conversation({
     sent,
     submit,
     aside,
+    closing = false,
+    otherAnswer,
+    wordsSubmit,
     onOwnWords,
     openOnly = false,
     dictation,
@@ -101,7 +111,12 @@ export function Conversation({
     const spokenSpeech = inOwnWords && !openOnly ? t('conversation.goAhead') : turn.speech;
 
     return (
-        <section className="talk" data-status={state.status} aria-busy={state.status === 'thinking'}>
+        <section
+            className="talk"
+            data-status={state.status}
+            data-closing={(closing && asking && !inOwnWords) || undefined}
+            aria-busy={state.status === 'thinking'}
+        >
             <div className="talk-maestro">
                 <div className="talk-bubble">
                     <p className="talk-name">{maestro.name}</p>
@@ -145,8 +160,9 @@ export function Conversation({
                             return;
                         }
                         if (inOwnWords) {
-                            if (written) {
-                                onOwnWords?.({ text: written, spoken: current.spoken });
+                            const words = wordsSchema.safeParse(current.text);
+                            if (words.success) {
+                                onOwnWords?.({ text: words.data, spoken: current.spoken });
                             }
                         } else if (!submit?.disabled) {
                             submit?.onSubmit();
@@ -184,7 +200,9 @@ export function Conversation({
                                 disabled={busy}
                                 onClick={() => setWords({ ...current, open: !current.open })}
                             >
-                                {inOwnWords ? t('conversation.backToOptions') : t('conversation.otherAnswer')}
+                                {inOwnWords
+                                    ? t('conversation.backToOptions')
+                                    : (otherAnswer ?? t('conversation.otherAnswer'))}
                             </button>
                         )}
                         {(submit || inOwnWords) && (
@@ -195,7 +213,7 @@ export function Conversation({
                                 loading={sending}
                                 disabled={inOwnWords ? busy || !written : busy || submit?.disabled}
                             >
-                                {inOwnWords ? t('conversation.answer') : submit?.label}
+                                {inOwnWords ? (wordsSubmit ?? t('conversation.answer')) : submit?.label}
                             </Button>
                         )}
                     </div>
@@ -225,7 +243,9 @@ export function Conversation({
                                 <i />
                             </div>
                         )}
+                        {error}
                     </div>
+                    {aside && <div className="talk-foot">{aside}</div>}
                 </div>
             )}
         </section>

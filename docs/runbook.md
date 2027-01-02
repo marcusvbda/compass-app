@@ -127,6 +127,7 @@ Without the server the application still works: the screen that follows a new wo
 | `AI_UNDERSTAND_MODEL`, `AI_MEETING_MODEL`, `AI_PLAN_MODEL` | `cheapest`, `balanced`, `smartest`, or a model's name. The defaults are `cheapest`, `balanced`, and `balanced` |
 | `AI_UNDERSTAND_EFFORT`, `AI_MEETING_EFFORT`, `AI_PLAN_EFFORT` | `none`, `minimal`, `low`, `medium`, `high`, or `max`. The defaults are `none`, `low`, and `high` |
 | `AI_<WORK>_MAX_OUTPUT_TOKENS`, `_MAX_STEPS`, `_TIMEOUT_SECONDS` | The limits of one answer. The longest time is 300 seconds |
+| `AI_MEETING_QUESTIONS` | How many questions a meeting may have, from 1 to 30. 10 by default, and an open meeting keeps the number it started with |
 | `AI_PERSON_PER_MINUTE`, `AI_WORKSPACE_PER_HOUR` | How many calls a person and a workspace may cause. 20 and 300 by default |
 | `AI_WORKSPACE_MONTHLY_USD` | What a workspace may cost in a month of UTC, in dollars. 20 by default, and `0` is no cap |
 | `AI_PRICES` | Prices missing from `aiusage/prices.json`, in the same format |
@@ -143,6 +144,14 @@ where created_at >= date_trunc('month', now() at time zone 'utc') at time zone '
 group by workspace_id
 order by dollars desc nulls last;
 ```
+
+After a change to a prompt or a model, play whole meetings with the real provider and read them:
+
+```bash
+QUEUE_CONNECTION=sync laravel maestro:rehearse --workspace=1
+```
+
+It runs in local only, prints every turn and the cost, and deletes the meetings. **It spends real money**, which stays in `ai_usage`. `--case` plays a single one.
 
 Look for `ai call without a known cost` in the log: that model needs a price, and the monthly cap does not count it meanwhile. Prices change, so compare `aiusage/prices.json` with the provider's page when you change models.
 

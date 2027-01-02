@@ -49,6 +49,29 @@ describe('send', () => {
         await expect(failure(409)).resolves.toEqual({ kind: 'unexpected' });
     });
 
+    it('leaves a form with a file as the browser writes it', async () => {
+        const fetch = stubFetch({});
+        const form = new FormData();
+        form.append('recording', new Blob(['sound']));
+
+        await send('/dictations', form);
+
+        expect(fetch.mock.calls[0]?.[1]?.body).toBe(form);
+        expect(fetch.mock.calls[0]?.[1]?.headers).not.toHaveProperty('Content-Type');
+    });
+
+    it('tells why the maestro cannot answer, and when a meeting has moved on', async () => {
+        await expect(failure(503, { code: 'maestro_unavailable', reason: 'over_budget' })).resolves.toEqual({
+            kind: 'maestro-unavailable',
+            reason: 'over_budget',
+        });
+        await expect(failure(503, { code: 'maestro_unavailable', reason: 'new one' })).resolves.toEqual({
+            kind: 'maestro-unavailable',
+            reason: 'unavailable',
+        });
+        await expect(failure(409, { code: 'meeting_moved_on' })).resolves.toEqual({ kind: 'meeting-moved-on' });
+    });
+
     it('returns the JSON of a successful answer', async () => {
         stubFetch({ status: 202, body: { retry_after: 60 } });
 

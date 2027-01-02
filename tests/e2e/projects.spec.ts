@@ -86,11 +86,6 @@ test('an owner asks for the first project with a keyboard @cross-browser', async
     // A spark goes up the way, and is gone once it reaches the light.
     await expect.poll(() => painted(page, 'above')).toBeGreaterThan(50);
     await expect.poll(() => painted(page, 'above')).toBe(0);
-    await expect(toast(page, 'Ainda não implementado')).toHaveCount(0);
-
-    await page.keyboard.press('Enter');
-    await expect(toast(page, 'Ainda não implementado').first()).toBeVisible();
-    await expect(field).toHaveValue('Dobrar as vendas');
 
     // Safari reaches buttons with Option and Tab.
     const next = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
@@ -99,6 +94,7 @@ test('an owner asks for the first project with a keyboard @cross-browser', async
         await expect(page.getByRole('button', { name })).toBeFocused();
     }
     await page.keyboard.press('Enter');
+    await expect(toast(page, 'Ainda não implementado')).toBeVisible();
     await expect(field).toHaveValue('Dobrar as vendas');
     await checkAccessibility(page);
 });

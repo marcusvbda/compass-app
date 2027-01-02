@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { echo as liveProps } from '@inertiajs/react/echo';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 import type * as Client from '@/lib/echoClient';
 import { provideSocketId } from '@/lib/socket';
 
@@ -13,6 +13,9 @@ const available = () => Boolean(import.meta.env.VITE_REVERB_APP_KEY);
 let loading: Promise<typeof Client> | undefined;
 let client: typeof Client | undefined;
 let status: ((connected: boolean) => void) | undefined;
+/** Until the client says otherwise, the connection is on its way, and not lost. */
+let connected = true;
+const watchers = new Set<VoidFunction>();
 
 function load() {
     loading ??= import('@/lib/echoClient').then((loaded) => {
@@ -21,6 +24,12 @@ function load() {
         if (status) {
             loaded.transport.onStatusChange?.(status);
         }
+        loaded.transport.onStatusChange?.((now) => {
+            connected = now;
+            for (const watcher of watchers) {
+                watcher();
+            }
+        });
 
         return loaded;
     });
@@ -84,8 +93,30 @@ export function useReloadOnSubscribe(channel: string, prop: string) {
     }, [channel, prop]);
 }
 
+/** Whether what happens on the server still reaches the page. */
+export function useConnected() {
+    return useSyncExternalStore(
+        (onChange) => {
+            watchers.add(onChange);
+            window.addEventListener('online', onChange);
+            window.addEventListener('offline', onChange);
+
+            return () => {
+                watchers.delete(onChange);
+                window.removeEventListener('online', onChange);
+                window.removeEventListener('offline', onChange);
+            };
+        },
+        () => connected && navigator.onLine,
+    );
+}
+
 /** Runs `handler` on an event of a private channel, and leaves it on unmount. */
-export function usePrivateEvent(channel: string | null, event: string, handler: () => void) {
+export function usePrivateEvent<Payload = unknown>(
+    channel: string | null,
+    event: string,
+    handler: (payload: Payload) => void,
+) {
     const onEvent = useEffectEvent(handler);
 
     useEffect(() => {
@@ -93,6 +124,6 @@ export function usePrivateEvent(channel: string | null, event: string, handler: 
             return undefined;
         }
 
-        return subscribe({ type: 'private', name: channel }, event, () => onEvent());
+        return subscribe({ type: 'private', name: channel }, event, (payload) => onEvent(payload as Payload));
     }, [channel, event]);
 }

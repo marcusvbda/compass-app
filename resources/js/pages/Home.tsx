@@ -10,7 +10,13 @@ import { manages } from '@/lib/role';
 import { useMinute } from '@/lib/useMinute';
 import type { SharedProps } from '@/types/page';
 
-export default function Home({ maestro }: { maestro: MaestroAppearance }) {
+interface HomeProps {
+    maestro: MaestroAppearance;
+    /** Whether the server can turn speech into text. */
+    dictation: boolean;
+}
+
+export default function Home({ maestro, dictation }: HomeProps) {
     const { auth, workspace } = usePage<SharedProps & Record<string, unknown>>().props;
     const now = useMinute();
     // An administrator decides what the owner does, so they read the same words.
@@ -28,6 +34,7 @@ export default function Home({ maestro }: { maestro: MaestroAppearance }) {
             accent={workspace?.accentColor || defaultAccent}
             briefing={exampleBriefing(role, now)}
             now={now}
+            dictation={dictation}
         />
     );
 }

@@ -6,8 +6,11 @@ import type { PendingItem } from '@/features/home/briefing';
 import { exampleBriefing } from '@/features/home/exampleBriefing';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
-import { dismissToasts, findToast, renderPage } from '../../support/app';
+import { dismissToasts, findAlert, findToast, renderPage, sentBody, stubFetch } from '../../support/app';
 import { stubBrowser } from '../../support/dom';
+import { visit } from '../../support/inertia';
+
+vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
 const maestro: MaestroAppearance = {
     name: 'Tom',
@@ -31,6 +34,7 @@ function renderHome(props: Partial<ComponentProps<typeof HomeScreen>> = {}) {
             accent="#ff7a1a"
             briefing={exampleBriefing(role, now)}
             now={now}
+            dictation={false}
             {...props}
         />,
     );
@@ -51,6 +55,7 @@ beforeEach(() => stubBrowser());
 afterEach(async () => {
     await dismissToasts();
     vi.unstubAllGlobals();
+    vi.clearAllMocks();
 });
 
 describe('the home', () => {
@@ -170,8 +175,6 @@ describe('what the home does not do yet', () => {
         ['owner', 'Agora não'],
         ['operator', 'Começar'],
         ['operator', 'Estou travado'],
-        ['owner', 'Falar em vez de digitar'],
-        ['owner', 'Enviar'],
     ] as const)('for the %s, says so on %s', async (role, name) => {
         const user = userEvent.setup();
         renderHome({ role });
@@ -180,14 +183,59 @@ describe('what the home does not do yet', () => {
 
         expect(await findToast('Ainda não implementado')).toBeVisible();
     });
+});
 
-    it('keeps what was typed', async () => {
-        const user = userEvent.setup();
+describe('telling the maestro something', () => {
+    const say = async (text: string) => userEvent.setup().type(screen.getByRole('textbox'), `${text}{Enter}`);
+
+    it('opens a meeting about a goal', async () => {
+        const fetch = stubFetch({ status: 200, body: { meeting: 12 } });
         renderHome();
 
-        await user.type(screen.getByRole('textbox'), 'Dobrar as vendas{Enter}');
+        await say('Quero dobrar as vendas');
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith('/meetings/12', expect.anything()));
+        expect(fetch.mock.calls[0]?.[0]).toBe('/maestro/messages');
+        expect(sentBody(fetch)).toEqual({ message: 'Quero dobrar as vendas', creation_key: expect.any(String) });
+    });
+
+    it('keeps anything else in its place, and says it is not there yet', async () => {
+        stubFetch({ status: 200, body: { meeting: null } });
+        renderHome();
+
+        await say('Como foi a semana?');
 
         expect(await findToast('Ainda não implementado')).toBeVisible();
-        expect(screen.getByRole('textbox')).toHaveValue('Dobrar as vendas');
+        expect(screen.getByRole('textbox')).toHaveValue('Como foi a semana?');
+        expect(visit).not.toHaveBeenCalled();
+    });
+
+    it('explains why the maestro did not answer, and keeps the text', async () => {
+        stubFetch({ status: 503, body: { code: 'maestro_unavailable', reason: 'over_budget' } });
+        renderHome();
+
+        await say('Quero dobrar as vendas');
+
+        expect(await findAlert()).toHaveTextContent('O workspace chegou ao limite de uso da IA neste mês.');
+        expect(screen.getByRole('textbox')).toHaveValue('Quero dobrar as vendas');
+    });
+
+    it('asks nothing of the server for an operator, who starts no project', async () => {
+        const fetch = stubFetch();
+        renderHome({ role: 'operator' });
+
+        await say('Quero dobrar as vendas');
+
+        expect(await findToast('Ainda não implementado')).toBeVisible();
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('has a microphone only where speech becomes text', () => {
+        const { unmount } = renderHome();
+        expect(screen.queryByRole('button', { name: 'Falar em vez de digitar' })).not.toBeInTheDocument();
+        unmount();
+
+        renderHome({ dictation: true });
+        expect(screen.getByRole('button', { name: 'Falar em vez de digitar' })).toBeEnabled();
     });
 });

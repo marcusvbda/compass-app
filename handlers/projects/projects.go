@@ -5,13 +5,15 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/aiwork"
 	"app/maestros"
+	"app/meetings"
 	"app/workspaces"
 )
 
 // Index renders the projects of the workspace. The person's role is in the shared
 // workspace. Only who runs the workspace starts a project with the maestro, so
-// only they are sent its name.
+// only they are sent its name, and the meetings they left open.
 func Index(r *web.Request) *web.Response {
 	membership := workspaces.Current(r.Context())
 	props := inertia.Props{}
@@ -20,7 +22,13 @@ func Index(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
+		open, err := meetings.Open(r, membership.WorkspaceID, membership.UserID)
+		if err != nil {
+			return web.Fail(err)
+		}
 		props["maestroName"] = maestro.Name
+		props["meetings"] = open
+		props["dictation"] = aiwork.Hears(r)
 	}
 
 	return inertia.Render("Projects", props)

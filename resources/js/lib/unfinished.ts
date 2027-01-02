@@ -16,12 +16,11 @@ export const unfinished = {
     'home-start-task': 'Mark the task as started by the person, and open it.',
     'home-report-blocked':
         'Tell the maestro that the person is stuck. Open idea, not decided: ask for the reason and tell the maestro. The owner hears of it only if the maestro cannot solve it, or at once when the task is critical.',
-    'home-send-message': 'Send what the person wrote to the maestro, and show the answer.',
-    'home-voice-message': 'Let the person speak to the maestro in place of typing.',
-    'project-start-conversation':
-        'Start a project from the goal the owner wrote: the maestro asks what it still needs and sets the project up with them.',
-    'project-start-voice': 'Let the owner say the goal of a new project in place of typing it.',
+    'home-send-message': 'Answer what the person wrote when it is not the goal of a project.',
     'project-start-manual': 'Let the owner set a project up by hand, without the maestro: its goal, people, and tasks.',
+    'meeting-build-plan':
+        'Turn what was agreed in the meeting into a plan, for the person to change, approve, or reject.',
+    'meeting-build-routine': 'Set up what has no day to end as a routine: what repeats, how often, and who does it.',
 } as const satisfies Record<string, string>;
 
 export type Unfinished = keyof typeof unfinished;

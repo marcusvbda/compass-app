@@ -4,4 +4,6 @@ package commands
 import laravel "go.laravel.com"
 
 // All lists the commands the application registers.
-var All = []laravel.Command{}
+var All = []laravel.Command{
+	&RehearseMaestro{},
+}
