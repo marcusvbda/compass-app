@@ -1,9 +1,10 @@
 import { Head, usePage } from '@inertiajs/react';
 import { CircleDashed, Clock, Mail, TriangleAlert } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { lazy, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { ConfirmPopover } from '@/components/ui/ConfirmPopover';
+import { MoreButton } from '@/components/ui/MoreButton';
 import { RemoveBadge } from '@/components/ui/RemoveBadge';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import { type SavedMaestro, savedValues } from '@/features/maestro/savedMaestro';
@@ -20,6 +21,10 @@ import { useReloadOnSubscribe } from '@/lib/realtime';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import type { SharedProps } from '@/types/page';
 import { settingsFrame } from '@/layouts/settings/settingsFrame';
+
+const PersonOptions = lazy(() =>
+    import('@/features/team/PersonOptions').then((loaded) => ({ default: loaded.PersonOptions })),
+);
 
 const badges = {
     sending: { icon: CircleDashed, tone: 'brand' },
@@ -184,6 +189,12 @@ export default function Team({ ownEmail, maestro, team }: TeamProps) {
                                 // What one does is changed with the rest of one's account.
                                 href={person.email === ownEmail ? '/settings/account' : undefined}
                                 onEdit={edit(person)}
+                                options={
+                                    <MoreButton
+                                        label={t('team.options', { name: person.name })}
+                                        menu={(trigger) => <PersonOptions trigger={trigger} name={person.name} />}
+                                    />
+                                }
                                 remove={
                                     reaches(person.role) && (
                                         <ConfirmPopover

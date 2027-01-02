@@ -118,14 +118,21 @@ func conduct(ctx context.Context, service *meetings.Service, by workspaces.Membe
 			return err
 		}
 		result.Last = view
+		// The plan is there, or the maestro could not go on.
 		if view.Turn == nil {
 			return nil
 		}
 		exchange := Exchange{Turn: *view.Turn}
 		if view.Turn.Kind == models.TurnClose {
 			result.Exchanges = append(result.Exchanges, exchange)
+			if view.Status != models.MeetingAsking {
+				return nil
+			}
+			if err := service.Build(ctx, by, id); err != nil {
+				return fmt.Errorf("ask for the plan: %w", err)
+			}
 
-			return nil
+			continue
 		}
 		answer := result.Case.answer(len(result.Exchanges)+1, *view.Turn)
 		exchange.Answer = answer.Text

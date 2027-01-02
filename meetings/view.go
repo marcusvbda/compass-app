@@ -9,6 +9,7 @@ import (
 	"app/aiwork"
 	"app/deadlines"
 	"app/models"
+	"app/projects"
 	"app/workspaces"
 )
 
@@ -32,6 +33,12 @@ type View struct {
 	Line     LineView      `json:"line"`
 	Stages   []StageView   `json:"stages"`
 	Revision *RevisionView `json:"revision"`
+	// Planning is whether the questions are over, and Plan what came of them. It is
+	// nil while the maestro works the first one out.
+	Planning bool      `json:"planning"`
+	Plan     *PlanView `json:"plan"`
+	// Project is what the meeting became, or zero.
+	Project int64 `json:"project"`
 }
 
 // GoalView is the person's sentence, and what was understood of it.
@@ -139,6 +146,8 @@ type PersonView struct {
 	AvatarColor      *string `json:"avatarColor"`
 	AvatarURL        *string `json:"avatarUrl"`
 	OpenTasks        int     `json:"openTasks"`
+	// NextDue is the day the first of them ends, or nil.
+	NextDue *date.Date `json:"nextDue"`
 }
 
 // ShortageView is the count over a day that does not fit.
@@ -158,6 +167,8 @@ type QueuedStage struct {
 	Key  string `json:"key"`
 	Name string `json:"name"`
 	Days int    `json:"days"`
+	// Wait is time in which nothing of the queue is done.
+	Wait bool `json:"wait,omitempty"`
 }
 
 // WayView is a way out that fits.
@@ -270,7 +281,12 @@ func (s *Service) Show(ctx context.Context, by workspaces.Membership, meetingID 
 		return View{}, err
 	}
 
-	d := display{talk: t, team: team, you: you}
+	loads, err := projects.Workload(ctx, by.WorkspaceID)
+	if err != nil {
+		return View{}, err
+	}
+
+	d := display{talk: t, team: team, you: you, loads: loads}
 	state := t.meeting.State.V
 	view := View{
 		ID: t.meeting.ID, Status: t.meeting.Status, Round: t.meeting.Round, Title: t.meeting.Title,
@@ -293,6 +309,34 @@ func (s *Service) Show(ctx context.Context, by workspaces.Membership, meetingID 
 	}
 	if revision != nil {
 		view.Revision = d.revision(ctx, *revision)
+	}
+
+	return d.planned(ctx, view)
+}
+
+// planned adds the plan to a meeting whose questions are over.
+func (d display) planned(ctx context.Context, view View) (View, error) {
+	switch d.meeting.Status {
+	case models.MeetingAsking, models.MeetingRejected:
+		return view, nil
+	case models.MeetingApproved:
+		var err error
+		view.Project, err = projects.MadeFrom(ctx, d.meeting.WorkspaceID, d.meeting.ID)
+
+		return view, err
+	}
+	plans, err := d.plans(ctx)
+	if err != nil {
+		return view, err
+	}
+	view.Planning = plans.accepted() != nil || plans.open() != nil
+	if d.meeting.Status != models.MeetingPlanned {
+		return view, nil
+	}
+	view.Sent = nil
+	if view.Plan = d.plan(ctx, plans); view.Plan != nil && view.Plan.Late != nil {
+		content := standing(plans.shown().Content.V, d.team)
+		view.Stages, view.Line = durations(content), lateLine(d.today, content)
 	}
 
 	return view, nil
@@ -328,6 +372,8 @@ type display struct {
 	talk
 	team []workspaces.Person
 	you  int64
+	// loads is what each member already has to do.
+	loads map[int64]projects.Load
 }
 
 func (d display) topics() []TopicView {
@@ -406,6 +452,7 @@ func (d display) turn(turn models.MeetingTurn) *TurnView {
 			view.People = append(view.People, PersonView{
 				ID: person.ID, Name: person.Name, You: person.ID == d.you, Position: person.Position,
 				Responsibilities: person.Responsibilities, AvatarColor: person.AvatarColor, AvatarURL: person.AvatarURL,
+				OpenTasks: d.loads[person.ID].Open, NextDue: d.loads[person.ID].Next,
 			})
 		}
 	case models.TurnDeadline:

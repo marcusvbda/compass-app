@@ -18,10 +18,17 @@ const (
 	// MeetingFailed is a maestro that could not answer. What the person said is
 	// kept, and they may ask again.
 	MeetingFailed MeetingStatus = "failed"
+	// MeetingPlanned has a plan, which waits for the person to change, approve, or
+	// reject it.
+	MeetingPlanned MeetingStatus = "planned"
+	// MeetingApproved became a project.
+	MeetingApproved MeetingStatus = "approved"
+	// MeetingRejected ended with nothing made.
+	MeetingRejected MeetingStatus = "rejected"
 )
 
 // OpenMeetings are the states in which a meeting can be taken up again.
-var OpenMeetings = []MeetingStatus{MeetingThinking, MeetingAsking, MeetingFailed}
+var OpenMeetings = []MeetingStatus{MeetingThinking, MeetingAsking, MeetingFailed, MeetingPlanned}
 
 // Meeting is where a person and the maestro turn a goal into a plan. It belongs
 // to who started it.

@@ -20,6 +20,7 @@ export function RequestError({ error }: { error: ApiError | null }) {
             {failure.kind === 'throttled' && t('request.throttled', { count: failure.seconds })}
             {failure.kind === 'maestro-unavailable' && t(`maestro.unavailable.${failure.reason}`)}
             {failure.kind === 'meeting-moved-on' && t('meeting.movedOn')}
+            {failure.kind === 'plan-changed' && t('proposal.outdated')}
             {failure.kind === 'unexpected' && t('request.unexpected')}
             {failure.kind === 'expired-session' && (
                 <>

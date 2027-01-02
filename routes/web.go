@@ -31,8 +31,13 @@ import (
 	"app/handlers/maestrodrawing"
 	"app/handlers/maestromessage"
 	"app/handlers/meetings/answer"
+	"app/handlers/meetings/approval"
 	"app/handlers/meetings/attempt"
 	"app/handlers/meetings/meeting"
+	"app/handlers/meetings/plan"
+	"app/handlers/meetings/planattempt"
+	"app/handlers/meetings/planduration"
+	"app/handlers/meetings/rejection"
 	"app/handlers/meetings/revision"
 	"app/handlers/meetings/revisionattempt"
 	"app/handlers/meetings/stage"
@@ -73,6 +78,7 @@ func Web(route *routing.Router, _ *config.Config) {
 		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
 			route.Get("/", home.Show).Name(workspaces.HomeRoute)
 			route.Get("/projects", projects.Index).Name("projects")
+			route.Get("/projects/{project}", projects.Show).Name("projects.show")
 			route.Get("/maestro/drawing", maestrodrawing.Show).Name("maestro.drawing")
 			route.Post("/dictations", dictation.Store).Name("dictations.store").
 				Middleware(middleware.ThrottlePerMinute(20).WithBucket("dictation")).
@@ -159,6 +165,13 @@ func planning(route *routing.Router) {
 		route.Delete("/meetings/{meeting}/revisions", revision.Destroy).Name("meetings.revisions.destroy")
 		route.Post("/meetings/{meeting}/revisions/{revision}/attempts", revisionattempt.Store).
 			Name("meetings.revisions.attempt")
+		route.Post("/meetings/{meeting}/plans", plan.Store).Name("meetings.plans.store")
+		route.Put("/meetings/{meeting}/plans/{plan}", plan.Update).Name("meetings.plans.update")
+		route.Delete("/meetings/{meeting}/plans", plan.Destroy).Name("meetings.plans.destroy")
+		route.Post("/meetings/{meeting}/plan-attempts", planattempt.Store).Name("meetings.plans.attempt")
+		route.Put("/meetings/{meeting}/plans/{plan}/durations", planduration.Update).Name("meetings.plans.durations.update")
+		route.Post("/meetings/{meeting}/approval", approval.Store).Name("meetings.approval")
+		route.Post("/meetings/{meeting}/rejection", rejection.Store).Name("meetings.rejection")
 	})
 }
 

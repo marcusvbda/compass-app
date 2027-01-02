@@ -124,7 +124,7 @@ test('an operator becomes an administrator, and leaves the operation', async ({ 
     await section(member, 'Equipe').click();
     await heading(member, 'Sua equipe');
     // The owner is out of their reach.
-    await expect(member.getByRole('button', { name: /Ana Dona/ })).toHaveCount(0);
+    await expect(member.getByRole('button', { name: /^(Editar|Remover) Ana Dona/ })).toHaveCount(0);
 
     // The owner's open page says so too.
     await expect(page.getByRole('list', { name: 'Na equipe' })).toContainText('Só administra, sem receber tarefas.');

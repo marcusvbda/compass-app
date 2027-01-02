@@ -16,25 +16,31 @@ func Workday(day date.Date) bool {
 		return false
 	}
 
-	return !dayOff(day)
+	return HolidayOn(day) == ""
 }
+
+// Holiday names a day off, for the dictionaries.
+type Holiday string
 
 // The holidays of Brazil that fall on the same day every year.
-var fixedHolidays = map[[2]int]bool{
-	{1, 1}: true, {4, 21}: true, {5, 1}: true, {9, 7}: true, {10, 12}: true,
-	{11, 2}: true, {11, 15}: true, {11, 20}: true, {12, 25}: true,
+var fixedHolidays = map[[2]int]Holiday{
+	{1, 1}: "new_year", {4, 21}: "tiradentes", {5, 1}: "labor_day", {9, 7}: "independence", {10, 12}: "aparecida",
+	{11, 2}: "all_souls", {11, 15}: "republic", {11, 20}: "black_awareness", {12, 25}: "christmas",
 }
 
-func dayOff(day date.Date) bool {
-	if fixedHolidays[[2]int{int(day.Month), day.Day}] {
-		return true
+// HolidayOn returns the holiday of a day, or nothing. Carnival has two days.
+func HolidayOn(day date.Date) Holiday {
+	if holiday, found := fixedHolidays[[2]int{int(day.Month), day.Day}]; found {
+		return holiday
 	}
-	// Carnival Monday and Tuesday, and Good Friday, follow Easter.
+	// The ones that follow Easter.
 	switch easter(day.Year).DaysUntil(day) {
-	case -48, -47, -2:
-		return true
+	case -48, -47:
+		return "carnival"
+	case -2:
+		return "good_friday"
 	default:
-		return false
+		return ""
 	}
 }
 

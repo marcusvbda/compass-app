@@ -44,4 +44,4 @@ The meeting is a live prop, and the events say only that something changed. The 
 - **Plans depend on estimates of a model.** What is shown is a count over guesses until someone corrects them.
 - **The cut is the model's idea.** Without one, a day that is too soon can only be moved.
 - **A meeting that lost its worker** is shown as failed after about 11 minutes, and can be tried again.
-- **Tests and development run on a script** (`meetings/script.go`), which cannot tell whether a prompt is good. `maestro:rehearse` plays real cases with the real provider, outside CI, for whoever changes a prompt.
+- **Tests and development run on a script** (`meetings/script.go`), which cannot tell whether a prompt is good. `maestro:rehearse` plays real cases, up to their plan, with the real provider, outside CI, for whoever changes a prompt.

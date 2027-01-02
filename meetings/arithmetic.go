@@ -137,32 +137,30 @@ func take(state models.MeetingState, chosen string, out way, position int) model
 	return state
 }
 
-// chain is the stages that wait for each other up to the end, which is what
-// decides it. Nobody is away in a meeting, so each starts on the workday after
-// the one before.
+// chain is what waits for each other up to the end, which is what decides it. Each
+// one is followed by what was waiting for it the most.
 func chain(plan deadlines.Schedule) []deadlines.Slot {
 	var line []deadlines.Slot
-	for end := plan.End; ; {
-		at := slices.IndexFunc(plan.Slots, func(slot deadlines.Slot) bool {
-			if slot.End != end {
-				return false
-			}
+	for {
+		best := -1
+		for i, slot := range plan.Slots {
 			if len(line) == 0 {
-				return true
+				if slot.End == plan.End && (best < 0 || slot.Critical && !plan.Slots[best].Critical) {
+					best = i
+				}
+
+				continue
 			}
 			next := line[0]
-
-			return slices.Contains(next.After, slot.Key) || slot.Person != 0 && slot.Person == next.Person
-		})
-		if at < 0 {
+			holds := slices.Contains(next.After, slot.Key) || slot.Person != 0 && slot.Person == next.Person
+			if holds && slot.End.Before(next.Start) && (best < 0 || slot.End.After(plan.Slots[best].End)) {
+				best = i
+			}
+		}
+		if best < 0 {
 			return line
 		}
-		slot := plan.Slots[at]
-		line = slices.Insert(line, 0, slot)
-		if slot.Start == plan.Start {
-			return line
-		}
-		end = workdayBefore(slot.Start)
+		line = slices.Insert(line, 0, plan.Slots[best])
 	}
 }
 

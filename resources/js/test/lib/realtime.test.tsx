@@ -1,11 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { configureRealtime, useConnected, usePrivateEvent, useReloadOnSubscribe } from '@/lib/realtime';
+import { configureRealtime, useCatchUp, useConnected, usePrivateEvent, useReloadOnSubscribe } from '@/lib/realtime';
 import { socketId } from '@/lib/socket';
 import { reload } from '../support/inertia';
 
 const library = vi.hoisted(() => ({
-    subscribed: vi.fn((listener: () => void) => listener()),
+    subscribed: vi.fn((listener: () => void): unknown => listener()),
     configure: vi.fn(),
     subscribe: vi.fn(() => vi.fn()),
     onStatusChange: vi.fn(() => vi.fn()),
@@ -90,6 +90,38 @@ describe('realtime', () => {
         expect(handler).toHaveBeenCalledExactlyOnceWith({ id: 2 });
         unmount();
         expect(stop).toHaveBeenCalled();
+    });
+
+    it('catches up on each time a channel is joined, until the screen is left', async () => {
+        vi.stubEnv('VITE_REVERB_APP_KEY', 'key');
+        let join: VoidFunction = () => undefined;
+        library.subscribed.mockImplementationOnce((listener) => {
+            join = listener;
+
+            return { subscription: { subscribed: false } };
+        });
+        const handler = vi.fn();
+        const { unmount } = renderHook(() => useCatchUp(channel.name, handler));
+        await waitFor(() => expect(library.subscribed).toHaveBeenCalled());
+        expect(handler).not.toHaveBeenCalled();
+
+        join();
+        join();
+        expect(handler).toHaveBeenCalledTimes(2);
+
+        unmount();
+        join();
+        expect(handler).toHaveBeenCalledTimes(2);
+    });
+
+    it('catches up at once on a channel that was joined before', async () => {
+        vi.stubEnv('VITE_REVERB_APP_KEY', 'key');
+        library.subscribed.mockImplementationOnce(() => ({ subscription: { subscribed: true } }));
+        const handler = vi.fn();
+
+        renderHook(() => useCatchUp(channel.name, handler));
+
+        await waitFor(() => expect(handler).toHaveBeenCalledOnce());
     });
 
     it('listens to nothing without a channel', () => {

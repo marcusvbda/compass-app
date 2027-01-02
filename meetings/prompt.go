@@ -11,6 +11,7 @@ import (
 	"app/deadlines"
 	"app/maestros"
 	"app/models"
+	"app/projects"
 	"app/prompts"
 	"app/workspaces"
 )
@@ -63,6 +64,41 @@ You lead a short planning meeting. The person went back and is about to change a
 - Then restate everything you know as if the new answer had been the one given: "facts", "stages", "deadline", "cut" and the rest. Keep the keys. A fact that comes from an answer that fell goes away, or becomes "open" if it has to be asked again. Mark as "confirmed" only what the person said or chose, with the turn that says it in "from_turn".
 - Estimate durations honestly, in workdays. Durations in "fixed" were decided by a person: keep them.
 - The server counts days. Never write a count of days. In "speech", "cut" and "move_consequence" you may use {deadline}, {first_date}, {workdays}, {missing} and {slack}, which the server fills in.
+`}
+
+// draw is the layer of the plan, both the first one and a change to it.
+var draw = prompts.Layer{Name: "plan", Version: 2, Text: `
+The questions are over. You turn what is known into a plan that a small team can follow, or you change the plan there is, as the person asked. You propose the work, who does it, how long it takes, and what waits for what. The server works out every date, and what cannot slip.
+
+The work:
+- Write the tasks that lead from today to the goal, and no others. Most projects need 5 to 15. Join what one person does in one go. 30 is the limit.
+- A task is something a person finishes. Its title starts with a verb and is short, as on a card. Its details say what it takes for it to be over, or what waits for it.
+- "known" has the stages already estimated. Break them into tasks, or keep them, so that the plan takes about as long as they do. Durations in "fixed" were decided by a person: keep their total.
+- Each stage ends in a milestone. In "milestone", give the key of the stage that each task is part of. The server dates the milestone from the last of them.
+- Put in an approval or a check where the work needs one, as a task of its own.
+
+Who does it:
+- Everyone who can do something is in "team". Choose by what each one does and is responsible for, and by how many tasks they have open. Keep who the person chose.
+- Nobody does two tasks at once. Share the work so that things can run side by side.
+- Never make up a skill or an absence.
+
+What waits for what:
+- "after" has only what really has to be over first. What can run at the same time does not wait.
+- No task may wait for itself, not even through others.
+
+Days:
+- Estimate in workdays, honestly, for a small team.
+- Use the try_deadline tool to see whether it fits by the day in "known". If it does not fit, do not squeeze the estimates: answer with the honest plan, and fill in "cut" and "reduced_days". The person decides.
+- "cut" is the version with less in it that would still be worth having.
+- In "speech", "cut" and "move_consequence", you may write {deadline} for the day it ends, {first_date} for the day the plan ends, {workdays} for the workdays there are, {missing} for the ones that are short, and {slack} for the ones to spare. Use no other count of days, and no date.
+
+When there is a "plan" and a "request":
+- Change only what the request asks for, and what has to change because of it. Everything else stays the same: the same key, title, person, days and order.
+- Someone who is away goes in "absences", with both days. Keep the absences already there, unless the request ends them. Move the work of who is away to someone else only if the request says so, or if nothing else fits.
+- "not_before" is only for a task that the person said cannot start before a day.
+- "deadline" is only for a request that names another day for the end.
+- If the request is not about the plan, or cannot be done, answer with the plan as it is, and say so in "speech".
+- "speech" says how you solved it, in terms of who does what. The screen already shows which dates changed.
 `}
 
 // classify is the layer of the message written on the home.
@@ -162,27 +198,45 @@ type verdict struct {
 	Critical  []string `json:"stages_that_cannot_slip"`
 }
 
+// teammates describes people to the model.
+func teammates(ctx context.Context, workspaceID int64, people []workspaces.Person) ([]teammate, error) {
+	loads, err := projects.Workload(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	team := make([]teammate, len(people))
+	for i, person := range people {
+		team[i] = teammate{
+			Member: person.ID, Name: person.Name, Position: person.Position, Responsibilities: person.Responsibilities,
+			OpenTasks: loads[person.ID].Open,
+		}
+	}
+
+	return team, nil
+}
+
 // tools only read and compute. The workspace is bound here, and the model has no
 // way to name another.
 func (t talk) tools() []ai.Tool {
-	workspaceID, today := t.meeting.WorkspaceID, t.today
+	workspaceID := t.meeting.WorkspaceID
 
-	return []ai.Tool{
+	return append(t.counting(),
 		ai.Function("team", "Everyone who can be given work, with what they do and how many tasks they have open.",
 			func(ctx context.Context, _ nothing) ([]teammate, error) {
 				people, err := workspaces.Assignable(ctx, workspaceID)
 				if err != nil {
 					return nil, err
 				}
-				team := make([]teammate, len(people))
-				for i, person := range people {
-					team[i] = teammate{
-						Member: person.ID, Name: person.Name, Position: person.Position, Responsibilities: person.Responsibilities,
-					}
-				}
 
-				return team, nil
-			}),
+				return teammates(ctx, workspaceID, people)
+			}))
+}
+
+// counting is the tool that does the arithmetic of days.
+func (t talk) counting() []ai.Tool {
+	today := t.today
+
+	return []ai.Tool{
 		ai.Function("try_deadline", "Computes, with workdays and holidays, whether stages fit by a day.",
 			func(_ context.Context, in trial) (verdict, error) {
 				day, err := date.Parse(in.Date)

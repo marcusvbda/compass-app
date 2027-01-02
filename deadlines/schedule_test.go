@@ -162,3 +162,16 @@ func TestWhatCannotBePlanned(t *testing.T) {
 		}
 	}
 }
+
+func TestAStepWaitsForItsDay(t *testing.T) {
+	expect(t, plan(t, "2027-01-04", []deadlines.Step{
+		{Key: "delivery", Days: 2, NotBefore: day(t, "2027-01-09")},
+		{Key: "open", Days: 1, After: []string{"delivery"}},
+		{Key: "paint", Days: 3},
+	}), map[string]string{
+		// The ninth is a Saturday.
+		"delivery": "2027-01-11 2027-01-12 0",
+		"open":     "2027-01-13 2027-01-13 0",
+		"paint":    "2027-01-04 2027-01-06 5",
+	})
+}

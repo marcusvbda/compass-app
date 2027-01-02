@@ -9,29 +9,27 @@ import { greetingAt } from '@/features/home/greeting';
 import { PendingList } from '@/features/home/PendingList';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
 import { useTellMaestro } from '@/features/meeting/requests';
+import { capitalized } from '@/lib/day';
 import { firstName } from '@/lib/personName';
+import { useNumberWord } from '@/lib/useNumberWord';
 import { useUnfinished } from '@/lib/useUnfinished';
 
 const StandingMaestro = lazy(() =>
     import('@/features/maestro/StandingMaestro').then((loaded) => ({ default: loaded.StandingMaestro })),
 );
 
-/** Up to here a number is written as a word. */
-const words = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-
 /** How much waits for the person, in one sentence. */
 function useSummary(role: HomeRole, count: number) {
     const { t, i18n } = useTranslation();
+    const numberWord = useNumberWord();
 
     if (count === 0) {
         return t('home.summary.clear');
     }
-    const word = words.find((value) => value === count);
-    const number = word ? t(`home.numbers.${word}`) : new Intl.NumberFormat(i18n.language).format(count);
-    const sentence = t(`home.summary.${role}`, { count, number });
+    const sentence = t(`home.summary.${role}`, { count, number: numberWord(count) });
 
     // The number may open the sentence.
-    return sentence.charAt(0).toLocaleUpperCase(i18n.language) + sentence.slice(1);
+    return capitalized(sentence, i18n.language);
 }
 
 interface HomeScreenProps {

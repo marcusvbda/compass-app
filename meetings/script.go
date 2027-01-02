@@ -2,7 +2,6 @@ package meetings
 
 import (
 	"encoding/json/v2"
-	"fmt"
 	"regexp"
 	"slices"
 	"strconv"
@@ -18,7 +17,7 @@ import (
 // Scripts lead a whole meeting without a provider, for a developer without a key
 // and for the end-to-end tests. They read only what a model would be given, and
 // what they answer passes the same checks.
-var Scripts = []aiscript.Script{scriptedMessage, scriptedTurn, scriptedRevision}
+var Scripts = []aiscript.Script{scriptedMessage, scriptedTurn, scriptedRevision, scriptedPlan}
 
 // The words that take a scripted meeting somewhere else. Anything can be said in
 // place of them: they only make each screen reachable.
@@ -29,6 +28,12 @@ const (
 	scriptFronts = "duas frentes"
 	// scriptApproval adds a question of yes or no.
 	scriptApproval = "aprova"
+	// scriptMuch makes the plan take longer than its stages did, in the goal.
+	scriptMuch = "muito trabalho"
+	// scriptAway puts the person with the last task that can slip on holiday, in a
+	// change to the plan. scriptLonger makes the longest task longer.
+	scriptAway   = "férias"
+	scriptLonger = "mais tempo"
 )
 
 func scripted(request ai.TextRequest, layer prompts.Layer) (given briefing, known bool) {
@@ -58,11 +63,18 @@ type briefing struct {
 	corrections   []string
 	history       []past
 	later         []past
+	// The rest is only in the message of the plan.
+	time    timing
+	known   models.MeetingState
+	team    []teammate
+	plan    *plannedWork
+	request string
 }
 
 func (b *briefing) field(name string) any {
 	return map[string]any{
 		"message": &b.message, "goal": &b.goal, "goal_corrections": &b.corrections, "history": &b.history, "later_turns": &b.later,
+		"time": &b.time, "known": &b.known, "team": &b.team, "plan": &b.plan, "request": &b.request,
 	}[name]
 }
 
@@ -222,9 +234,8 @@ func (b briefing) amounts() (items, missing int) {
 func (b briefing) understanding() Understanding {
 	items, missing := b.amounts()
 	words := strings.Fields(strings.Trim(b.goal, " ."))
-	title := strings.Join(words[:min(len(words), 6)], " ")
 	known := Understanding{
-		Title: string([]rune(title)[:min(len([]rune(title)), 60)]),
+		Title: shortened(strings.Join(words, " "), 60),
 		Facts: []Fact{{Key: "goal", Label: "O quê", Text: shortened(b.goal, 60), State: string(models.FactConfirmed)}},
 		Stages: []Stage{
 			{Key: "define", Name: "Definir", Milestone: "Lista fechada", Days: 3, Settled: b.said(topicSize) != nil},
@@ -297,19 +308,84 @@ func (b briefing) understanding() Understanding {
 	return known
 }
 
+func scriptedPlan(request ai.TextRequest) (any, bool) {
+	given, known := scripted(request, draw)
+	if !known {
+		return nil, false
+	}
+	if given.plan != nil {
+		return given.changed(), true
+	}
+	draft := Draft{Speech: "Montei com quem está na equipe.", MoveConsequence: given.known.MoveConsequence}
+	if cut := given.known.Cut; cut != nil {
+		draft.Cut = &Cut{Title: cut.Title, Consequence: cut.Consequence, Submit: cut.Submit}
+	}
+	for i, stage := range given.known.Stages {
+		task := DraftTask{
+			Key: stage.Key, Title: stage.Name, Details: "Acaba em: " + stage.Milestone + ".", Days: stage.Days, After: stage.After,
+			Person: stage.Person, ReducedDays: stage.Reduced, Milestone: stage.Key,
+		}
+		if len(given.team) > 0 && task.Person == 0 {
+			task.Person = given.team[i%len(given.team)].Member
+		}
+		if given.mentions(scriptMuch) && stage.Key == "build" {
+			task.Days *= 3
+			task.ReducedDays = new(stage.Days)
+			draft.Cut = &Cut{Title: "Montar só o principal", Consequence: "O resto é montado depois da entrega.", Submit: "Fazer o principal"}
+		}
+		draft.Tasks = append(draft.Tasks, task)
+	}
+
+	return draft, true
+}
+
+// changed answers a request for a change to the plan.
+func (b briefing) changed() Draft {
+	draft := Draft{Speech: "Mudei só o que você pediu."}
+	if cut := b.plan.Cut; cut != nil {
+		draft.Cut = &Cut{Title: cut.Title, Consequence: cut.Consequence, Submit: cut.Submit}
+	}
+	for _, absence := range b.plan.Absences {
+		draft.Absences = append(draft.Absences, DraftAbsence{
+			Person: absence.Person, From: absence.From.String(), To: absence.To.String(), Reason: absence.Reason,
+		})
+	}
+	loosest, longest := 0, 0
+	for i, task := range b.plan.Tasks {
+		draft.Tasks = append(draft.Tasks, DraftTask{
+			Key: task.Key, Title: task.Title, Details: task.Details, Days: task.Days, After: task.After, Person: task.Person,
+			ReducedDays: task.Reduced, ReducedTitle: task.ReducedTitle, Milestone: task.Milestone,
+		})
+		if task.Slack > b.plan.Tasks[loosest].Slack {
+			loosest = i
+		}
+		if task.Days > b.plan.Tasks[longest].Days {
+			longest = i
+		}
+	}
+	switch words := strings.ToLower(b.request); {
+	case strings.Contains(words, scriptAway):
+		away := b.plan.Tasks[loosest]
+		draft.Absences = append(draft.Absences, DraftAbsence{
+			Person: away.Person, From: away.Start.String(), To: away.Start.AddDays(1).String(), Reason: "Férias",
+		})
+		draft.Speech = "O trabalho de quem sai começa na volta."
+	case strings.Contains(words, scriptLonger):
+		draft.Tasks[longest].Days += 10
+		draft.Speech = "Dei mais tempo para a parte mais longa."
+	case len(b.team) > 1:
+		at := slices.IndexFunc(b.team, func(person teammate) bool { return person.Member == draft.Tasks[loosest].Person })
+		draft.Tasks[loosest].Person = b.team[(at+1)%len(b.team)].Member
+		draft.Speech = "Passei uma tarefa para outra pessoa."
+	}
+
+	return draft
+}
+
 func understoodIn(words []string) []string {
 	if len(words) < 3 {
 		return nil
 	}
 
 	return []string{strings.Join(words[1:3], " ")}
-}
-
-func shortened(text string, length int) string {
-	text = prompts.Clean(text)
-	if runes := []rune(text); len(runes) > length {
-		return fmt.Sprintf("%s…", strings.TrimSpace(string(runes[:length-1])))
-	}
-
-	return text
 }

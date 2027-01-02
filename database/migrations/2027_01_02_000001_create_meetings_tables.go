@@ -24,7 +24,7 @@ func createMeetingsTables(ctx context.Context) error {
 		table.JSONB("state")
 		table.TimestampsTZ()
 
-		table.Check("meetings_status_check", "status in ('thinking', 'asking', 'failed')")
+		table.Check("meetings_status_check", "status in ('thinking', 'asking', 'failed', 'planned', 'approved', 'rejected')")
 		table.Check("meetings_failure_check", "(status = 'failed') = (failure is not null)")
 		table.Check("meetings_goal_check", "char_length(goal) between 1 and 2000")
 		table.Check("meetings_question_limit_check", "question_limit > 0")

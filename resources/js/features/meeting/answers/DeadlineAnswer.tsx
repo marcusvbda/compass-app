@@ -44,7 +44,11 @@ export function DeadlineAnswer({ shortage, today, sending, disabled, onChoose, o
                         const inside = Math.min(1, Math.max(0, (available - before) / stage.days));
 
                         return (
-                            <li key={stage.key} style={{ flexGrow: stage.days, '--inside': inside } as CSSProperties}>
+                            <li
+                                key={stage.key || `wait-${before}`}
+                                data-wait={stage.wait || undefined}
+                                style={{ flexGrow: stage.days, '--inside': inside } as CSSProperties}
+                            >
                                 <span className="queue-days" data-late={inside < 0.5 || undefined}>
                                     {stage.days}
                                 </span>

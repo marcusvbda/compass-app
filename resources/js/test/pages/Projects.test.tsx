@@ -2,7 +2,6 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OpenMeeting } from '@/features/meeting/meeting';
 import Projects from '@/pages/Projects';
 import { dismissToasts, findAlert, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../support/app';
 import { stubBrowser } from '../support/dom';
@@ -10,18 +9,22 @@ import { shared, signedIn, visit } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
+const none = {
+    projects: { data: [], next_cursor: null },
+    counts: { all: 0, yours: 0, planning: 0, total: 0 },
+    people: [],
+    filters: { search: '', view: 'all' as const, person: 0 },
+    today: '2027-01-04',
+};
 const example = 'Ex.: lançar a coleção de verão até fevereiro';
 const field = () => screen.getByRole('textbox', { name: 'Seu primeiro objetivo' });
 
-function renderProjects(
-    role: 'owner' | 'operator',
-    { avatarUrl = null, meetings }: { avatarUrl?: string | null; meetings?: OpenMeeting[] } = {},
-) {
+function renderProjects(role: 'owner' | 'operator', { avatarUrl = null }: { avatarUrl?: string | null } = {}) {
     shared.auth = { user: { ...signedIn, avatarUrl } };
     shared.workspace = { id: 7, name: 'Acme', role };
-    const sent = role === 'owner' ? { maestroName: 'Nina', dictation: true, meetings } : {};
+    const sent = role === 'owner' ? { maestroName: 'Nina', dictation: true } : {};
 
-    return renderPage(<Projects {...sent} />);
+    return renderPage(<Projects {...none} {...sent} />);
 }
 
 beforeEach(() => stubBrowser());
@@ -116,32 +119,6 @@ describe('the projects of an owner who has none', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('lists the meetings left open, and whose turn it is', () => {
-        const updatedAt = '2027-01-04T12:00:00Z';
-        renderProjects('owner', {
-            meetings: [
-                { id: 3, title: 'Linha nova', waiting: true, updatedAt },
-                { id: 4, title: 'Loja da praia', waiting: false, updatedAt },
-            ],
-        });
-
-        expect(screen.getByRole('heading', { name: 'Reuniões que você deixou abertas' })).toBeVisible();
-        expect(screen.getByRole('link', { name: /Linha nova.*Esperando sua resposta/ })).toHaveAttribute(
-            'href',
-            '/meetings/3',
-        );
-        expect(screen.getByRole('link', { name: /Loja da praia.*Nina está pensando/ })).toHaveAttribute(
-            'href',
-            '/meetings/4',
-        );
-    });
-
-    it('says nothing of meetings when there are none', () => {
-        renderProjects('owner', { meetings: [] });
-
-        expect(screen.queryByText(/deixou abertas/)).not.toBeInTheDocument();
-    });
-
     it('starts over with the text in another workspace', async () => {
         const user = userEvent.setup();
         const { rerender, client } = renderProjects('owner');
@@ -150,7 +127,7 @@ describe('the projects of an owner who has none', () => {
 
         rerender(
             <QueryClientProvider client={client}>
-                <Projects maestroName="Otto" />
+                <Projects {...none} maestroName="Otto" />
             </QueryClientProvider>,
         );
 

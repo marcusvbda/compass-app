@@ -68,6 +68,8 @@ export function meeting(more: Partial<Meeting> = {}): Meeting {
             { key: 'photos', name: 'Fotos', days: 10, corrected: true },
         ],
         revision: null,
+        planning: false,
+        plan: null,
         ...more,
     };
 }

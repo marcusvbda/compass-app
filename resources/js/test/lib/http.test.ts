@@ -70,6 +70,7 @@ describe('send', () => {
             reason: 'unavailable',
         });
         await expect(failure(409, { code: 'meeting_moved_on' })).resolves.toEqual({ kind: 'meeting-moved-on' });
+        await expect(failure(409, { code: 'plan_changed' })).resolves.toEqual({ kind: 'plan-changed' });
     });
 
     it('returns the JSON of a successful answer', async () => {

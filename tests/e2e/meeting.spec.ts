@@ -1,5 +1,16 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
-import { addAccount, addToTeam, atHome, checkAccessibility, giveWorkspace, signIn, sql, test, watch } from './support';
+import {
+    addAccount,
+    addToTeam,
+    atHome,
+    checkAccessibility,
+    giveWorkspace,
+    signIn,
+    sql,
+    test,
+    toast,
+    watch,
+} from './support';
 
 // The maestro answers by script (meetings/script.go), which reads only what a model would.
 const sizes = [
@@ -8,7 +19,7 @@ const sizes = [
 ] as const;
 
 const submit = (page: Page) => page.locator('.talk-submit');
-const asks = (page: Page, question: string) =>
+const asks = (page: Page, question: string | RegExp) =>
     expect(page.getByRole('heading', { level: 1, name: question })).toBeVisible({ timeout: 15_000 });
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -33,6 +44,14 @@ async function start(page: Page, goal: string) {
     await page.getByRole('textbox', { name: 'Seu primeiro objetivo' }).fill(goal);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/meetings\/\d+$/);
+}
+
+/** Asks for a change to the plan, and waits for it. */
+async function change(page: Page, words: string) {
+    await page.getByRole('textbox', { name: /^Peça um ajuste/ }).fill(words);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Aceitar mudança' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(words)).toBeVisible();
 }
 
 /** What every screen of the meeting has to be, and its picture for whoever reviews it. */
@@ -62,7 +81,7 @@ async function upToTheDay(page: Page, look: (name: string) => Promise<void> = as
 }
 
 for (const { name, ...size } of sizes) {
-    test(`a goal becomes a plan to make, on a ${name}`, async ({ page }, info) => {
+    test(`a goal becomes a project, on a ${name}`, async ({ page }, info) => {
         test.slow();
         await page.setViewportSize(size);
         await owner(page, `goal-${name}`);
@@ -73,8 +92,73 @@ for (const { name, ...size } of sizes) {
 
         await asks(page, 'Posso montar o planejamento?');
         await expect(page.getByText('Caio Lima', { exact: true }).first()).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Montar o plano' })).toBeEnabled();
         await inspect(page, info, 'closing');
+        await page.getByRole('button', { name: 'Montar o plano' }).click();
+
+        await asks(page, /^Entrega em .*, com duas pessoas e seis tarefas\.$/);
+        await inspect(page, info, 'plan');
+
+        // A change shows only what changes, and can be left aside.
+        await change(page, 'Vou sair de férias');
+        await expect(page.getByText('Férias', { exact: true })).toBeVisible();
+        await inspect(page, info, 'plan changed');
+        await page.getByRole('button', { name: 'Deixar como estava' }).click();
+        await asks(page, /^Entrega em /);
+        await expect(page.getByText('Férias', { exact: true })).toHaveCount(0);
+        await change(page, 'Troque quem faz uma delas');
+        await page.getByRole('button', { name: 'Aceitar mudança' }).click();
+        await asks(page, /^Entrega em /);
+
+        await page.getByRole('button', { name: 'Aprovar plano' }).click();
+        await expect(page).toHaveURL(/\/projects\/\d+$/);
+        await asks(page, 'Quero lançar a linha nova');
+        await expect(page.getByText(/^Valendo! A primeira é sua/)).toBeVisible();
+        const todo = page.getByRole('region', { name: /^A fazer/ });
+        await expect(todo.getByRole('listitem')).toHaveCount(6);
+        await expect(todo.getByRole('button', { name: 'Começar', exact: true })).toBeVisible();
+        await inspect(page, info, 'board just created');
+
+        await page.getByRole('button', { name: 'Opções de Definir' }).click();
+        await page.getByRole('menuitem', { name: 'Entregar' }).click();
+        await expect(toast(page, 'Ainda não implementado')).toBeVisible();
+
+        // The maestro says which is first only once.
+        await page.reload();
+        await asks(page, 'Quero lançar a linha nova');
+        await expect(page.getByText(/^Valendo!/)).toHaveCount(0);
+
+        await page.goto('/projects');
+        await inspect(page, info, 'projects');
+        await expect(page.getByRole('link', { name: /^Quero lançar a linha nova/ })).toHaveAttribute(
+            'href',
+            /\/projects\/\d+$/,
+        );
+    });
+
+    test(`a plan that does not fit is decided, and can be rejected, on a ${name}`, async ({ page }, info) => {
+        test.slow();
+        await page.setViewportSize(size);
+        await owner(page, `late-${name}`);
+        await start(page, 'Quero lançar a linha nova, que dá muito trabalho');
+        await upToTheDay(page);
+        await submit(page).click();
+        await asks(page, 'Posso montar o planejamento?');
+        await page.getByRole('button', { name: 'Montar o plano' }).click();
+
+        await asks(page, 'Mudamos o tamanho ou a data?');
+        await expect(page.getByRole('button', { name: 'Aprovar plano' })).toHaveCount(0);
+        await inspect(page, info, 'plan that does not fit');
+        await page.getByRole('button', { name: /^Mudar para / }).click();
+        await asks(page, /^Entrega em /);
+
+        await page.getByRole('button', { name: 'Rejeitar' }).click();
+        const question = page.getByRole('dialog', { name: 'Rejeitar este plano?' });
+        await expect(question.getByRole('button', { name: 'Rejeitar' })).toBeInViewport({ ratio: 1 });
+        await inspect(page, info, 'rejecting');
+        await question.getByRole('button', { name: 'Rejeitar' }).click();
+        await expect(page).toHaveURL('/projects');
+        await asks(page, 'Aonde você quer chegar?');
+        await expect(page.getByRole('link', { name: /Continuar/ })).toHaveCount(0);
     });
 
     test(`an answer is changed after seeing what it does, on a ${name}`, async ({ page }, info) => {
@@ -131,7 +215,7 @@ for (const { name, ...size } of sizes) {
         await page.getByRole('link', { name: 'Sair e continuar depois' }).click();
         await expect(page).toHaveURL('/projects');
         await inspect(page, info, 'left open');
-        await page.getByRole('link', { name: /Continuar/ }).click();
+        await page.getByRole('listitem').filter({ hasText: 'Continuar' }).click();
         await asks(page, 'Como está o material?');
         await expect(page).toHaveURL(address);
 

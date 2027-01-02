@@ -22,6 +22,8 @@ type ApiFailure =
     | { kind: 'maestro-unavailable'; reason: MaestroReason }
     /** Another tab, or an earlier click, already took the meeting further. */
     | { kind: 'meeting-moved-on' }
+    /** Someone left, or days went by, since the plan was opened. */
+    | { kind: 'plan-changed' }
     | { kind: 'unexpected' };
 
 export class ApiError extends Error {
@@ -63,6 +65,9 @@ function failureOf(response: Response, body: ErrorBody): ApiFailure {
     }
     if (status === 409 && body.code === 'meeting_moved_on') {
         return { kind: 'meeting-moved-on' };
+    }
+    if (status === 409 && body.code === 'plan_changed') {
+        return { kind: 'plan-changed' };
     }
     if (status === 403 && body.code === 'email_unverified') {
         return { kind: 'unverified' };

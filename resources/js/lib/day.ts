@@ -29,3 +29,24 @@ export function dayText(
 export function capitalized(text: string, language: string) {
     return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
 }
+
+/** "4 jan" */
+function shortDay(day: Day, language: string) {
+    const month = new Intl.DateTimeFormat(language, { month: 'short' }).format(dateOf(day)).replace('.', '');
+
+    return { number: String(dateOf(day).getDate()), month };
+}
+
+export interface Stretch {
+    start: Day;
+    end: Day;
+}
+
+/** The words of some days in a row, for the dictionary to put together: the month is said once when it is the same. */
+export function stretchParts({ start, end }: Stretch, language: string) {
+    const [from, to] = [shortDay(start, language), shortDay(end, language)];
+    const kind: 'one' | 'two' | 'many' =
+        start === end ? 'one' : dateOf(end).getTime() - dateOf(start).getTime() < 1.5 * 86_400_000 ? 'two' : 'many';
+
+    return { kind, from, to, sameMonth: start.slice(0, 7) === end.slice(0, 7) };
+}

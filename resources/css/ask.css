@@ -85,6 +85,26 @@
     box-shadow: none;
 }
 
+/* The same field, always in reach at the bottom of a screen that scrolls. It has its place after the last line. */
+.ask-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 1rem 0 1.25rem;
+    pointer-events: none;
+}
+
+.ask-foot > * {
+    pointer-events: auto;
+}
+
+.ask-foot .ask-field {
+    background: var(--color-panel-raised);
+}
+
 @media (max-width: 767px) {
     .ask-field {
         height: var(--ask-height, 3.5rem);

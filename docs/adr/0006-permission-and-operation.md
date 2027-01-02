@@ -34,7 +34,7 @@ Two questions, answered apart.
 - `workspaces.Assignable` lists who can be given work in a workspace. The maestro and anyone who creates a task choose from it, and from nowhere else.
 - `workspaces.Administrators` lists who hears of a problem in the operation: whoever runs the workspace, in the operation or not. It never goes to an operator.
 
-Neither has a caller yet. They are ready and tested for the tasks, which come next.
+The maestro's plan uses the first ([ADR 0009](0009-from-plan-to-board.md)). The second has no caller yet: it is ready and tested for the delay alerts.
 
 ## Consequences
 

@@ -59,6 +59,15 @@ async function cutAPhoto(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Settings, account', () => {
+    it('says that notices on the phone are not there yet', async () => {
+        const user = userEvent.setup();
+        show();
+
+        await user.click(screen.getByRole('button', { name: 'Ativar avisos' }));
+
+        expect(await findToast('Ainda não implementado')).toBeVisible();
+    });
+
     it.each([
         ['owner', 'Dono', 'Administrador'],
         ['admin', 'Administrador', 'Administrador'],

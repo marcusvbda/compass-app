@@ -12,8 +12,11 @@
 @import './ask.css';
 @import './conversation.css';
 @import './meeting.css';
+@import './proposal.css';
 @import './home.css';
 @import './projects.css';
+@import './overview.css';
+@import './board.css';
 
 @source '../js';
 

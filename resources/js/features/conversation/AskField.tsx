@@ -12,8 +12,8 @@ interface AskFieldProps {
     placeholder: string;
     /** A phone has room for less. */
     shortPlaceholder: string;
-    /** Receives what was typed, which is never blank. */
-    onSend: (text: string) => void;
+    /** Receives what was said, which is never blank, and whether any of it was said aloud. */
+    onSend: (text: string, spoken: boolean) => void;
     /** Without it, there is no microphone. */
     dictation?: Dictation;
     /** On each change of the text. */
@@ -37,10 +37,12 @@ export function AskField({
     const { t } = useTranslation();
     const phone = useMediaQuery('(max-width: 767px)');
     const [text, setText] = useState('');
+    const [spoken, setSpoken] = useState(false);
     const listening = dictation !== undefined && dictation.status !== 'idle';
 
-    const write = (next: string) => {
+    const write = (next: string, aloud = false) => {
         setText(next.slice(0, maxAnswer));
+        setSpoken(next.trim() !== '' && (aloud || spoken));
         onType?.();
     };
 
@@ -53,7 +55,7 @@ export function AskField({
                     event.preventDefault();
                     const words = wordsSchema.safeParse(text);
                     if (words.success && !sending && !listening) {
-                        onSend(words.data);
+                        onSend(words.data, spoken);
                     }
                 }}
             >
@@ -85,7 +87,9 @@ export function AskField({
                                 aria-label={t('ask.voice')}
                                 disabled={sending}
                                 onClick={() =>
-                                    dictation.start((said) => write([text.trim(), said].filter(Boolean).join(' ')))
+                                    dictation.start((said) =>
+                                        write([text.trim(), said].filter(Boolean).join(' '), true),
+                                    )
                                 }
                             >
                                 <Mic aria-hidden />

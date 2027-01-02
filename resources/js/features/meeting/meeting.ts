@@ -1,10 +1,11 @@
 import type { SentAnswer } from '@/features/conversation/turn';
+import type { Proposal } from '@/features/meeting/proposal/proposal';
 import type { Day } from '@/lib/day';
 
 /** The meeting as `meetings.View` sends it. Every count of days comes from the server. */
 export interface Meeting {
     id: number;
-    status: 'thinking' | 'asking' | 'failed';
+    status: 'thinking' | 'asking' | 'failed' | 'planned' | 'approved' | 'rejected';
     failure?: string;
     round: number;
     title: string;
@@ -16,6 +17,9 @@ export interface Meeting {
     line: Line;
     stages: Stage[];
     revision: Revision | null;
+    /** The questions are over. `plan` is null while the maestro works it out. */
+    planning: boolean;
+    plan: Proposal | null;
 }
 
 export type TurnKind =
@@ -78,6 +82,8 @@ export interface MeetingPerson {
     avatarColor: string | null;
     avatarUrl: string | null;
     openTasks: number;
+    /** The day the first of them ends. */
+    nextDue: Day | null;
 }
 
 export interface Way {
@@ -95,7 +101,8 @@ export interface Shortage {
     available: number;
     needed: number;
     missing: number;
-    queue: { key: string; name: string; days: number }[];
+    /** A wait is days in which nothing can be done, such as someone's absence. */
+    queue: { key: string; name: string; days: number; wait?: boolean }[];
     parallel: string[];
     ways: Way[];
 }
@@ -197,13 +204,4 @@ export interface Revision {
     facts: Fact[];
     line: Line | null;
     short: boolean;
-}
-
-/** A meeting left open, in the list of who started it. */
-export interface OpenMeeting {
-    id: number;
-    title: string;
-    /** It waits for the person, and not for the maestro. */
-    waiting: boolean;
-    updatedAt: string;
 }

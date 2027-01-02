@@ -255,10 +255,21 @@ describe('Settings, team', () => {
             'href',
             '/settings/account',
         );
-        expect(card('Ana Prado').queryByRole('button')).not.toBeInTheDocument();
+        expect(card('Ana Prado').queryByRole('button', { name: /^(Editar|Remover)/ })).not.toBeInTheDocument();
         expect(card('Bia Souza').getByText('Operador')).toBeInTheDocument();
         expect(card('Bia Souza').getByText('Designer')).toBeInTheDocument();
         expect(card('Bia Souza').getByText('Cuida das artes.')).toBeInTheDocument();
+    });
+
+    it('says that absences are not kept yet, for who may edit the person', async () => {
+        const user = userEvent.setup();
+        show();
+
+        await user.click(card('Bia Souza').getByRole('button', { name: 'Opções de Bia Souza' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Férias e ausências' }));
+
+        expect(await findToast('Ainda não implementado')).toBeVisible();
+        expect(card('Caio Lima').queryByRole('button', { name: /^Opções/ })).not.toBeInTheDocument();
     });
 
     it('promotes a member, whose position is then not asked', async () => {
@@ -319,7 +330,7 @@ describe('Settings, team', () => {
         );
 
         for (const name of ['Ana Prado', 'Duda Reis', 'Caio Lima']) {
-            expect(card(name).queryByRole('button')).not.toBeInTheDocument();
+            expect(card(name).queryByRole('button', { name: /^(Editar|Remover)/ })).not.toBeInTheDocument();
         }
         expect(screen.getByRole('button', { name: 'Remover Bia Souza da equipe' })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Editar Bia Souza' }));

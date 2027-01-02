@@ -17,6 +17,8 @@ func createAuditEventsTable(ctx context.Context) error {
 		table.BigInteger("actor_user_id").Nullable()
 		// Whom the action was done to, when it is someone other than the actor.
 		table.BigInteger("subject_user_id").Nullable()
+		// What it was done to, when that is not a person. The action says which table.
+		table.BigInteger("record_id").Nullable()
 		table.String("action").Length(64)
 		table.String("result").Length(16)
 		table.String("ip").Length(45).Nullable()

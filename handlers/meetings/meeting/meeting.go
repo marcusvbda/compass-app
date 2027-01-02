@@ -15,6 +15,7 @@ import (
 	"app/handlers/meetings/talk"
 	"app/maestros"
 	"app/meetings"
+	"app/models"
 	"app/services"
 	"app/workspaces"
 )
@@ -57,6 +58,13 @@ func Show(r *web.Request) *web.Response {
 	view, err := services.From(r).Meetings.Show(r, by, id)
 	if err != nil {
 		return talk.Refuse(r, err)
+	}
+	// Nothing is left to do in a meeting that ended.
+	switch view.Status {
+	case models.MeetingApproved:
+		return web.RedirectRoute("projects.show", view.Project)
+	case models.MeetingRejected:
+		return web.RedirectRoute("projects")
 	}
 	maestro, err := maestros.Find(r, by.WorkspaceID)
 	if err != nil {
