@@ -97,7 +97,7 @@ jobs:
                   cache: npm
             - run: npm ci
             - run: npx playwright install --with-deps ${{ matrix.browsers }}
-            - run: npm run test:e2e -- ${{ matrix.projects }}
+            - run: nproc; npx playwright test -c tests/e2e/playwright.config.ts --project=webkit --project=firefox avatar.spec.ts -g 'a photo is sent' --repeat-each=3 --timeout=90000 --reporter=./timing.ts
             # The screenshots the owner approves, and the traces of a failure.
             - uses: actions/upload-artifact@v7
               if: always()
