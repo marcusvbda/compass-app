@@ -543,7 +543,9 @@
                 "switch": "Com a chave ligada, o {{name}} usa a sua descrição para decidir quando uma tarefa deve ser sua. Desligada, você só administra: aprova, acompanha e decide.",
                 "authority": "Ter uma função na operação não tira nada da sua administração. Você continua decidindo, e é você que o {{name}} chama quando algo dá problema."
             }
-        }
+        },
+        "options": "Opções de {{name}}",
+        "absences": "Férias e ausências"
     },
     "invitation": {
         "eyebrow": "Convite",
@@ -692,6 +694,11 @@
                 "label": "Cor",
                 "behindPhoto": "A cor aparece quando não há foto.",
                 "custom": "Outra cor"
+            },
+            "notices": {
+                "title": "Avisos no celular",
+                "description": "Receba o que precisa de você, mesmo com o trakt fechado.",
+                "turnOn": "Ativar avisos"
             }
         },
         "you": "Você",
@@ -784,17 +791,6 @@
             "clear": "Está tudo em dia."
         },
         "clearHint": "Quando algo precisar de você, eu aviso por aqui.",
-        "numbers": {
-            "2": "duas",
-            "3": "três",
-            "4": "quatro",
-            "5": "cinco",
-            "6": "seis",
-            "7": "sete",
-            "8": "oito",
-            "9": "nove",
-            "10": "dez"
-        },
         "pending": {
             "label": "O que precisa de você",
             "viewPlan": "Ver o plano",
@@ -847,6 +843,15 @@
             "waiting": "Esperando sua resposta",
             "thinking": "{{maestro}} está pensando",
             "resume": "Continuar"
+        },
+        "list": {
+            "title": "Em andamento",
+            "end": "{{label}} em {{day}}",
+            "more": "Mostrar mais"
+        },
+        "next": {
+            "description": "Conte o próximo objetivo, e o {{maestro}} planeja com você.",
+            "field": "Qual é o próximo objetivo?"
         }
     },
     "conversation": {
@@ -913,7 +918,8 @@
             "openTasks_one": "{{count}} tarefa aberta",
             "openTasks_many": "{{count}} tarefas abertas",
             "openTasks_other": "{{count}} tarefas abertas",
-            "openTasks_zero": "Nenhuma tarefa aberta"
+            "openTasks_zero": "Nenhuma tarefa aberta",
+            "nextDue": "próxima entrega em {{day}}"
         },
         "split": {
             "slider": "Divisão entre {{left}} e {{right}}"
@@ -1067,5 +1073,110 @@
             "confirmed_many": "{{count}} confirmados",
             "confirmed_other": "{{count}} confirmados"
         }
+    },
+    "numbers": {
+        "1": "uma",
+        "2": "duas",
+        "3": "três",
+        "4": "quatro",
+        "5": "cinco",
+        "6": "seis",
+        "7": "sete",
+        "8": "oito",
+        "9": "nove",
+        "10": "dez"
+    },
+    "count": {
+        "tasks_one": "{{number}} tarefa",
+        "tasks_many": "{{number}} tarefas",
+        "tasks_other": "{{number}} tarefas",
+        "tasks_zero": "nenhuma tarefa",
+        "people_one": "{{number}} pessoa",
+        "people_many": "{{number}} pessoas",
+        "people_other": "{{number}} pessoas"
+    },
+    "days": {
+        "day": "{{number}} {{month}}",
+        "two": "{{from}} e {{to}}",
+        "many": "{{from}} a {{to}}"
+    },
+    "proposal": {
+        "outdated": "O plano mudou desde que você abriu. Confira como ficou e aprove de novo.",
+        "timeline": "O plano no tempo",
+        "nobody": "Sem responsável",
+        "start": "Começo",
+        "dropped": "Sai do plano",
+        "before": "Antes:",
+        "now": "Agora:",
+        "approve": "Aprovar plano",
+        "ask": "Peça um ajuste ao {{maestro}}",
+        "askOther": "Ou peça outra coisa",
+        "title_one": "{{label}} em {{day}}, com {{people}} e {{tasks}}.",
+        "title_many": "{{label}} em {{day}}, com {{people}} e {{tasks}}.",
+        "title_other": "{{label}} em {{day}}, com {{people}} e {{tasks}}.",
+        "title_zero": "{{label}} em {{day}}, com {{tasks}} ainda sem responsável.",
+        "noteAll": "Aqui nada pode atrasar: cada dia perdido, a começar por “{{task}}”, tira a entrega da data.",
+        "note_one": "O caminho aceso é o que não pode atrasar, e “{{task}}” é o que mais pesa nele. Sobra um dia útil até a data.",
+        "note_many": "O caminho aceso é o que não pode atrasar, e “{{task}}” é o que mais pesa nele. Sobram {{count}} dias úteis até a data.",
+        "note_other": "O caminho aceso é o que não pode atrasar, e “{{task}}” é o que mais pesa nele. Sobram {{count}} dias úteis até a data.",
+        "note_zero": "O caminho aceso é o que não pode atrasar: cada dia perdido em “{{task}}” tira a entrega da data. O resto tem respiro.",
+        "change": {
+            "thinking": "Vendo o que muda no plano",
+            "meanwhile": "O plano abaixo continua valendo enquanto isso.",
+            "saved": "O seu pedido está salvo, e o plano continua como estava.",
+            "asked": "Você pediu:",
+            "keep": "Deixar como estava",
+            "accept": "Aceitar mudança",
+            "title_one": "{{number}} tarefa muda, e {{day}} continua de pé.",
+            "title_many": "{{number}} tarefas mudam, e {{day}} continua de pé.",
+            "title_other": "{{number}} tarefas mudam, e {{day}} continua de pé.",
+            "title_zero": "Nenhuma tarefa muda, e {{day}} continua de pé.",
+            "note_one": "{{speech}} A outra tarefa fica igual.",
+            "note_many": "{{speech}} As outras {{number}} ficam iguais.",
+            "note_other": "{{speech}} As outras {{number}} ficam iguais.",
+            "note_zero": "{{speech}}"
+        },
+        "reject": {
+            "button": "Rejeitar",
+            "title": "Rejeitar este plano?",
+            "description": "A reunião termina e nenhum projeto é criado. O que foi conversado fica guardado.",
+            "confirm": "Rejeitar",
+            "cancel": "Voltar"
+        }
+    },
+    "board": {
+        "options": "Opções do projeto",
+        "alerts": "Avisar quando atrasar",
+        "end": "Entrega",
+        "you": "Você",
+        "nobody": "Sem responsável",
+        "until": "Até {{day}}",
+        "ask": "Peça algo ao {{maestro}} ou conte o que aconteceu",
+        "askShort": "Peça algo ao {{maestro}}",
+        "task": {
+            "options": "Opções de {{task}}",
+            "critical": ", não pode atrasar",
+            "start": "Começar",
+            "move": "Começar ou mover",
+            "deliver": "Entregar",
+            "review": "Revisar entrega"
+        },
+        "empty": {
+            "todo": "Nada espera para começar.",
+            "ready": "O que pode começar logo fica aqui.",
+            "doing": "A tarefa vem para cá quando alguém começa.",
+            "review": "O que foi entregue espera aqui pela revisão.",
+            "done": "O que termina fica aqui."
+        },
+        "first": {
+            "today": "hoje",
+            "you": "Valendo! A primeira é sua, e é para {{day}}.",
+            "other": "Valendo! A primeira é com {{name}}, e é para {{day}}.",
+            "nobody": "Valendo! A primeira ainda não tem responsável, e é para {{day}}."
+        },
+        "summary_one": "{{tasks}}, {{people}}. {{label}} em {{day}}.",
+        "summary_many": "{{tasks}}, {{people}}. {{label}} em {{day}}.",
+        "summary_other": "{{tasks}}, {{people}}. {{label}} em {{day}}.",
+        "summary_zero": "{{tasks}}. {{label}} em {{day}}."
     }
 }

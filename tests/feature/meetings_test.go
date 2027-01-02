@@ -829,7 +829,7 @@ func (s *scene) commit(email string) context.Context {
 	s.workspace = models.Workspace{Name: "Two at once"}
 	s.Cleanup(func() {
 		for _, statement := range []string{
-			"delete from ai_usage where workspace_id = $1", "delete from meetings where workspace_id = $1",
+			"delete from ai_usage where workspace_id = $1", "delete from projects where workspace_id = $1", "delete from meetings where workspace_id = $1",
 			"delete from workspaces where id = $1",
 		} {
 			if _, err := db.Exec(ctx, statement, s.workspace.ID); err != nil {

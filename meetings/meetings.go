@@ -1,6 +1,6 @@
 // Package meetings turns a goal into what a plan needs: a short conversation in
 // which the maestro asks, the person answers, and the server counts the questions
-// and the days. Nothing here creates a project.
+// and the days. Only a person's approval of the plan creates a project.
 package meetings
 
 import (
@@ -312,6 +312,10 @@ func (s *Service) Retry(ctx context.Context, by workspaces.Membership, meetingID
 		if t.meeting.Status != models.MeetingFailed && !t.lost(ctx) {
 			return ErrStale
 		}
+		// It may be the plan that failed, and not a question.
+		if again, err := t.redraw(ctx); err != nil || again {
+			return err
+		}
 
 		return t.goOn(ctx)
 	})
@@ -322,7 +326,9 @@ type Summary struct {
 	ID    int64  `json:"id"`
 	Title string `json:"title"`
 	// Waiting is whether the maestro has asked something.
-	Waiting   bool      `json:"waiting"`
+	Waiting bool `json:"waiting"`
+	// Planned is whether there is a plan to approve.
+	Planned   bool      `json:"planned"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
@@ -340,7 +346,8 @@ func Open(ctx context.Context, workspaceID, userID int64) ([]Summary, error) {
 	list := make([]Summary, len(meetings))
 	for i, meeting := range meetings {
 		list[i] = Summary{
-			ID: meeting.ID, Title: meeting.Title, Waiting: meeting.Status != models.MeetingThinking, UpdatedAt: meeting.UpdatedAt,
+			ID: meeting.ID, Title: meeting.Title, Waiting: meeting.Status != models.MeetingThinking,
+			Planned: meeting.Status == models.MeetingPlanned, UpdatedAt: meeting.UpdatedAt,
 		}
 		if meeting.Title == "" {
 			list[i].Title = meeting.Goal

@@ -86,6 +86,10 @@ func Refuse(r *web.Request, err error) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	case errors.Is(err, meetings.ErrStale):
 		return web.JSON(map[string]string{"code": "meeting_moved_on"}).WithStatus(http.StatusConflict)
+	case errors.Is(err, meetings.ErrPlanChanged):
+		return web.JSON(map[string]string{"code": "plan_changed"}).WithStatus(http.StatusConflict)
+	case errors.Is(err, meetings.ErrForbidden):
+		return web.Abort(http.StatusForbidden)
 	case errors.Is(err, meetings.ErrRoutine):
 		return web.Invalid("answer", lang.Get(r, "meeting.routine"))
 	case errors.Is(err, meetings.ErrAnswer):

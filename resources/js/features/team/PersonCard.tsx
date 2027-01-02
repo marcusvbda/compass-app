@@ -29,11 +29,13 @@ interface PersonCardProps {
     href?: string;
     /** A `RemoveBadge`, or what asks before it. Without it, the person cannot be removed. */
     remove?: ReactNode;
+    /** The button of a menu about the person. */
+    options?: ReactNode;
     error?: string;
 }
 
 /** Someone in the team list. */
-export function PersonCard({ person, note, status, onEdit, href, remove, error }: PersonCardProps) {
+export function PersonCard({ person, note, status, onEdit, href, remove, options, error }: PersonCardProps) {
     const { t } = useTranslation();
     const detailsId = useId();
     // Over the whole card, so that its name is not at odds with the text under it.
@@ -84,6 +86,8 @@ export function PersonCard({ person, note, status, onEdit, href, remove, error }
                         </Badge>
                     )}
                 </div>
+                {/* Over what covers the card. */}
+                {options && <div className="absolute right-1.5 bottom-1.5 z-10">{options}</div>}
                 {href && <Link href={href} {...cover} />}
                 {onEdit && <button type="button" onClick={onEdit} {...cover} />}
                 {remove}

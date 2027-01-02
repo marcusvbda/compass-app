@@ -33,6 +33,9 @@ const (
 	MemberDemoted                 = "member.demoted"
 	MemberRemoved                 = "member.removed"
 	KanbanUpdated                 = "kanban.updated"
+	// ProjectApproved has the project, and PlanRejected the meeting.
+	ProjectApproved = "project.approved"
+	PlanRejected    = "plan.rejected"
 )
 
 // Origin is where an action came from.
@@ -49,8 +52,10 @@ type Event struct {
 	ActorUserID int64
 	// SubjectUserID is whom the action was done to.
 	SubjectUserID int64
-	WorkspaceID   int64
-	Origin        Origin
+	// RecordID is what it was done to, when that is not a person.
+	RecordID    int64
+	WorkspaceID int64
+	Origin      Origin
 }
 
 // Record appends event. Pass a transaction's ctx to record with its writes.
@@ -60,6 +65,7 @@ func Record(ctx context.Context, event Event) error {
 		Result:        event.Result,
 		ActorUserID:   optional(event.ActorUserID),
 		SubjectUserID: optional(event.SubjectUserID),
+		RecordID:      optional(event.RecordID),
 		WorkspaceID:   optional(event.WorkspaceID),
 		IP:            optional(event.Origin.IP),
 		RequestID:     optional(truncate(event.Origin.RequestID, 64)),

@@ -15,6 +15,7 @@ import { PersonBadges } from '@/features/team/PersonBadges';
 import { type ApiError, send } from '@/lib/http';
 import { notify } from '@/lib/notify';
 import { manages } from '@/lib/role';
+import { useUnfinished } from '@/lib/useUnfinished';
 import { useValidatedForm } from '@/lib/useValidatedForm';
 import { settingsFrame } from '@/layouts/settings/settingsFrame';
 import type { SharedProps } from '@/types/page';
@@ -70,6 +71,26 @@ function PasswordForm({ email }: { email: string }) {
     );
 }
 
+/** Notices on the person's phone, whichever workspace they come from. */
+function PhoneNotices() {
+    const { t } = useTranslation();
+    const unfinished = useUnfinished();
+
+    return (
+        <section aria-labelledby="account-notices" className="mt-8 border-t border-line pt-6">
+            <h2 id="account-notices" className="text-base font-medium">
+                {t('settings.account.notices.title')}
+            </h2>
+            <div className="mt-1 flex items-center justify-between gap-6 max-md:flex-col max-md:items-stretch">
+                <p className="text-muted">{t('settings.account.notices.description')}</p>
+                <Button variant="secondary" className="shrink-0" onClick={() => unfinished('account-phone-notices')}>
+                    {t('settings.account.notices.turnOn')}
+                </Button>
+            </div>
+        </section>
+    );
+}
+
 interface AccountProps {
     account: AccountData;
     operation: OperationData;
@@ -97,6 +118,7 @@ export default function Account({ account, operation, maestroName }: AccountProp
                     maestroName={maestroName}
                     administrator={manages(workspace?.role)}
                 />
+                <PhoneNotices />
                 <PasswordForm email={account.email} />
             </SettingsPanel>
         </SettingsFrame>

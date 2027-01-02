@@ -18,9 +18,16 @@ export const unfinished = {
         'Tell the maestro that the person is stuck. Open idea, not decided: ask for the reason and tell the maestro. The owner hears of it only if the maestro cannot solve it, or at once when the task is critical.',
     'home-send-message': 'Answer what the person wrote when it is not the goal of a project.',
     'project-start-manual': 'Let the owner set a project up by hand, without the maestro: its goal, people, and tasks.',
-    'meeting-build-plan':
-        'Turn what was agreed in the meeting into a plan, for the person to change, approve, or reject.',
     'meeting-build-routine': 'Set up what has no day to end as a routine: what repeats, how often, and who does it.',
+    'project-ask-maestro': 'Answer what the person asks or tells about a project, from its board.',
+    'project-delay-alerts': 'Tell who runs the project, and who does the task, that something is late or about to be.',
+    'task-move': 'Start a task and move it from one column of the board to another, by dragging it too.',
+    'task-deliver':
+        'Deliver a task with its evidence: a photo, a link with its preview, or a yes or no. Ask the person for it when the day comes.',
+    'task-review': 'Accept what was delivered, or send it back saying what is missing.',
+    'team-absences':
+        'Keep when each person is away, such as on holiday, so that every plan counts it. Today an absence belongs to one plan alone.',
+    'account-phone-notices': 'Send notices to the phone of who allows it, and let them choose which.',
 } as const satisfies Record<string, string>;
 
 export type Unfinished = keyof typeof unfinished;

@@ -35,6 +35,8 @@ type Step struct {
 	// Person does one step at a time. Zero is nobody yet, who waits for nobody.
 	Person int64
 	After  []string
+	// NotBefore is a day it cannot start before. Zero is any day.
+	NotBefore date.Date
 }
 
 // Absence is a stretch in which a person starts and does nothing, both days
@@ -209,7 +211,8 @@ func (g *graph) place(away *calendar, ahead func(a, b int) bool) placement {
 			}
 		}
 
-		step, at := g.steps[next], 0
+		step := g.steps[next]
+		at := away.from(step.NotBefore)
 		for _, other := range g.before[next] {
 			at = max(at, p.end(other))
 		}
@@ -295,6 +298,16 @@ func (c *calendar) day(index int) date.Date {
 	}
 
 	return c.days[index]
+}
+
+// from returns the first moment that is not before a day.
+func (c *calendar) from(day date.Date) int {
+	at := 0
+	for c.day(at).Before(day) {
+		at++
+	}
+
+	return at
 }
 
 // free returns the first moment from `at` in which the person is there for the

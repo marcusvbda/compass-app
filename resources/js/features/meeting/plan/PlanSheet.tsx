@@ -8,7 +8,8 @@ import { usePlanWords } from '@/features/meeting/plan/usePlanWords';
 
 interface PlanSheetProps extends PlanProps {
     disabled: boolean;
-    onRevise: (turnId: number) => void;
+    /** Without it, the answers are not changed anymore. */
+    onRevise?: (turnId: number) => void;
 }
 
 /** The plan on a phone: a strip within reach of the thumb, which opens the whole of it. */
@@ -70,7 +71,7 @@ export function PlanSheet({ facts, line, asking, disabled, onRevise }: PlanSheet
                                         {fact.text}
                                         {words.fact(fact) && <small>{words.fact(fact)}</small>}
                                     </span>
-                                    {fact.state === 'confirmed' && (
+                                    {onRevise && fact.state === 'confirmed' && (
                                         <Button
                                             variant="ghost"
                                             size="icon"

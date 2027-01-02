@@ -3,6 +3,7 @@ import { RadioGroup } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/ui/Avatar';
 import type { MeetingPerson } from '@/features/meeting/meeting';
+import { useStretch } from '@/lib/useStretch';
 
 interface PersonAnswerProps {
     label: string;
@@ -15,6 +16,7 @@ interface PersonAnswerProps {
 /** Who can do it, with what is known of each and nothing supposed. */
 export function PersonAnswer({ label, people, value, disabled, onChange }: PersonAnswerProps) {
     const { t } = useTranslation();
+    const { day } = useStretch();
 
     return (
         <RadioGroup.Root
@@ -44,6 +46,9 @@ export function PersonAnswer({ label, people, value, disabled, onChange }: Perso
                         </span>
                         <span className="choice-load">
                             {t('meeting.person.openTasks', { count: person.openTasks })}
+                            {person.nextDue && (
+                                <small>{t('meeting.person.nextDue', { day: day(person.nextDue) })}</small>
+                            )}
                         </span>
                         <span aria-hidden className="choice-check" data-empty={person.id !== value || undefined}>
                             {person.id === value && <Check strokeWidth={3} />}

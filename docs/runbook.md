@@ -145,13 +145,13 @@ group by workspace_id
 order by dollars desc nulls last;
 ```
 
-After a change to a prompt or a model, play whole meetings with the real provider and read them:
+After a change to a prompt or a model, play whole meetings with the real provider, up to their plan, and read them:
 
 ```bash
 QUEUE_CONNECTION=sync laravel maestro:rehearse --workspace=1
 ```
 
-It runs in local only, prints every turn and the cost, and deletes the meetings. **It spends real money**, which stays in `ai_usage`. `--case` plays a single one.
+It runs in local only, prints every turn, the plan, and the cost, and deletes the meetings. **It spends real money**, which stays in `ai_usage`. `--case` plays a single one.
 
 Look for `ai call without a known cost` in the log: that model needs a price, and the monthly cap does not count it meanwhile. Prices change, so compare `aiusage/prices.json` with the provider's page when you change models.
 

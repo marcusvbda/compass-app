@@ -15,6 +15,8 @@ export interface ConfirmPopoverProps {
     confirmLabel: string;
     cancelLabel: string;
     tone?: 'default' | 'danger';
+    /** Grows up from the button instead of around it, for a button at the bottom of the screen. */
+    upwards?: boolean;
     /** Of the mutation that `onConfirm` runs. */
     pending: boolean;
     error: ApiError | null;

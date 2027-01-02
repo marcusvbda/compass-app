@@ -1,10 +1,11 @@
 import { Mic } from 'lucide-react';
-import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { OwnWords } from '@/features/conversation/OwnWords';
 import type { ConversationState, ConversationTurn, SentAnswer } from '@/features/conversation/turn';
+import { useFocusOnArrival } from '@/features/conversation/useFocusOnArrival';
 import { wordsSchema } from '@/features/conversation/words';
 import type { Dictation } from '@/features/dictation/dictation';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
@@ -14,23 +15,6 @@ const StandingMaestro = lazy(() =>
 );
 
 const moods = { asking: 'attentive', thinking: 'pensive', failed: 'downcast' } as const;
-
-/** Gives the question the focus that the previous answer's button took with it. */
-function useFocusOnArrival(turn: ConversationTurn['id'], asking: boolean) {
-    const question = useRef<HTMLHeadingElement>(null);
-    const arrived = useRef(turn);
-
-    useEffect(() => {
-        if (asking && arrived.current !== turn) {
-            arrived.current = turn;
-            if (!document.activeElement || document.activeElement === document.body) {
-                question.current?.focus({ preventScroll: true });
-            }
-        }
-    }, [asking, turn]);
-
-    return question;
-}
 
 function Sent({ text, spoken }: SentAnswer) {
     const { t } = useTranslation();

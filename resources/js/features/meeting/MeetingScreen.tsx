@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestError } from '@/components/form/RequestError';
 import { Alert } from '@/components/ui/Alert';
@@ -10,16 +10,25 @@ import { RevisionAnswer } from '@/features/meeting/answers/RevisionAnswer';
 import { TurnAnswer } from '@/features/meeting/answers/TurnAnswer';
 import type { AnswerValue, Meeting, Turn } from '@/features/meeting/meeting';
 import { MeetingBar } from '@/features/meeting/MeetingBar';
-import { PlanSheet } from '@/features/meeting/plan/PlanSheet';
 import { PlanStrip } from '@/features/meeting/plan/PlanStrip';
 import { type AnswerBody, useMeetingRequests } from '@/features/meeting/requests';
-import { StagesDialog } from '@/features/meeting/StagesDialog';
 import { useSpeech } from '@/features/meeting/useSpeech';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
 import { type ApiError, maestroReason } from '@/lib/http';
 import { useConnected } from '@/lib/realtime';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useUnfinished } from '@/lib/useUnfinished';
+
+// A meeting is long before it has a plan, and its first load has no room for one.
+const ProposalScreen = lazy(() =>
+    import('@/features/meeting/proposal/ProposalScreen').then((loaded) => ({ default: loaded.ProposalScreen })),
+);
+const PlanSheet = lazy(() =>
+    import('@/features/meeting/plan/PlanSheet').then((loaded) => ({ default: loaded.PlanSheet })),
+);
+const StagesDialog = lazy(() =>
+    import('@/features/meeting/StagesDialog').then((loaded) => ({ default: loaded.StagesDialog })),
+);
 
 /** An answer on its way to being changed. Turn 0 is the goal. */
 interface Changing {
@@ -59,12 +68,16 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
     const unfinished = useUnfinished();
     const voice = useDictation(dictation);
     const speech = useSpeech(workspaceId, meeting.id, meeting.round);
-    const requests = useMeetingRequests(meeting.id);
+    const requests = useMeetingRequests(meeting.id, meeting.plan?.id);
     const [changing, setChanging] = useState<Changing | null>(null);
     const [draft, setDraft] = useState<{ of: string; value: AnswerValue }>({ of: '', value: {} });
     const [correcting, setCorrecting] = useState(false);
 
-    const { revision, turn } = meeting;
+    const { revision, turn, plan: proposal } = meeting;
+    const [openedPlanned] = useState(Boolean(proposal && !proposal.late));
+    const late = proposal?.late;
+    // A plan made for the first time answers no request.
+    const asked = proposal?.change?.request.text ? proposal.change.request : undefined;
     const pending = Object.values(requests).some((request) => request.isPending);
     const topicOf = (id: number) => meeting.topics.find((topic) => topic.turn?.id === id);
 
@@ -115,13 +128,14 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
         const value = draft.of === id ? draft.value : from;
         const label = rest.label && submitLabel(about, value, t) ? rest.label : submitLabel(about, value, t);
         const closing = about.kind === 'close';
+        const error = closing ? (requests.build.error ?? request.error) : request.error;
 
         return (
             <Conversation
                 {...shared}
                 turn={{ ...about, id, ...rest.words }}
                 state={{ status: 'asking' }}
-                sent={rest.words ? undefined : (meeting.sent ?? undefined)}
+                sent={rest.words ? undefined : about === late ? asked : (meeting.sent ?? undefined)}
                 closing={closing}
                 otherAnswer={closing ? t('meeting.close.more') : undefined}
                 wordsSubmit={rest.label}
@@ -134,7 +148,7 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
                               disabled: !closing && !isAnswered(about, value),
                               onSubmit: () => {
                                   if (closing) {
-                                      unfinished('meeting-build-plan');
+                                      requests.build.mutate(undefined);
                                   } else if (about.options?.[value.option ?? -1]?.routine) {
                                       unfinished('meeting-build-routine');
                                   } else {
@@ -145,7 +159,7 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
                         : undefined
                 }
                 onOwnWords={send}
-                error={<AnswerError error={request.error} />}
+                error={<AnswerError error={error} />}
             >
                 <div key={id} className="meeting-control">
                     <TurnAnswer
@@ -175,7 +189,60 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
         retrying,
     });
 
+    /** A plan that does not fit its day is never shown: what has to give is decided first. */
+    const decidingPlan = ({ change, kept, id }: NonNullable<Meeting['plan']>, about: Turn) => {
+        const aside = kept && (
+            <button
+                type="button"
+                className="talk-link"
+                disabled={pending}
+                onClick={() => requests.keep.mutate(undefined)}
+            >
+                {t('proposal.change.keep')}
+            </button>
+        );
+        if (change && change.status !== 'ready') {
+            return (
+                <Conversation
+                    {...shared}
+                    turn={{ ...about, id: `plan-${id}-${change.status}` }}
+                    state={
+                        change.status === 'failed'
+                            ? {
+                                  ...failed(
+                                      change.failure,
+                                      () => requests.redraw.mutate(undefined),
+                                      requests.redraw.isPending,
+                                  ),
+                                  sent: asked,
+                              }
+                            : { status: 'thinking', sent: asked }
+                    }
+                    aside={aside}
+                    error={<AnswerError error={requests.redraw.error ?? requests.keep.error} />}
+                />
+            );
+        }
+
+        return asking(about, {
+            id: `plan-${id}`,
+            from: {},
+            send: ({ way, text, spoken = false }) => {
+                if (way) {
+                    requests.choose.mutate(way);
+                } else if (text) {
+                    requests.adjust.mutate({ text, spoken });
+                }
+            },
+            request: { error: requests.choose.error ?? requests.adjust.error ?? requests.keep.error },
+            aside,
+        });
+    };
+
     const conversation = () => {
+        if (proposal && late) {
+            return decidingPlan(proposal, late);
+        }
         if (changing) {
             const topic = topicOf(changing.turn);
             const consider = (body: AnswerBody) =>
@@ -290,7 +357,7 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
     const plan = {
         facts: shown?.facts ?? meeting.facts,
         line: shown?.line ?? meeting.line,
-        asking: turn?.kind,
+        asking: late?.kind ?? turn?.kind,
         before: shown ? { facts: meeting.facts, line: meeting.line } : undefined,
     };
     const fixed = meeting.status !== 'asking' || pending;
@@ -299,7 +366,8 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
         <div className="meeting">
             <MeetingBar
                 appName={appName}
-                topics={meeting.topics}
+                // Once the questions are over, what changes is the plan.
+                topics={meeting.planning ? [] : meeting.topics}
                 revising={changing?.turn ?? revision?.turnId ?? null}
                 disabled={fixed}
                 onRevise={(id) => revise(id)}
@@ -309,17 +377,46 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
                     {t('meeting.offline')}
                 </p>
             )}
-            <main className="meeting-main">{conversation()}</main>
-            {phone ? <PlanSheet {...plan} disabled={fixed} onRevise={(id) => revise(id)} /> : <PlanStrip {...plan} />}
+            {proposal && !late ? (
+                <Suspense fallback={<main aria-busy className="proposal" />}>
+                    <ProposalScreen
+                        meetingId={meeting.id}
+                        plan={proposal}
+                        maestro={maestro}
+                        accent={accent}
+                        dictation={voice}
+                        requests={requests}
+                        follows={!openedPlanned}
+                    />
+                </Suspense>
+            ) : (
+                <>
+                    <main className="meeting-main">{conversation()}</main>
+                    {phone ? (
+                        <Suspense fallback={<div aria-hidden className="plan-tab" />}>
+                            <PlanSheet
+                                {...plan}
+                                disabled={fixed}
+                                onRevise={meeting.planning ? undefined : (id) => revise(id)}
+                            />
+                        </Suspense>
+                    ) : (
+                        <PlanStrip {...plan} />
+                    )}
+                </>
+            )}
             {correcting && (
-                <StagesDialog
-                    stages={meeting.stages}
-                    estimate={requests.estimate}
-                    onClose={() => {
-                        requests.estimate.reset();
-                        setCorrecting(false);
-                    }}
-                />
+                <Suspense>
+                    <StagesDialog
+                        stages={meeting.stages}
+                        estimate={late ? requests.correct : requests.estimate}
+                        onClose={() => {
+                            requests.estimate.reset();
+                            requests.correct.reset();
+                            setCorrecting(false);
+                        }}
+                    />
+                </Suspense>
             )}
         </div>
     );

@@ -274,18 +274,27 @@ func closingTurn(ctx context.Context) models.MeetingTurn {
 type counts map[string]string
 
 func countdown(ctx context.Context, today date.Date, state models.MeetingState) counts {
+	var deadline date.Date
+	if state.Deadline != nil {
+		deadline = state.Deadline.Date
+	}
+
+	return countUntil(ctx, today, schedule(today, state.Stages), deadline)
+}
+
+// countUntil counts a schedule against a day. The day is zero when there is none.
+func countUntil(ctx context.Context, today date.Date, plan deadlines.Schedule, deadline date.Date) counts {
 	known := counts{}
 	days := func(count int) string { return lang.Choice(ctx, count, "meeting.workdays", "meeting.workdays") }
-	plan := schedule(today, state.Stages)
-	if len(state.Stages) > 0 {
+	if len(plan.Slots) > 0 {
 		known["{first_date}"] = dayText(ctx, today, plan.End)
 	}
-	if deadline := state.Deadline; deadline != nil && !deadline.Date.IsZero() {
-		known["{deadline}"] = dayText(ctx, today, deadline.Date)
-		available := deadlines.Workdays(today, deadline.Date)
+	if !deadline.IsZero() {
+		known["{deadline}"] = dayText(ctx, today, deadline)
+		available := deadlines.Workdays(today, deadline)
 		known["{workdays}"] = days(available)
-		if len(state.Stages) > 0 {
-			known["{missing}"] = days(plan.Missing(deadline.Date))
+		if len(plan.Slots) > 0 {
+			known["{missing}"] = days(plan.Missing(deadline))
 			known["{slack}"] = days(max(available-plan.Days, 0))
 		}
 	}

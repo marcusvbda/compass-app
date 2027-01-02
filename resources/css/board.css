@@ -1,0 +1,448 @@
+/*
+ * A project: its name, the line that leads to its end, and under it the columns,
+ * each from its own point of the line. A narrow screen has the line down the
+ * side. Unlayered, like shell.css.
+ */
+.board {
+    --side: calc(var(--gutter) + 4.375rem);
+    grid-area: content;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.75rem var(--side) 0;
+    font-size: 1rem;
+}
+
+.board-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+    gap: 1rem 1.25rem;
+    min-height: 6.5rem;
+}
+
+.board-head h1 {
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 2.375rem;
+    font-weight: 450;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.board-head h1 + p {
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+    font-size: 1.0625rem;
+}
+
+.board-maestro {
+    display: flex;
+    align-items: center;
+}
+
+.board-bubble {
+    max-width: 27rem;
+    padding: 0.875rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-brand) 62%, var(--color-control-border));
+    border-radius: 1.125rem 1.125rem 0.25rem;
+    color: var(--color-light);
+    animation: talk-arrive 0.4s ease-out;
+}
+
+.board .board-stage {
+    flex: none;
+    min-height: 0;
+    width: 8rem;
+    height: 6.5rem;
+    --w: 5rem;
+    --x: 50cqw;
+    --y: 0.75rem;
+}
+
+.board-stage :is(.maestro-stage-space, .maestro-stage-glow) {
+    display: none;
+}
+
+.board-head .board-more {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    margin-right: -0.75rem;
+}
+
+/* ---- the line and its columns ---- */
+.board-columns {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(22rem, 2.4fr) repeat(var(--others), minmax(12.5rem, 1fr));
+    gap: 1.375rem;
+    /* Its lights are wider than it, and the columns scroll inside it when they do not fit. */
+    margin: 0 -1.5rem;
+    padding: 1.5rem 1.5rem 2.5rem;
+    overflow-x: auto;
+}
+
+.board-column {
+    position: relative;
+    min-width: 0;
+    padding: 1.75rem 1.125rem 2rem;
+    border: 1px solid;
+    border-color: transparent;
+    border-image: linear-gradient(color-mix(in srgb, var(--color-line) 90%, transparent), transparent 80%) 1;
+    border-block: 0;
+    background: linear-gradient(color-mix(in srgb, var(--color-panel-raised) 80%, transparent), transparent 75%);
+}
+
+.board-column[data-place='todo'] {
+    background:
+        radial-gradient(
+            ellipse 34rem 14rem at 20% 0,
+            color-mix(in srgb, var(--color-brand-strong) 22%, transparent),
+            transparent
+        ),
+        linear-gradient(color-mix(in srgb, var(--color-panel-raised) 80%, transparent), transparent 75%);
+}
+
+/* The stretch of the line over a column, up to the next one. */
+.board-column::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: calc(-1.375rem - 2px);
+    left: -1px;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        var(--color-control-border),
+        color-mix(in srgb, var(--color-brand) 55%, var(--color-control-border))
+    );
+}
+
+.board-column:nth-last-child(2)::before {
+    right: -1px;
+}
+
+.board-column[data-place='todo']::before {
+    background: linear-gradient(90deg, var(--color-brand) 60%, var(--color-control-border));
+}
+
+.board-column::after {
+    content: '';
+    position: absolute;
+    top: -0.375rem;
+    left: 1.125rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--column);
+    border-radius: 50%;
+    background: var(--color-ink);
+}
+
+.board-column[data-place='todo']::after {
+    border-color: var(--color-brand);
+    background: color-mix(in srgb, var(--color-brand) 30%, var(--color-light));
+    box-shadow: 0 0 1rem var(--color-brand);
+}
+
+.board-end {
+    position: absolute;
+    top: 1.0625rem;
+    right: 1.0625rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-light);
+    box-shadow: 0 0 1.25rem 0.125rem var(--color-brand);
+}
+
+.board-column h2 {
+    margin-bottom: 1rem;
+    color: var(--color-light);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.board-column h2 span {
+    margin-left: 0.375rem;
+    color: var(--color-muted);
+    font-weight: 400;
+}
+
+.board-tasks {
+    container-type: inline-size;
+}
+
+.board-column ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+    gap: 0.8125rem;
+}
+
+.board-empty {
+    padding: 2.25rem 1.25rem;
+    border: 1px dashed var(--color-line);
+    border-radius: 1.25rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+/* ---- a task ---- */
+.task {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 7.125rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: linear-gradient(to bottom right, var(--color-panel-raised), var(--color-panel));
+    box-shadow: 0 0.75rem 1.5rem color-mix(in srgb, var(--color-shade) 30%, transparent);
+}
+
+.task h3 {
+    padding-right: 1.75rem;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 450;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.task .task-more {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    color: var(--color-muted);
+}
+
+.task-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.task-person {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    color: var(--color-light);
+    font-size: 0.9375rem;
+}
+
+.task-days {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.task[data-next] {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 2rem;
+    padding: 1.375rem 1.5rem;
+    border-color: color-mix(in srgb, var(--color-brand) 70%, var(--color-control-border));
+    border-radius: 1.5rem;
+    background: linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--color-brand-strong) 17%, var(--color-panel)),
+        color-mix(in srgb, var(--color-brand-strong) 5%, var(--color-panel))
+    );
+}
+
+.task[data-next] h3 {
+    padding: 0;
+    font-size: 1.625rem;
+}
+
+.task-details {
+    grid-column: 1;
+    color: var(--color-muted);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.task[data-next] .task-foot {
+    display: grid;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    grid-template-columns: auto auto;
+    align-content: space-between;
+    justify-content: end;
+    gap: 0.875rem 1.25rem;
+    margin: 0;
+    padding: 0.25rem 2.5rem 0 0;
+}
+
+.task[data-next] .task-days {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: end;
+    color: var(--color-brand);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.task[data-next] .task-person {
+    justify-self: end;
+}
+
+.task[data-next] .task-foot .ui-button {
+    grid-column: 2;
+}
+
+/* In a narrow column, one thing under the other. */
+@container (max-width: 30rem) {
+    .task[data-next] {
+        display: flex;
+        padding: 1.125rem;
+    }
+
+    .task[data-next] h3 {
+        padding-right: 2rem;
+        font-size: 1.375rem;
+    }
+
+    .task[data-next] .task-foot {
+        width: 100%;
+        margin-top: 0.75rem;
+        padding: 0;
+        justify-content: space-between;
+    }
+
+    .task[data-next] .task-days,
+    .task[data-next] .task-person {
+        justify-self: start;
+    }
+}
+
+/* ---- the field to talk to the maestro, painted in ask.css ---- */
+.board-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 1rem 0 1.25rem;
+    pointer-events: none;
+}
+
+.board-foot .ask {
+    pointer-events: auto;
+}
+
+.board-foot .ask-field {
+    background: var(--color-panel-raised);
+}
+
+@media (max-width: 1365px) {
+    .board {
+        --side: 2rem;
+    }
+}
+
+@media (max-width: 1023px) {
+    .board-head {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .board-maestro {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---- a phone: the line down the side ---- */
+@media (max-width: 767px) {
+    .board {
+        --side: 1.125rem;
+        padding-top: 1.25rem;
+    }
+
+    .board-head {
+        min-height: 0;
+    }
+
+    .board-head h1 {
+        font-size: 1.875rem;
+    }
+
+    .board-bubble {
+        flex: 1;
+    }
+
+    .board .board-stage {
+        width: 6rem;
+        margin-right: -0.5rem;
+    }
+
+    .board-columns {
+        display: block;
+        margin: 1.25rem 0 0;
+        padding: 0 0 2rem;
+        overflow: visible;
+    }
+
+    .board-column,
+    .board-column[data-place='todo'] {
+        padding: 0 0 1.75rem 1.75rem;
+        border: 0;
+        background: none;
+    }
+
+    .board-column::before,
+    .board-column[data-place='todo']::before,
+    .board-column:nth-last-child(2)::before {
+        top: 0.75rem;
+        right: auto;
+        bottom: -0.75rem;
+        left: 0.375rem;
+        width: 2px;
+        height: auto;
+        background: var(--color-control-border);
+    }
+
+    .board-column[data-place='todo']::before {
+        background: linear-gradient(var(--color-brand) 70%, var(--color-control-border));
+    }
+
+    .board-column::after {
+        top: 0.3125rem;
+        left: 0;
+    }
+
+    .board-end {
+        top: auto;
+        right: auto;
+        bottom: 0.75rem;
+        left: -0.0625rem;
+    }
+
+    .board-empty {
+        padding: 1rem;
+    }
+
+    .task {
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .board-bubble {
+        animation: none;
+    }
+}

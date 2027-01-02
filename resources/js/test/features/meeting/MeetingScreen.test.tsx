@@ -151,7 +151,7 @@ describe('answering', () => {
     it('chooses a person by what is known of them', async () => {
         const fetch = stubFetch({});
         const user = userEvent.setup();
-        const person = { responsibilities: '', avatarColor: null, avatarUrl: null, openTasks: 0 };
+        const person = { nextDue: null, responsibilities: '', avatarColor: null, avatarUrl: null, openTasks: 0 };
         open({
             turn: turn('person', {
                 people: [
@@ -275,7 +275,7 @@ describe('choosing a day', () => {
         open({ turn: turn('date', { calendar }) });
 
         await user.click(button('Ver e corrigir'));
-        const dialog = within(screen.getByRole('dialog', { name: 'Quanto tempo leva cada etapa' }));
+        const dialog = within(await screen.findByRole('dialog', { name: 'Quanto tempo leva cada etapa' }));
         expect(dialog.getByText('Você corrigiu')).toBeVisible();
         expect(dialog.getByRole('button', { name: 'Refazer a conta' })).toBeDisabled();
         await user.click(dialog.getByRole('button', { name: 'Aumentar: Definir' }));
@@ -525,7 +525,7 @@ describe('on a phone', () => {
             ],
         });
 
-        await user.click(button(/O plano até aqui.*1 confirmado/));
+        await user.click(await screen.findByRole('button', { name: /O plano até aqui.*1 confirmado/ }));
         const sheet = within(screen.getByRole('dialog', { name: 'O plano até aqui' }));
         expect(sheet.getByText('decidindo agora')).toBeVisible();
         expect(sheet.getByText('Lista fechada')).toBeVisible();

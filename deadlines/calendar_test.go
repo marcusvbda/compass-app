@@ -85,3 +85,14 @@ func TestLastDaySkipsWhatIsNotAWorkday(t *testing.T) {
 		}
 	}
 }
+
+func TestAHolidayHasAName(t *testing.T) {
+	for text, want := range map[string]deadlines.Holiday{
+		"2027-02-08": "carnival", "2027-02-09": "carnival", "2027-02-10": "", "2027-03-26": "good_friday",
+		"2027-09-07": "independence", "2027-09-08": "", "2027-12-25": "christmas",
+	} {
+		if got := deadlines.HolidayOn(day(t, text)); got != want {
+			t.Errorf("HolidayOn(%s) = %q, want %q", text, got, want)
+		}
+	}
+}

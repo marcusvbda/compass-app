@@ -14,4 +14,5 @@ var All = []any{
 	maestros.StoreDrawing{},
 	meetings.Think{},
 	meetings.Revise{},
+	meetings.Draw{},
 }

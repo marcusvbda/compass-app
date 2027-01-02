@@ -19,6 +19,7 @@ export function ConfirmPopoverGlass({
     confirmLabel,
     cancelLabel,
     tone = 'default',
+    upwards = false,
     pending,
     error,
     onConfirm,
@@ -51,7 +52,13 @@ export function ConfirmPopoverGlass({
     return (
         <GlassPopover tempo="quick" open={open} onOpenChange={change}>
             <PopoverTrigger render={<Anchor trigger={trigger} />} />
-            <GlassPopoverContent initialFocus={() => cancel.current} collisionPadding={12} className="z-50 w-80">
+            <GlassPopoverContent
+                over={upwards ? 'edge' : 'center'}
+                side={upwards ? 'top' : undefined}
+                initialFocus={() => cancel.current}
+                collisionPadding={12}
+                className="z-50 w-80 text-light!"
+            >
                 <GlassPopoverTitle>{title}</GlassPopoverTitle>
                 <GlassPopoverDescription>{description}</GlassPopoverDescription>
                 <RequestError error={error} />

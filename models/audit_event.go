@@ -18,10 +18,12 @@ type AuditEvent struct {
 	WorkspaceID *int64 `json:"workspace_id"`
 	ActorUserID *int64 `json:"actor_user_id"`
 	// SubjectUserID is whom the action was done to.
-	SubjectUserID *int64      `json:"subject_user_id"`
-	Action        string      `json:"action"`
-	Result        AuditResult `json:"result"`
-	IP            *string     `json:"-"`
-	RequestID     *string     `json:"request_id"`
-	CreatedAt     time.Time   `json:"created_at"`
+	SubjectUserID *int64 `json:"subject_user_id"`
+	// RecordID is what it was done to, in the table the action is about.
+	RecordID  *int64      `json:"record_id"`
+	Action    string      `json:"action"`
+	Result    AuditResult `json:"result"`
+	IP        *string     `json:"-"`
+	RequestID *string     `json:"request_id"`
+	CreatedAt time.Time   `json:"created_at"`
 }

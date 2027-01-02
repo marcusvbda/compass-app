@@ -72,6 +72,19 @@ func print(c *console.Console, result rehearsal.Result) {
 	for _, stage := range result.Last.Stages {
 		c.Linef("   # %s: %d", stage.Name, stage.Days)
 	}
+	if plan := result.Last.Plan; plan != nil {
+		c.Linef("   = plan from %s to %s, for %s", plan.Start, plan.End, plan.Deadline)
+		if plan.Late != nil {
+			c.Linef("   = it does not fit: %d ways out", len(plan.Late.Shortage.Ways))
+		}
+		names := map[int64]string{}
+		for _, person := range plan.People {
+			names[person.ID] = person.Name
+		}
+		for _, task := range plan.Tasks {
+			c.Linef("   = %s to %s  %s (%s)", task.Start, task.End, task.Title, names[task.Person])
+		}
+	}
 	if result.Last.Failure != "" {
 		c.Linef("   ! the meeting stopped: %s", result.Last.Failure)
 	}

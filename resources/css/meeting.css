@@ -133,6 +133,7 @@
 }
 
 .meeting-leave {
+    grid-column: -2;
     display: flex;
     align-items: center;
     justify-self: end;
@@ -527,6 +528,13 @@
     font-weight: 500;
 }
 
+.choice-load small {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
 /* ---- an amount in two ---- */
 .split {
     display: grid;
@@ -832,6 +840,13 @@
 .queue-days[data-late] {
     padding: 0 0 0 calc(var(--inside) * 100%);
     color: var(--color-light);
+}
+
+/* Days in which nothing can be done. */
+.queue li[data-wait] .queue-days {
+    border: 1px dashed var(--color-control-border);
+    background: none;
+    color: var(--color-muted);
 }
 
 .queue-name {

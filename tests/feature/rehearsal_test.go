@@ -18,7 +18,7 @@ func TestTheRehearsalPlaysEveryCaseAndLeavesNoMeeting(t *testing.T) {
 	s := &scene{T: t, client: client.ActingAs(&person), person: person, workspace: workspace}
 
 	played := client.Command(fmt.Sprintf("maestro:rehearse --workspace=%d", workspace.ID)).AssertSuccessful()
-	for _, said := range []string{"== good ==", "== vague ==", "== impossible ==", "[deadline]", "== turn ==", "== injection ==", "[close]", "no known price"} {
+	for _, said := range []string{"== good ==", "== vague ==", "== impossible ==", "[deadline]", "== turn ==", "== injection ==", "[close]", "= plan from", "no known price"} {
 		played.AssertOutputContains(said)
 	}
 	if left := s.count("meetings"); left != 0 {
