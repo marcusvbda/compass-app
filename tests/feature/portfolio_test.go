@@ -420,8 +420,8 @@ func TestThePageSendsTheListAsItWasAskedFor(t *testing.T) {
 	s.project(t, "Inverno", day(2027, 3, 1), todo("photos", "Fotos", s.rafa, day(2027, 1, 4), day(2027, 1, 15)))
 	s.project(t, "Vitrine", day(2027, 3, 1))
 
-	s.client.ActingAs(&s.ana).Get("/projects?search="+url.QueryEscape("RAFAEL")+"&view=late").AssertOK().
-		AssertProp("filters.search", "RAFAEL").AssertProp("filters.view", "all").AssertProp("today", "2027-01-04").
+	s.client.ActingAs(&s.ana).Get("/projects?search="+url.QueryEscape("RENATO")+"&view=late").AssertOK().
+		AssertProp("filters.search", "RENATO").AssertProp("filters.view", "all").AssertProp("today", "2027-01-04").
 		AssertPropCount("projects.data", 1).AssertProp("projects.data.0.name", "Inverno").AssertProp("projects.data.0.now.found", true).
 		AssertProp("counts.all", 1).AssertProp("counts.total", 2).AssertPropCount("people", 1).AssertProp("maestroName", "Tom")
 	s.client.ActingAs(&s.renato).Get("/projects").AssertOK().AssertPropCount("projects.data", 1).
