@@ -215,7 +215,7 @@ for (const { name, ...size } of sizes) {
         await page.getByRole('link', { name: 'Sair e continuar depois' }).click();
         await expect(page).toHaveURL('/projects');
         await inspect(page, info, 'left open');
-        await page.getByRole('link', { name: /Continuar/ }).click();
+        await page.getByRole('listitem').filter({ hasText: 'Continuar' }).click();
         await asks(page, 'Como está o material?');
         await expect(page).toHaveURL(address);
 
