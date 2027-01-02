@@ -199,21 +199,18 @@ func ResultOf(err error) models.AIResult {
 	}
 }
 
-// Allow refuses a workspace that spent what its month, in UTC, allows. Calls of
-// unknown cost are not in the sum. Calls that run together may pass the cap by
-// what they cost, because a cost is known only at the end.
+// Allow refuses a workspace that spent what its month allows. Calls that run
+// together may pass the cap by what they cost, because a cost is known only at
+// the end.
 func (l *Ledger) Allow(ctx context.Context, workspaceID int64) error {
 	if l.cap == 0 {
 		return nil
 	}
-	now := date.Now(ctx).UTC()
-	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
-	spent, err := db.SelectOne[int64](ctx,
-		"select coalesce(sum(cost_micros), 0)::bigint from ai_usage where workspace_id = ? and created_at >= ?", workspaceID, month)
+	month, err := l.Month(ctx, workspaceID)
 	if err != nil {
-		return fmt.Errorf("sum the workspace's ai cost: %w", err)
+		return err
 	}
-	if spent >= l.cap {
+	if month.State() == Reached {
 		return ErrOverBudget
 	}
 

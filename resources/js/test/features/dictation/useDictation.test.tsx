@@ -142,7 +142,7 @@ describe('speaking in place of typing', () => {
     it.each([
         [{ status: 200, body: { text: '' } }, /Não ouvi nada/],
         [{ status: 429, body: { code: 'maestro_unavailable', reason: 'too_many' } }, /Muitas gravações seguidas/],
-        [{ status: 503, body: { code: 'maestro_unavailable', reason: 'over_budget' } }, /limite de uso da IA/],
+        [{ status: 503, body: { code: 'maestro_unavailable', reason: 'over_budget' } }, /limite de consumo de IA/],
         [{ status: 500 }, /Não consegui passar sua fala/],
     ])('explains what the server could not write: %o', async (answer, message) => {
         stubFetch(answer);

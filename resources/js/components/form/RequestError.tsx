@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { MaestroFailure } from '@/components/maestro/MaestroFailure';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import type { ApiError } from '@/lib/http';
@@ -18,7 +19,7 @@ export function RequestError({ error }: { error: ApiError | null }) {
     return (
         <Alert variant="error" className="mt-4">
             {failure.kind === 'throttled' && t('request.throttled', { count: failure.seconds })}
-            {failure.kind === 'maestro-unavailable' && t(`maestro.unavailable.${failure.reason}`)}
+            {failure.kind === 'maestro-unavailable' && <MaestroFailure reason={failure.reason} />}
             {failure.kind === 'meeting-moved-on' && t('meeting.movedOn')}
             {failure.kind === 'plan-changed' && t('proposal.outdated')}
             {failure.kind === 'unexpected' && t('request.unexpected')}

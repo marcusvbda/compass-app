@@ -70,7 +70,13 @@ export const shared: {
     workspace: Workspace | null;
     workspaces: Workspace[];
     canCreateWorkspace: boolean;
-    summary?: { maestroName: string; autonomy: string; columns: number; people: number };
+    summary?: {
+        maestroName: string;
+        autonomy: string;
+        columns: number;
+        people: number;
+        usagePercent: number | null;
+    };
 } = {
     appName: 'Sample',
     auth: { user: null },

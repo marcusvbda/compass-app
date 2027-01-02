@@ -216,7 +216,7 @@ describe('telling the maestro something', () => {
 
         await say('Quero dobrar as vendas');
 
-        expect(await findAlert()).toHaveTextContent('O workspace chegou ao limite de uso da IA neste mês.');
+        expect(await findAlert()).toHaveTextContent('O workspace atingiu o limite de consumo de IA deste mês.');
         expect(screen.getByRole('textbox')).toHaveValue('Quero dobrar as vendas');
     });
 

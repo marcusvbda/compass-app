@@ -1,6 +1,7 @@
 import * as m from 'motion/react-m';
 import { useTranslation } from 'react-i18next';
 import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
+import type { Mood } from '@/components/maestro/maestroMotion';
 import { MaestroThreads } from '@/components/maestro/MaestroThreads';
 import { drawing } from '@/features/maestro/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
@@ -8,7 +9,7 @@ import { useEyeDrag } from '@/features/onboarding/useEyeDrag';
 import { useSpokenLine } from '@/features/onboarding/useSpokenLine';
 
 /** What the panel is about, which decides how the maestro listens. */
-type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'you' | 'team' | 'account';
+type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'you' | 'team' | 'account' | 'usage';
 
 const moods = {
     workspace: 'attentive',
@@ -17,10 +18,13 @@ const moods = {
     you: 'attentive',
     team: 'cheerful',
     account: 'attentive',
+    usage: 'relaxed',
 } as const;
 
 interface OnboardingStageProps {
     step: StageStep;
+    /** In place of the step's own. */
+    mood?: Mood;
     accent: string;
     maestro: MaestroValues;
     /** The eyes were dragged on the preview. */
@@ -30,7 +34,15 @@ interface OnboardingStageProps {
 }
 
 /** The preview: the maestro as configured, and an example of how it speaks. */
-export function OnboardingStage({ step, accent, maestro, onEyes, name, line }: OnboardingStageProps) {
+export function OnboardingStage({
+    step,
+    mood = moods[step],
+    accent,
+    maestro,
+    onEyes,
+    name,
+    line,
+}: OnboardingStageProps) {
     const { t } = useTranslation();
     const spoken = useSpokenLine(line);
     // Only on the maestro's own step, and never the default ball's.
@@ -59,7 +71,7 @@ export function OnboardingStage({ step, accent, maestro, onEyes, name, line }: O
             >
                 <MaestroCharacter
                     conducts={false}
-                    mood={moods[step]}
+                    mood={mood}
                     eyeColor={maestro.eyeColor}
                     {...drawing(maestro, maestro.shape)}
                 />

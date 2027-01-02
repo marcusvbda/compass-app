@@ -23,8 +23,12 @@
 
     --color-danger: #ff9d7a;
     --color-success: #86e0ab;
+    /* Something to watch. Away from the brand's orange and from the danger. */
+    --color-warning: #ffd75e;
     /* Fills what takes something away. White reads on it. */
     --color-remove: #d92d3a;
+    /* Text about something that stopped. */
+    --color-stopped: #ff8f97;
     --color-light: #fff;
     --color-shade: #000;
 

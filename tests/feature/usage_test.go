@@ -1,0 +1,118 @@
+package feature_test
+
+import (
+	"net/http"
+	"testing"
+	"time"
+
+	"go.laravel.com/date"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+	"go.laravel.com/webtest"
+
+	"app/aiwork"
+	"app/models"
+	"app/tests"
+)
+
+const dollar = int64(1_000_000)
+
+// spend records a call of the workspace, at a cost that is unknown when nil.
+func spend(t *testing.T, client *laraveltest.Client, workspaceID, userID int64, micros *int64, at time.Time) {
+	t.Helper()
+	err := model.Create(client.Context(), &models.AIUsage{
+		WorkspaceID: workspaceID, UserID: userID, Work: "plan", Result: models.AISucceeded,
+		InputTokens: 10, CostMicros: micros, CreatedAt: at,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func capped(dollars string) laraveltest.Option {
+	return laraveltest.Env(map[string]string{"AI_WORKSPACE_MONTHLY_USD": dollars})
+}
+
+func TestTheUsageOfTheMonthIsShownAgainstItsCap(t *testing.T) {
+	client := tests.New(t, capped("20"))
+	client.TravelTo(monday)
+	ana, workspace := member(t, client, models.RoleOwner)
+	bia, other := member(t, client, models.RoleOwner)
+	first := time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC)
+	spend(t, client, workspace.ID, ana.ID, new(9*dollar), first.Add(-time.Second))
+	spend(t, client, workspace.ID, ana.ID, new(5*dollar), first)
+	spend(t, client, workspace.ID, ana.ID, new(3*dollar), monday)
+	spend(t, client, workspace.ID, ana.ID, nil, monday)
+	spend(t, client, other.ID, bia.ID, new(19*dollar), monday)
+
+	page := func() *webtest.Response { return client.ActingAs(&ana).Get("/settings/usage") }
+
+	page().AssertOK().AssertInertia("Settings/Usage").
+		AssertProp("usage.state", "within").
+		AssertProp("usage.start", "2027-01-01").AssertProp("usage.renews", "2027-02-01").
+		AssertProp("usage.spent", 8*dollar).AssertProp("usage.cap", 20*dollar).AssertProp("usage.left", 12*dollar).
+		AssertProp("usage.percent", 40).AssertProp("usage.unpriced", 1).
+		AssertProp("summary.usagePercent", 40)
+
+	spend(t, client, workspace.ID, ana.ID, new(8*dollar), monday)
+	page().AssertProp("usage.state", "near").AssertProp("usage.percent", 80)
+	spend(t, client, workspace.ID, ana.ID, new(6*dollar), monday)
+	page().AssertProp("usage.state", "reached").
+		AssertProp("usage.spent", 22*dollar).AssertProp("usage.left", 0).AssertProp("usage.percent", 100)
+
+	// The next month, in UTC, starts from nothing.
+	client.TravelTo(time.Date(2027, time.February, 1, 0, 0, 0, 0, time.UTC))
+	page().AssertProp("usage.state", "within").AssertProp("usage.spent", 0).
+		AssertProp("usage.start", "2027-02-01")
+}
+
+func TestAWorkspaceWithoutACapSeesWhatItUsed(t *testing.T) {
+	client := tests.New(t, capped("0"))
+	ana, workspace := member(t, client, models.RoleOwner)
+	spend(t, client, workspace.ID, ana.ID, new(3*dollar), date.Now(client.Context()))
+
+	client.ActingAs(&ana).Get("/settings/usage").AssertOK().
+		AssertProp("usage.state", "uncapped").AssertProp("usage.spent", 3*dollar).
+		AssertProp("summary.usagePercent", nil)
+}
+
+func TestOnlyWhoRunsTheWorkspaceSeesItsUsage(t *testing.T) {
+	client := tests.New(t)
+	_, workspace := member(t, client, models.RoleOwner)
+	admin, _ := member(t, client, models.RoleAdmin, workspace)
+	operator, _ := member(t, client, models.RoleOperator, workspace)
+
+	client.Get("/settings/usage").AssertRedirect("/login")
+	client.ActingAs(&admin).Get("/settings/usage").AssertOK()
+	client.ActingAs(&operator).Get("/settings/usage").AssertForbidden()
+	client.ActingAs(&operator).Get("/settings/account").AssertOK().AssertPropMissing("summary")
+}
+
+// Wherever the maestro stops for the cap, the page hears that it was the cap.
+func TestTheMaestroSaysItStoppedForTheCap(t *testing.T) {
+	s := scenery(t, capped("1"))
+	spend(t, s.client, s.workspace.ID, s.person.ID, new(dollar), monday)
+
+	s.client.PostJSON("/maestro/messages", map[string]any{"message": goal, "creation_key": anotherKey}).
+		AssertStatus(http.StatusServiceUnavailable).
+		AssertJSONPath("code", "maestro_unavailable").AssertJSONPath("reason", string(aiwork.OverBudget))
+	dictate(s.client, "speech.webm", webm).AssertStatus(http.StatusServiceUnavailable).
+		AssertJSONPath("code", "maestro_unavailable").AssertJSONPath("reason", string(aiwork.OverBudget))
+
+	s.start()
+	if view := s.view(); view.Status != models.MeetingFailed || view.Failure != string(aiwork.OverBudget) || view.Goal.Text != goal {
+		t.Errorf("view = %+v", view)
+	}
+	s.fake.AssertPromptedCount(0)
+}
+
+func TestThePlanSaysItStoppedForTheCap(t *testing.T) {
+	s, _ := ready(t)
+	spend(t, s.client, s.workspace.ID, s.person.ID, new(1_000*dollar), monday)
+
+	s.adjust("A Bia sai de férias.")
+	plan := s.plan()
+	if plan.Change == nil || plan.Change.Failure != string(aiwork.OverBudget) {
+		t.Errorf("change = %+v", plan.Change)
+	}
+}

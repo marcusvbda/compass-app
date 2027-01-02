@@ -597,6 +597,7 @@
             "workspace": "Workspace",
             "maestro": "Maestro",
             "autonomy": "Autonomia",
+            "usage": "Consumo",
             "kanban": "Kanban",
             "team": "Equipe",
             "account": "Conta"
@@ -623,6 +624,43 @@
         "autonomy": {
             "title": "Até onde o {{name}} vai sozinho",
             "description": "A mudança vale a partir do momento em que você salvar."
+        },
+        "usage": {
+            "title": "Consumo de IA",
+            "description": "Quanto o {{name}} e o ditado usaram neste mês, e até onde podem ir.",
+            "percent": "{{value}}%",
+            "month": "Usado em {{month}}",
+            "of": "de {{cap}}",
+            "meter": "Consumo do mês",
+            "meterText": "{{spent}} de {{cap}}, {{percent}}%",
+            "cap": "Teto do mês",
+            "left": "Resta",
+            "renews": "Renova em",
+            "noCap": "Sem teto",
+            "state": {
+                "within": "Dentro do limite",
+                "near": "Perto do limite",
+                "reached": "Limite atingido",
+                "uncapped": "Sem teto"
+            },
+            "near": {
+                "title": "{{percent}}% do teto já foi usado",
+                "description": "Ao chegar em {{cap}}, o {{name}} e o ditado param até {{day}}. O que está salvo continua aberto para todos."
+            },
+            "reached": {
+                "title": "O {{name}} e o ditado pararam",
+                "description": "O workspace usou tudo o que podia neste mês. Eles voltam em {{day}}. Projetos, tarefas e reuniões continuam abertos para todos."
+            },
+            "say": {
+                "within": "Tem folga neste mês. Pode pedir.",
+                "near": "Estou perto do limite deste mês.",
+                "reached": "Usei tudo o que podia neste mês. Volto em {{day}}.",
+                "uncapped": "Aqui não tenho teto. Só mostro quanto usei."
+            },
+            "unpriced_one": "{{count}} chamada sem preço conhecido não entra nesta conta.",
+            "unpriced_many": "{{count}} chamadas sem preço conhecido não entram nesta conta.",
+            "unpriced_other": "{{count}} chamadas sem preço conhecido não entram nesta conta.",
+            "currency": "Em dólar, como os provedores de IA cobram."
         },
         "team": {
             "title": "Sua equipe",
@@ -949,7 +987,7 @@
             "no-microphone": "Nenhum microfone encontrado. Conecte um ou escreva sua resposta.",
             "silent": "Não ouvi nada. Fale mais perto do microfone e tente de novo.",
             "too-many": "Muitas gravações seguidas. Aguarde um minuto e tente de novo.",
-            "over-budget": "O workspace chegou ao limite de uso da IA neste mês. Escreva sua resposta.",
+            "over-budget": "O workspace atingiu o limite de consumo de IA deste mês. O ditado volta no dia 1º. Por enquanto, escreva.",
             "failed": "Não consegui passar sua fala para texto. Tente de novo ou escreva."
         }
     },
@@ -958,9 +996,10 @@
         "more": "Aumentar: {{label}}"
     },
     "maestro": {
+        "seeUsage": "Ver o consumo do workspace",
         "unavailable": {
             "too_many": "Foram muitas mensagens seguidas. Espere um minuto e tente de novo.",
-            "over_budget": "O workspace chegou ao limite de uso da IA neste mês.",
+            "over_budget": "O workspace atingiu o limite de consumo de IA deste mês. O maestro volta a responder no dia 1º.",
             "invalid": "Não consegui chegar a uma boa resposta. Tente de novo.",
             "timed_out": "Demorei demais para responder. Tente de novo.",
             "unavailable": "Não consegui responder agora. Tente de novo em instantes."
