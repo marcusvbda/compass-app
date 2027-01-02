@@ -41,6 +41,19 @@ The domain is `projects`. A project has its columns, copied from the workspace's
 - A task is someone's through `workspace_members`. Removing them leaves it with nobody, and does not delete it.
 - Whoever runs the workspace sees every project. An operator sees those in which they have a task, and in them their own tasks or all, as `task_visibility` says. Anything else is a `404`.
 
+### The list of projects
+
+`portfolio` builds the page: the projects and the person's open meetings, in one list. It is one SQL query whatever the number of projects, because the builder cannot join two kinds of row and pick one task for each.
+
+- **What happens now** is the open task that has started and whose last day has not passed, the first to end when there are many. Without one, it is the next to start, or the last that ended. Nothing can be delivered yet, so a date is all that is known, and the page says no more than that: no progress and no delay.
+- **The milestones** are those of the meeting. The maestro says which one each task leads to, and the server dates it by the last of them when the plan is approved (`project_milestones`).
+- **The order** is a cursor of group, rank, and ID. It carries the day it was decided on, so midnight moves nothing for who is reading.
+- **The search** compares text without case or accents and without `LIKE`, so nothing typed is special. It reads every project of the workspace: an index would need the accents taken out in a column, and a thousand projects answer far below the budget without it.
+- **Who sees what** is part of every query, the counts included. Whoever sees only their own tasks cannot search or filter by a colleague, and the answer does not tell that there is one.
+- The scale of time is drawn by the browser, from the day the server says it is in the workspace.
+
+An approval broadcasts `ProjectsChanged`, without saying which project, to those who run the workspace and to the operators who work in it. Each page reads its own list again.
+
 ## Consequences
 
 - **The board only shows.** Moving, delivering, and reviewing a task are in the [registry of unfinished items](../ai/frontend.md#what-is-not-implemented-yet), with no column in the database until they are built.

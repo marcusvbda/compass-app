@@ -11,7 +11,6 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-	"go.laravel.com/pagination"
 
 	"app/kanban"
 	"app/models"
@@ -30,6 +29,13 @@ type Draft struct {
 	EndLabel         string
 	StartsOn, EndsOn date.Date
 	Tasks            []DraftTask
+	Milestones       []DraftMilestone
+}
+
+// DraftMilestone is a state the project reaches, and when.
+type DraftMilestone struct {
+	Name      string
+	ReachedOn date.Date
 }
 
 // DraftTask is a task of a project to create.
@@ -87,6 +93,18 @@ func Create(ctx context.Context, workspaceID int64, draft Draft) (int64, error) 
 	}
 	if err := model.CreateMany(ctx, waits); err != nil {
 		return 0, fmt.Errorf("create task dependencies: %w", err)
+	}
+	milestones := make([]models.ProjectMilestone, len(draft.Milestones))
+	for i, milestone := range draft.Milestones {
+		milestones[i] = models.ProjectMilestone{
+			WorkspaceID: workspaceID, ProjectID: project.ID, Name: milestone.Name, ReachedOn: milestone.ReachedOn,
+		}
+	}
+	if err := model.CreateMany(ctx, milestones); err != nil {
+		return 0, fmt.Errorf("create project milestones: %w", err)
+	}
+	if err := notify(ctx, workspaceID, project.ID); err != nil {
+		return 0, err
 	}
 
 	return project.ID, nil
@@ -157,33 +175,6 @@ func visible(ctx context.Context, by workspaces.Membership) (query *model.Builde
 	}
 
 	return query, member, nil
-}
-
-// Summary is a project in the list.
-type Summary struct {
-	ID       int64     `json:"id"`
-	Name     string    `json:"name"`
-	EndsOn   date.Date `json:"endsOn"`
-	EndLabel string    `json:"endLabel"`
-}
-
-// PageSize is how many projects are listed at a time.
-const PageSize = 20
-
-// List returns a page of the projects the person may see, the newest first.
-func List(ctx context.Context, by workspaces.Membership, page pagination.Page) (*pagination.CursorPaginator[Summary], error) {
-	query, _, err := visible(ctx, by)
-	if err != nil {
-		return nil, err
-	}
-	found, err := query.OrderByDesc("id").CursorPaginate(ctx, page)
-	if err != nil {
-		return nil, fmt.Errorf("list projects: %w", err)
-	}
-
-	return found.Map(func(project models.Project) Summary {
-		return Summary{ID: project.ID, Name: project.Name, EndsOn: project.EndsOn, EndLabel: project.EndLabel}
-	}), nil
 }
 
 // Load is what a person has to do in every project of the workspace.

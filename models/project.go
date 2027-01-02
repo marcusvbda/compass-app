@@ -22,6 +22,15 @@ type Project struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// ProjectMilestone is a state the project reaches on its way, named in the meeting.
+type ProjectMilestone struct {
+	ID          int64     `json:"id"`
+	WorkspaceID int64     `json:"workspace_id"`
+	ProjectID   int64     `json:"project_id"`
+	Name        string    `json:"name"`
+	ReachedOn   date.Date `json:"reached_on"`
+}
+
 // ProjectColumn is a column of a project's board, copied from the workspace's
 // when the project started.
 type ProjectColumn struct {

@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 target=80
-packages="accounts aiscript aiusage aiwork assets audit deadlines demo dictation invitations kanban maestros meetings observability onboarding photos projects prompts rehearsal security systemmail workspaces"
+packages="accounts aiscript aiusage aiwork assets audit deadlines demo dictation invitations kanban maestros meetings observability onboarding photos portfolio projects prompts rehearsal security systemmail workspaces"
 
 profile=$(mktemp)
 trap 'rm -f "$profile"' EXIT

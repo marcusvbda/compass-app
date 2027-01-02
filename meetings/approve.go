@@ -124,7 +124,28 @@ func (t talk) project(content models.PlanContent, plan deadlines.Schedule) proje
 		})
 	}
 
+	draft.Milestones = milestones(t.meeting.State.V.Stages, content, plan)
+
 	return draft
+}
+
+// milestones dates what the meeting named: each is reached when the last task that
+// leads to it is over. One that no task leads to has no day, and is left out.
+func milestones(stages []models.MeetingStage, content models.PlanContent, plan deadlines.Schedule) []projects.DraftMilestone {
+	var found []projects.DraftMilestone
+	for _, stage := range stages {
+		var last date.Date
+		for i, slot := range plan.Slots {
+			if content.Tasks[i].Milestone == stage.Key && slot.End.After(last) {
+				last = slot.End
+			}
+		}
+		if stage.Milestone != "" && !last.IsZero() {
+			found = append(found, projects.DraftMilestone{Name: stage.Milestone, ReachedOn: last})
+		}
+	}
+
+	return found
 }
 
 // name is what the maestro called the project, or the beginning of the goal.

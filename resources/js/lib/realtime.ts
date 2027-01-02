@@ -93,6 +93,41 @@ export function useReloadOnSubscribe(channel: string, prop: string) {
     }, [channel, prop]);
 }
 
+/**
+ * Runs `handler` once the private channel is joined, and on each time it is joined
+ * again after a dropped connection: what was sent in between is lost.
+ */
+export function useCatchUp(channel: string, handler: VoidFunction) {
+    const onJoined = useEffectEvent(handler);
+
+    useEffect(() => {
+        if (!available()) {
+            return undefined;
+        }
+        let left = false;
+        const joined = () => {
+            if (!left) {
+                onJoined();
+            }
+        };
+        void load().then(({ echo }) => {
+            if (!left) {
+                const subscription = echo().private(channel).subscribed(joined) as {
+                    subscription?: { subscribed: boolean };
+                };
+                // The frame of the page may have joined it already.
+                if (subscription?.subscription?.subscribed) {
+                    joined();
+                }
+            }
+        });
+
+        return () => {
+            left = true;
+        };
+    }, [channel]);
+}
+
 /** Whether what happens on the server still reaches the page. */
 export function useConnected() {
     return useSyncExternalStore(

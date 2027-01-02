@@ -48,6 +48,7 @@ type DraftTask struct {
 	NotBefore    string   `json:"not_before" ai:"max_len=10" description:"YYYY-MM-DD, only when the person said it cannot start before that day. Empty otherwise."`
 	ReducedDays  *int     `json:"reduced_days" description:"Its workdays in the smaller plan of cut: 0 when it is left out, null when it does not change."`
 	ReducedTitle string   `json:"reduced_title" ai:"max_len=40" description:"Its title in the smaller plan, only when it would be another."`
+	Milestone    string   `json:"milestone" ai:"max_len=40" description:"The key of the stage in 'known' whose milestone is reached with this task. Empty if it is part of none."`
 }
 
 // DraftAbsence is a stretch in which someone is away.
@@ -221,12 +222,13 @@ type desk struct {
 	room
 	// base is the plan to change, or nil to make the first one.
 	base     *models.PlanContent
+	stages   []models.MeetingStage
 	deadline date.Date
 	label    string
 }
 
 func (t talk) desk(plan models.MeetingPlan, plans versions, team []workspaces.Person) desk {
-	d := desk{room: t.room(team)}
+	d := desk{room: t.room(team), stages: t.meeting.State.V.Stages}
 	if deadline := t.meeting.State.V.Deadline; deadline != nil {
 		d.deadline, d.label = deadline.Date, deadline.Label
 	}
@@ -287,6 +289,10 @@ func (d desk) check(draft Draft) error {
 		if task.ReducedDays == nil || *task.ReducedDays > 0 {
 			left++
 		}
+		stage := func(stage models.MeetingStage) bool { return stage.Key == task.Milestone }
+		if task.Milestone != "" && !slices.ContainsFunc(d.stages, stage) {
+			add("milestone of task %q is not the key of a stage in known", task.Key)
+		}
 		if task.NotBefore != "" {
 			if _, err := d.day(task.NotBefore); err != nil {
 				add("not_before of task %q %w", task.Key, err)
@@ -344,6 +350,7 @@ func (d desk) content(ctx context.Context, draft Draft) (models.PlanContent, err
 			Key: task.Key, Title: short40(task.Title), Details: prompts.Clean(task.Details), Days: task.Days,
 			After: slices.Compact(slices.Sorted(slices.Values(task.After))), Person: task.Person,
 			Reduced: task.ReducedDays, ReducedTitle: short40(task.ReducedTitle), Fixed: d.fixed(task),
+			Milestone: task.Milestone,
 		}
 		made.NotBefore, _ = date.Parse(task.NotBefore)
 		content.Tasks[i] = made

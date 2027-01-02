@@ -2,6 +2,7 @@
 package projects
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -11,32 +12,51 @@ import (
 
 	"app/aiwork"
 	"app/maestros"
-	"app/meetings"
+	"app/portfolio"
 	"app/projects"
 	"app/workspaces"
 )
 
-// Index renders the projects the person may see. The person's role is in the shared
-// workspace. Only who runs the workspace starts a project with the maestro, so
-// only they are sent its name, and the meetings they left open.
+// asked is what the address asks of the list.
+type asked struct {
+	Search string `json:"search"`
+	View   string `json:"view"`
+	Person int64  `json:"person"`
+	// Loaded is how much a page that is read again already had.
+	Loaded int `json:"loaded"`
+}
+
+// Index renders what the workspace is working on, as far as the person may see. The
+// person's role is in the shared workspace. Only who runs the workspace starts a
+// project with the maestro, so only they are sent its name.
 func Index(r *web.Request) *web.Response {
 	membership := workspaces.Current(r.Context())
-	list, err := projects.List(r, *membership, r.Page(projects.PageSize))
+	var input asked
+	if err := r.QueryInto(&input); err != nil {
+		return web.Fail(err)
+	}
+	desk, err := portfolio.Open(r, *membership, portfolio.NewFilters(input.Search, input.View, input.Person))
 	if err != nil {
 		return web.Fail(err)
 	}
-	props := inertia.Props{"projects": inertia.Merge(list).AppendAt("data").MatchOn("data.id")}
+	page := r.Page(portfolio.PageSize)
+	if page.Cursor.IsZero() {
+		page.Size = min(max(input.Loaded, portfolio.PageSize), portfolio.MaxRefresh)
+	}
+	rows := func(ctx context.Context) (any, error) { return desk.Rows(ctx, page) }
+	props := inertia.Props{
+		"projects": inertia.Merge(inertia.Func(rows)).AppendAt("data").MatchOn("data.key"),
+		"counts":   inertia.Lazy(desk.Counts),
+		"people":   inertia.Lazy(desk.People),
+		"filters":  desk.Filters(),
+		"today":    desk.Today(),
+	}
 	if membership.Role.Manages() {
 		maestro, err := maestros.Find(r, membership.WorkspaceID)
 		if err != nil {
 			return web.Fail(err)
 		}
-		open, err := meetings.Open(r, membership.WorkspaceID, membership.UserID)
-		if err != nil {
-			return web.Fail(err)
-		}
 		props["maestroName"] = maestro.Name
-		props["meetings"] = open
 		props["dictation"] = aiwork.Hears(r)
 	}
 

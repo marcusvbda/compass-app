@@ -2,32 +2,29 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OpenMeeting } from '@/features/meeting/meeting';
-import type { ProjectPage } from '@/features/projects/projects';
 import Projects from '@/pages/Projects';
 import { dismissToasts, findAlert, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../support/app';
 import { stubBrowser } from '../support/dom';
-import { reload, shared, signedIn, visit } from '../support/inertia';
+import { shared, signedIn, visit } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
-const noProjects: ProjectPage = { data: [], next_cursor: null };
+const none = {
+    projects: { data: [], next_cursor: null },
+    counts: { all: 0, yours: 0, planning: 0, total: 0 },
+    people: [],
+    filters: { search: '', view: 'all' as const, person: 0 },
+    today: '2027-01-04',
+};
 const example = 'Ex.: lançar a coleção de verão até fevereiro';
 const field = () => screen.getByRole('textbox', { name: 'Seu primeiro objetivo' });
 
-function renderProjects(
-    role: 'owner' | 'operator',
-    {
-        avatarUrl = null,
-        meetings,
-        projects = noProjects,
-    }: { avatarUrl?: string | null; meetings?: OpenMeeting[]; projects?: ProjectPage } = {},
-) {
+function renderProjects(role: 'owner' | 'operator', { avatarUrl = null }: { avatarUrl?: string | null } = {}) {
     shared.auth = { user: { ...signedIn, avatarUrl } };
     shared.workspace = { id: 7, name: 'Acme', role };
-    const sent = role === 'owner' ? { maestroName: 'Nina', dictation: true, meetings } : {};
+    const sent = role === 'owner' ? { maestroName: 'Nina', dictation: true } : {};
 
-    return renderPage(<Projects projects={projects} {...sent} />);
+    return renderPage(<Projects {...none} {...sent} />);
 }
 
 beforeEach(() => stubBrowser());
@@ -122,32 +119,6 @@ describe('the projects of an owner who has none', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('lists the meetings left open, and whose turn it is', () => {
-        const updatedAt = '2027-01-04T12:00:00Z';
-        renderProjects('owner', {
-            meetings: [
-                { id: 3, title: 'Linha nova', waiting: true, updatedAt },
-                { id: 4, title: 'Loja da praia', waiting: false, updatedAt },
-            ],
-        });
-
-        expect(screen.getByRole('heading', { name: 'Reuniões que você deixou abertas' })).toBeVisible();
-        expect(screen.getByRole('link', { name: /Linha nova.*Esperando sua resposta/ })).toHaveAttribute(
-            'href',
-            '/meetings/3',
-        );
-        expect(screen.getByRole('link', { name: /Loja da praia.*Nina está pensando/ })).toHaveAttribute(
-            'href',
-            '/meetings/4',
-        );
-    });
-
-    it('says nothing of meetings when there are none', () => {
-        renderProjects('owner', { meetings: [] });
-
-        expect(screen.queryByText(/deixou abertas/)).not.toBeInTheDocument();
-    });
-
     it('starts over with the text in another workspace', async () => {
         const user = userEvent.setup();
         const { rerender, client } = renderProjects('owner');
@@ -156,7 +127,7 @@ describe('the projects of an owner who has none', () => {
 
         rerender(
             <QueryClientProvider client={client}>
-                <Projects projects={noProjects} maestroName="Otto" />
+                <Projects {...none} maestroName="Otto" />
             </QueryClientProvider>,
         );
 
@@ -191,57 +162,5 @@ describe('the projects of an operator who is in none', () => {
 
         expect(screen.queryByText(/coloque sua foto/)).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    });
-});
-
-describe('the projects there are', () => {
-    const year = new Date().getFullYear();
-    const projects: ProjectPage = {
-        data: [
-            { id: 40, name: 'Linha nova', endsOn: `${year}-02-26`, endLabel: 'No ar' },
-            { id: 41, name: 'Loja da praia', endsOn: `${year + 1}-03-01`, endLabel: '' },
-        ],
-        next_cursor: null,
-    };
-
-    it('are listed with their end, under the field for the next goal', async () => {
-        const fetch = stubFetch({ status: 200, body: { meeting: 12 } });
-        const user = userEvent.setup();
-        renderProjects('owner', {
-            projects,
-            meetings: [{ id: 3, title: 'Outra linha', waiting: true, updatedAt: '2027-01-04T12:00:00Z' }],
-        });
-
-        expect(screen.getByRole('heading', { level: 1, name: 'Projetos' })).toBeVisible();
-        expect(screen.getByRole('link', { name: /Linha nova.*No ar em 26 de fevereiro$/ })).toHaveAttribute(
-            'href',
-            '/projects/40',
-        );
-        expect(screen.getByRole('link', { name: /Loja da praia/ })).toHaveTextContent(
-            `Entrega em 1 de março de ${year + 1}`,
-        );
-        expect(screen.getByRole('link', { name: /Outra linha/ })).toHaveAttribute('href', '/meetings/3');
-        expect(screen.queryByRole('button', { name: 'Mostrar mais' })).not.toBeInTheDocument();
-
-        await user.type(screen.getByRole('textbox', { name: 'Qual é o próximo objetivo?' }), 'Vender mais{Enter}');
-        await waitFor(() => expect(visit).toHaveBeenCalledWith('/meetings/12', expect.anything()));
-        expect(sentBody(fetch)).toEqual({ goal: 'Vender mais', creation_key: expect.any(String) });
-    });
-
-    it('come a page at a time', async () => {
-        const user = userEvent.setup();
-        renderProjects('owner', { projects: { ...projects, next_cursor: 'abc' } });
-
-        await user.click(screen.getByRole('button', { name: 'Mostrar mais' }));
-
-        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['projects'], data: { cursor: 'abc' } }));
-    });
-
-    it('are all that an operator sees', () => {
-        renderProjects('operator', { projects });
-
-        expect(screen.getByRole('link', { name: /Linha nova/ })).toBeVisible();
-        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 });

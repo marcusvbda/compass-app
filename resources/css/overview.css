@@ -1,0 +1,1121 @@
+/*
+ * The projects there are. Each one is a line with its name, what happens in it
+ * now, and its way from today to the light of its delivery, under one scale of
+ * time. A phone has a drawing of its own, at the end. Unlayered, like shell.css.
+ */
+.overview {
+    --side: calc(var(--gutter) + 4.375rem);
+    /* What the scale leaves at its right, for the day of the last light. */
+    --room: 4.25rem;
+    --row: 2.875rem;
+    --glow: color-mix(in srgb, var(--color-brand) 62%, transparent);
+    --ember: color-mix(in srgb, var(--color-brand) 45%, var(--color-light));
+    grid-area: content;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-x: clip;
+    padding: 1.5rem var(--side) 0;
+    font-size: 1rem;
+}
+
+.overview .ask-foot {
+    margin-top: auto;
+}
+
+/* ---- the title, the filters, and the search ---- */
+.overview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.125rem;
+}
+
+.overview-head h1 {
+    margin-right: 1.75rem;
+    color: var(--color-light);
+    font-family: var(--font-display);
+    font-size: 2.625rem;
+    font-weight: 450;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.list-filters {
+    display: flex;
+    gap: 0.875rem;
+}
+
+.list-views {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.3125rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+    background: var(--color-panel);
+}
+
+.list-views label,
+.list-filters .list-person {
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.list-views label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 0.625rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+        color 0.2s,
+        background-color 0.2s;
+}
+
+/* As tall as a finger needs, with its frame. */
+.list-views label::after {
+    content: '';
+    position: absolute;
+    inset: -0.3125rem 0;
+}
+
+.list-views b {
+    font-weight: 400;
+}
+
+.list-views label:hover {
+    color: var(--color-light);
+}
+
+.list-views label:has(:checked) {
+    background: var(--color-line);
+    color: var(--color-light);
+}
+
+.list-views label:has(:checked) b {
+    color: var(--color-brand);
+}
+
+.list-views label:has(:focus-visible) {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+}
+
+.list-filters .list-person {
+    min-height: 3.125rem;
+    border-color: var(--color-line);
+    border-radius: 0.875rem;
+}
+
+.list-filters .list-person[data-chosen] {
+    border-color: var(--color-brand);
+}
+
+.list-person svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-muted);
+}
+
+.list-search {
+    display: flex;
+    flex: 0 1 21.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    height: 3.125rem;
+    margin-left: auto;
+    padding: 0 0.1875rem 0 1.125rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 0.875rem;
+    background: var(--color-panel);
+    color: var(--color-muted);
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.list-search:focus-within {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--color-brand) 18%, transparent);
+}
+
+.list-search svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.list-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    outline: none;
+    background: none;
+    color: var(--color-light);
+    font-size: 1rem;
+    text-overflow: ellipsis;
+}
+
+.list-search input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+}
+
+.list-answer {
+    color: var(--color-muted);
+}
+
+.list-answer:not(:empty) {
+    margin-top: 1.75rem;
+}
+
+.list-answer button,
+.project-group-all {
+    color: var(--color-brand);
+}
+
+.list-answer button {
+    padding: 0 0.625rem;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.project-failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.25rem;
+    color: var(--color-danger);
+}
+
+/* ---- the scale of time ---- */
+.project-rows {
+    margin-top: 1.25rem;
+}
+
+.ruler {
+    position: sticky;
+    top: var(--navbar);
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 43fr 57fr;
+    pointer-events: none;
+}
+
+/* Hides what scrolls under it. */
+.ruler::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1rem -0.75rem;
+    z-index: -1;
+    background: linear-gradient(var(--art-sky) 76%, transparent);
+}
+
+.ruler p {
+    position: relative;
+    grid-column: 2;
+    height: 2.5rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 2.5rem;
+}
+
+.ruler :is(b, span) {
+    position: absolute;
+    left: calc(var(--at, 0) * (100% - var(--room)));
+    translate: -50%;
+}
+
+.ruler b {
+    color: var(--color-light);
+    font-weight: 500;
+}
+
+/* ---- the groups ---- */
+.project-groups {
+    position: relative;
+    padding-bottom: 1.25rem;
+}
+
+/* Today, from the first line to the last. */
+.project-groups::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 43%;
+    z-index: 1;
+    width: 2px;
+    margin-left: -1px;
+    background: linear-gradient(transparent, var(--color-brand) 2.5rem calc(100% - 2.5rem), transparent);
+    box-shadow: 0 0 1.125rem 0.125rem color-mix(in srgb, var(--color-brand) 42%, transparent);
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+.project-groups section {
+    position: relative;
+}
+
+.project-groups h2 {
+    display: inline-block;
+    padding: 0.875rem 0 0.4375rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.project-groups section:first-child h2 {
+    padding-top: 0.25rem;
+}
+
+.ui-button.project-group-all {
+    min-height: 2.75rem;
+    margin: -1rem 0 -0.75rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+/* ---- a project in one line ---- */
+.project {
+    position: relative;
+    display: grid;
+    grid-template-columns: 19fr 24fr 57fr;
+    align-items: center;
+    height: var(--row);
+    border-top: 1px solid var(--hairline);
+}
+
+/* The light under the line that is pointed at. */
+.project::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1.5rem;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--color-brand) 11%, transparent) 30% 60%,
+        transparent
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.project:is(:hover, :has(:focus-visible))::before,
+.project[data-featured]::before {
+    opacity: 1;
+}
+
+.project > * {
+    position: relative;
+    grid-row: 1;
+    min-width: 0;
+}
+
+/* Its own place would cut what reaches the whole line. */
+.project .project-name {
+    position: static;
+    overflow: hidden;
+    padding-right: 1rem;
+    outline: none;
+    color: var(--color-light);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The whole line opens the project. */
+.project-name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+.project-name:focus-visible::after {
+    border-radius: 0.5rem;
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+}
+
+.project-now {
+    display: flex;
+    align-items: center;
+    padding-right: 1.25rem;
+    color: var(--color-muted);
+    white-space: pre;
+    transition: color 0.2s;
+}
+
+.project:is(:hover, :has(:focus-visible)) .project-now {
+    color: var(--color-text);
+}
+
+/* Only the name of the task gives way. The day is always there. */
+.project-now > * {
+    flex: none;
+}
+
+.project-now .project-task {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project-now > [aria-hidden]:first-child {
+    margin-right: 0.5625rem;
+}
+
+.project-now mark {
+    padding: 0.0625rem 0.25rem;
+    border-radius: 0.3125rem;
+    background: color-mix(in srgb, var(--color-brand) 26%, transparent);
+    color: var(--color-light);
+}
+
+.project-now > b {
+    color: var(--color-brand);
+    font-weight: 500;
+}
+
+.project-task + b {
+    margin-left: 0.625rem;
+}
+
+/* ---- the way ---- */
+.path-ink {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.path-ink stop {
+    stop-color: var(--ember);
+}
+
+.path-ink stop:nth-child(2) {
+    stop-color: color-mix(in srgb, var(--color-brand) 68%, var(--color-ink));
+}
+
+.path {
+    --rise: 0.5625rem;
+    --thick: 2px;
+    --dot: 0.4375rem;
+    --mark: 0.5rem;
+    --light: 0.75rem;
+    grid-column: 3;
+    height: 100%;
+}
+
+.project-end,
+.project-marks {
+    grid-column: 3;
+}
+
+.path-line {
+    position: absolute;
+    inset: calc(50% - var(--rise) / 2) 0 auto;
+    height: var(--rise);
+}
+
+.path-line svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--at, 0.42) * (100% - var(--room)));
+    height: 100%;
+    overflow: visible;
+}
+
+.path-line path {
+    fill: none;
+    stroke-width: var(--thick);
+    vector-effect: non-scaling-stroke;
+}
+
+.path i {
+    position: absolute;
+    top: calc((1 - var(--up, 1)) * 100%);
+    left: calc(var(--at) * (100% - var(--room)));
+    translate: -50% -50%;
+}
+
+.path .path-start {
+    top: calc(50% + var(--rise) / 2);
+    left: 0;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--ember);
+}
+
+.path-mark {
+    width: var(--mark);
+    height: var(--mark);
+    border: 1.5px solid color-mix(in srgb, var(--color-brand) 62%, var(--color-light));
+    background: var(--color-ink);
+    rotate: 45deg;
+}
+
+.path-light {
+    width: var(--light);
+    height: var(--light);
+}
+
+/* Over its glow. */
+.path-light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-brand) 12%, var(--color-light));
+    box-shadow: 0 0 0.75rem 0.125rem var(--glow);
+}
+
+.path-light::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--light) * -1.4) calc(var(--light) * -2.6);
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--color-brand) 48%, transparent),
+        color-mix(in srgb, var(--color-brand) 16%, transparent) 55%,
+        transparent
+    );
+    transition: scale 0.2s;
+}
+
+.project:is(:hover, :has(:focus-visible)) .path-light::before {
+    scale: 1.3;
+}
+
+.project-end {
+    justify-self: start;
+    margin-left: calc(var(--at, 0.42) * (100% - var(--room)) + 0.9375rem);
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+}
+
+/* The delivery is past the scale: the line goes on, and the day is at the edge. */
+.project[data-when='beyond'] .path-line {
+    mask-image: linear-gradient(
+        90deg,
+        black calc(100% - var(--said) - 7rem),
+        transparent calc(100% - var(--said) - 0.75rem)
+    );
+    /* The mask cuts at the box, and the marks are taller than the line. */
+    inset-block: calc(50% - var(--rise) / 2 - 1rem) auto;
+    height: calc(var(--rise) + 2rem);
+}
+
+.project[data-when='beyond'] .path-line svg {
+    top: 1rem;
+    height: var(--rise);
+}
+
+.project[data-when='beyond'] .path-line i {
+    top: calc((1 - var(--up, 1)) * var(--rise) + 1rem);
+}
+
+.project[data-when='beyond'] .path-light {
+    display: none;
+}
+
+.project[data-when='beyond'] .project-end {
+    justify-self: end;
+    margin-left: 0;
+}
+
+/* What is past stays on today, without its light. */
+.project[data-when='past'] .path-light {
+    top: 100%;
+}
+
+.project[data-when='past'] .path-light::after {
+    background: color-mix(in srgb, var(--color-brand) 30%, var(--color-control-border));
+    box-shadow: 0 0 0 3px var(--color-ink);
+}
+
+.project[data-when='past'] .path-light::before {
+    display: none;
+}
+
+.project[data-when='past'] .path-start {
+    display: none;
+}
+
+.project:is([data-when='past'], [data-when='open']) .project-end {
+    color: var(--color-muted);
+}
+
+/* A meeting has no day yet, so its way is only dots. */
+.project[data-when='open'] path {
+    stroke: var(--color-subtle);
+    stroke-dasharray: 0 7;
+    stroke-linecap: round;
+}
+
+.project[data-when='open'] .path-start {
+    background: var(--color-subtle);
+}
+
+.project[data-when='open'] .project-now {
+    color: var(--color-text);
+}
+
+/* ---- the one that stands out ---- */
+.project[data-featured] {
+    /* Its day goes below the line that leaves the scale. */
+    --said: 0rem;
+    grid-template: 1fr 1fr / minmax(0, 1fr) auto 57%;
+    align-items: normal;
+    height: 7.75rem;
+}
+
+.project[data-featured]::before {
+    inset: 0 calc(var(--side) * -1);
+    background:
+        radial-gradient(
+            ellipse 12rem 7rem at
+                calc(
+                    var(--side) + (100% - 2 * var(--side)) * 0.43 + var(--at) *
+                        ((100% - 2 * var(--side)) * 0.57 - var(--room))
+                )
+                38%,
+            color-mix(in srgb, var(--color-brand) 30%, transparent),
+            transparent
+        ),
+        linear-gradient(
+            90deg,
+            transparent 2%,
+            color-mix(in srgb, var(--color-brand) 11%, transparent) 30% 62%,
+            transparent 97%
+        );
+}
+
+.project[data-featured] .project-name {
+    grid-area: 1 / 1;
+    align-self: end;
+    font-family: var(--font-display);
+    font-size: 1.9375rem;
+    font-weight: 450;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.project[data-featured] .project-now {
+    grid-area: 2 / 1;
+    align-self: start;
+    padding-top: 0.375rem;
+    color: var(--color-text);
+    font-size: 1.0625rem;
+}
+
+.project-open {
+    display: grid;
+    grid-area: 1 / 2 / 3;
+    place-items: center;
+    align-self: center;
+    margin-right: 2.625rem;
+    min-height: 2.9375rem;
+    padding: 0 1.125rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--color-brand-strong);
+    box-shadow: 0 0 1.5rem color-mix(in srgb, var(--color-brand-strong) 45%, transparent);
+    color: var(--color-on-brand);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: filter 0.2s;
+}
+
+.project:hover .project-open {
+    filter: brightness(1.1);
+}
+
+.project[data-featured] :is(.path, .project-marks, .project-end) {
+    grid-area: 1 / 3 / 3;
+}
+
+.project[data-featured] .path {
+    --rise: 2rem;
+    --thick: 4px;
+    --dot: 0.8125rem;
+    --mark: 0.6875rem;
+    --light: 1.375rem;
+}
+
+.project[data-featured] .path-mark {
+    border-color: color-mix(in srgb, var(--color-brand) 40%, var(--color-light));
+    border-width: 2px;
+}
+
+.project-marks span {
+    position: absolute;
+    overflow: hidden;
+    color: var(--color-light);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.project-marks {
+    margin-right: var(--room);
+}
+
+.project-marks [data-side='below'] {
+    top: calc(50% + 1.5rem);
+}
+
+.project-marks [data-side='above'] {
+    bottom: calc(50% + 1.875rem);
+}
+
+.project[data-featured] .project-end {
+    display: grid;
+    align-self: center;
+    margin-top: -1.5rem;
+    margin-left: calc(var(--at) * (100% - var(--room)) + 1.625rem);
+}
+
+.project-end b {
+    color: var(--color-light);
+    font-size: 1.1875rem;
+    font-weight: 500;
+}
+
+.project[data-under] .project-end {
+    align-self: end;
+    justify-self: end;
+    margin: 0 0 0.5rem;
+    text-align: right;
+}
+
+/* ---- each way draws itself, once ---- */
+@media (prefers-reduced-motion: no-preference) {
+    .project-rows[data-arriving] .path {
+        animation: path-drawn 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    }
+
+    .project-rows[data-arriving] .project-end {
+        animation: path-said 0.3s 0.45s ease-out both;
+    }
+}
+
+@keyframes path-drawn {
+    from {
+        clip-path: inset(-3rem 100% -3rem -1rem);
+    }
+
+    to {
+        clip-path: inset(-3rem -4rem -3rem -1rem);
+    }
+}
+
+@keyframes path-said {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ---- the rest of the list ---- */
+.project-skeletons p {
+    display: grid;
+    grid-template-columns: 19fr 24fr 57fr;
+    align-items: center;
+    height: var(--row);
+}
+
+.project-skeletons i {
+    height: 0.9375rem;
+    margin-right: 22%;
+    border-radius: 0.5rem;
+    background: var(--color-panel-raised);
+}
+
+.project-skeletons i:last-child {
+    margin-right: 0;
+}
+
+/* ---- where the next one starts ---- */
+.overview .ask-foot[data-beside] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 37.5rem) minmax(0, 1fr);
+    align-items: center;
+    margin-inline: calc(var(--side) * -1);
+    padding: 1.5rem var(--side) 0.9375rem;
+    background: linear-gradient(transparent, var(--color-ink) 2rem);
+}
+
+.ask-foot[data-beside] .ask {
+    grid-column: 2;
+}
+
+.ask-foot[data-beside] > button {
+    justify-self: start;
+    margin-left: 0.75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 0.3125rem;
+}
+
+@media (max-width: 1365px) {
+    .overview {
+        --side: 2rem;
+    }
+
+    /* The search has a line of its own when the three do not fit in one. */
+    .overview-head h1 {
+        margin-right: auto;
+    }
+
+    .overview-head .list-search {
+        flex: 0 1 20rem;
+        order: 1;
+        margin-left: 0;
+    }
+
+    .overview-head .list-filters {
+        order: 2;
+        flex-basis: 100%;
+    }
+}
+
+/* ---- a tablet: what happens now goes under the name ---- */
+@media (min-width: 768px) and (max-width: 1099px) {
+    .overview {
+        --row: 4.25rem;
+    }
+
+    .project:not([data-featured]) {
+        grid-template: 1fr 1fr / 43fr 57fr;
+    }
+
+    .project:not([data-featured]) .project-name {
+        grid-area: 1 / 1;
+        align-self: end;
+    }
+
+    .project:not([data-featured]) .project-now {
+        grid-area: 2 / 1;
+        align-self: start;
+    }
+
+    .project:not([data-featured]) :is(.path, .project-end) {
+        grid-area: 1 / 2 / 3;
+    }
+
+    .project[data-featured] {
+        grid-template: auto auto auto / 43fr 57fr;
+        align-content: center;
+        height: 10rem;
+    }
+
+    .project-open {
+        grid-area: 3 / 1;
+        justify-self: start;
+        margin: 0.75rem 0 0;
+    }
+
+    .project[data-featured] :is(.path, .project-marks, .project-end) {
+        grid-area: 1 / 2 / 4;
+    }
+
+    .project-skeletons p {
+        grid-template-columns: 24fr 19fr 57fr;
+    }
+
+    .overview .ask-foot[data-beside] {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .ask-foot[data-beside] .ask {
+        grid-column: 1;
+        width: 100%;
+    }
+}
+
+/* ---- a phone: the name and the day, what happens now, and the way ---- */
+@media (max-width: 767px) {
+    .overview {
+        --side: 1.375rem;
+        --room: 2rem;
+        padding-top: 0.875rem;
+    }
+
+    .overview-head {
+        flex-wrap: wrap;
+        gap: 0.625rem;
+    }
+
+    .overview-head h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 1.875rem;
+    }
+
+    .overview-head .list-search {
+        flex: 1 0 100%;
+        height: 2.875rem;
+    }
+
+    .ui-button.list-search-open {
+        border-color: var(--color-line);
+        color: var(--color-light);
+    }
+
+    .list-search-open svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* More filters than fit scroll by themselves, to the edge of the screen. */
+    .overview-head .list-filters {
+        gap: 0.5rem;
+        overflow-x: auto;
+        margin-inline: calc(var(--side) * -1);
+        padding: 0.25rem var(--side);
+        flex: 1 0 calc(100% + 2 * var(--side));
+        scrollbar-width: none;
+    }
+
+    .list-views {
+        flex: none;
+        gap: 0.5rem;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .list-views label,
+    .list-filters .list-person {
+        flex: none;
+        min-height: 2.5rem;
+        padding: 0 0.875rem;
+        border: 1px solid var(--color-line);
+        border-radius: 0.75rem;
+        font-size: 0.9375rem;
+    }
+
+    .list-views label {
+        gap: 0.5rem;
+    }
+
+    .list-views label::after {
+        inset: -0.125rem 0;
+    }
+
+    .list-views label:has(:checked) {
+        border-color: transparent;
+    }
+
+    .list-answer:not(:empty) {
+        margin-top: 0.875rem;
+        font-size: 0.875rem;
+    }
+
+    .list-answer button {
+        padding: 0 0.375rem;
+        font-size: 0.875rem;
+    }
+
+    .project-rows {
+        margin-top: 0.875rem;
+    }
+
+    .project-rows[data-plain] h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .project-groups::before {
+        display: none;
+    }
+
+    .project-groups h2 {
+        padding: 1rem 0 0.625rem;
+    }
+
+    .project {
+        grid-template: auto auto auto / minmax(0, 1fr) auto;
+        height: auto;
+        padding: 0.875rem 0 0.75rem;
+    }
+
+    .project::before {
+        inset: 0 calc(var(--side) * -1);
+    }
+
+    .project .project-name {
+        grid-area: 1 / 1;
+    }
+
+    .project .project-now {
+        grid-area: 2 / 1 / 3 / 3;
+        min-height: 1.625rem;
+        padding: 0;
+        font-size: 0.9375rem;
+    }
+
+    .project .path {
+        grid-area: 3 / 1 / 4 / 3;
+        height: 1.875rem;
+        margin-inline: 0.4375rem 0;
+    }
+
+    .project .project-end {
+        grid-area: 1 / 2;
+        justify-self: end;
+        margin: 0;
+        font-size: 0.875rem;
+    }
+
+    .project-now mark {
+        padding: 0;
+        border-bottom: 2px solid var(--color-brand);
+        border-radius: 0;
+        background: none;
+    }
+
+    .project[data-when='beyond'] .path-line {
+        mask-image: linear-gradient(90deg, black 55%, transparent 96%);
+    }
+
+    .project[data-featured] {
+        grid-template: auto auto auto auto / minmax(0, 1fr);
+        height: auto;
+        margin-inline: calc(var(--side) * -1);
+        padding: 0.875rem var(--side) 1.125rem;
+        border-block: 1px solid color-mix(in srgb, var(--color-brand) 45%, transparent);
+    }
+
+    .project[data-featured] + .project {
+        border-top: 0;
+    }
+
+    .project[data-featured]::before {
+        inset: 0;
+        background:
+            radial-gradient(
+                ellipse 9rem 6rem at calc(var(--side) + var(--at) * (100% - 2 * var(--side) - var(--room))) 52%,
+                color-mix(in srgb, var(--color-brand) 32%, transparent),
+                transparent
+            ),
+            linear-gradient(
+                color-mix(in srgb, var(--color-brand) 14%, transparent),
+                color-mix(in srgb, var(--color-brand) 4%, transparent)
+            );
+    }
+
+    .project[data-featured] .project-name {
+        grid-area: 1 / 1;
+        padding: 0;
+        font-size: 1.5625rem;
+    }
+
+    .project[data-featured] .project-now {
+        grid-area: 2 / 1;
+        padding: 0;
+        font-size: 1rem;
+    }
+
+    .project[data-featured] :is(.path, .project-end, .project-marks) {
+        grid-area: 3 / 1;
+    }
+
+    .project[data-featured] .path {
+        --rise: 1.5rem;
+        --thick: 3px;
+        --dot: 0.625rem;
+        --mark: 0.5rem;
+        --light: 1.125rem;
+        height: 4.25rem;
+    }
+
+    .project[data-featured] .project-end {
+        justify-self: start;
+        margin: -0.5rem 0 0 calc(var(--at) * (100% - var(--room)) + 2.75rem);
+    }
+
+    .project-end b {
+        font-size: 1rem;
+    }
+
+    .project[data-under] .path {
+        margin-bottom: 1.5rem;
+    }
+
+    .project[data-featured][data-under] .project-end {
+        align-self: end;
+        justify-self: end;
+        margin: 0;
+    }
+
+    .project-open {
+        grid-area: 4 / 1;
+        margin: 0.5rem 0 0;
+    }
+
+    .project-skeletons p {
+        grid-template-columns: 1fr auto;
+        gap: 0.625rem;
+        height: auto;
+        padding: 0.875rem 0;
+    }
+
+    .project-skeletons i {
+        margin: 0 40% 0 0;
+    }
+
+    .project-skeletons i:nth-child(2) {
+        width: 3rem;
+        margin: 0;
+    }
+
+    .project-skeletons i:last-child {
+        grid-column: 1 / -1;
+        margin: 0 20% 0 0;
+    }
+
+    /* There is room for the field alone. */
+    .overview .ask-foot[data-beside] {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: auto;
+        padding: 0.75rem 1.125rem max(0.75rem, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--hairline);
+        background: var(--color-ink);
+    }
+
+    .ask-foot[data-beside] .ask {
+        grid-column: 1;
+        width: 100%;
+    }
+
+    .ask-foot[data-beside] > button {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .overview * {
+        transition: none !important;
+    }
+}

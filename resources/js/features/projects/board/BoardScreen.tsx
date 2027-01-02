@@ -193,7 +193,7 @@ export function BoardScreen({ board, maestro, accent, manages, dictation }: Boar
                 })}
                 <i aria-hidden className="board-end" />
             </div>
-            <div className="board-foot">
+            <div className="ask-foot">
                 <AskField
                     label={t('board.ask', { maestro: maestro.name })}
                     placeholder={t('board.ask', { maestro: maestro.name })}

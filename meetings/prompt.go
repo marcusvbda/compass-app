@@ -67,13 +67,14 @@ You lead a short planning meeting. The person went back and is about to change a
 `}
 
 // draw is the layer of the plan, both the first one and a change to it.
-var draw = prompts.Layer{Name: "plan", Version: 1, Text: `
+var draw = prompts.Layer{Name: "plan", Version: 2, Text: `
 The questions are over. You turn what is known into a plan that a small team can follow, or you change the plan there is, as the person asked. You propose the work, who does it, how long it takes, and what waits for what. The server works out every date, and what cannot slip.
 
 The work:
 - Write the tasks that lead from today to the goal, and no others. Most projects need 5 to 15. Join what one person does in one go. 30 is the limit.
 - A task is something a person finishes. Its title starts with a verb and is short, as on a card. Its details say what it takes for it to be over, or what waits for it.
 - "known" has the stages already estimated. Break them into tasks, or keep them, so that the plan takes about as long as they do. Durations in "fixed" were decided by a person: keep their total.
+- Each stage ends in a milestone. In "milestone", give the key of the stage that each task is part of. The server dates the milestone from the last of them.
 - Put in an approval or a check where the work needs one, as a task of its own.
 
 Who does it:

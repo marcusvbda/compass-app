@@ -32,6 +32,21 @@ func createProjectsTables(ctx context.Context) error {
 		return err
 	}
 
+	err = schema.Create(ctx, "project_milestones", func(table *schema.Blueprint) {
+		table.ID()
+		table.ForeignID("workspace_id")
+		table.ForeignID("project_id")
+		table.String("name").Length(60)
+		table.Date("reached_on")
+
+		table.Foreign("workspace_id", "project_id").References("projects", "workspace_id", "id").CascadeOnDelete()
+		table.Check("project_milestones_name_check", "char_length(name) > 0")
+		table.Index("workspace_id", "project_id", "reached_on")
+	})
+	if err != nil {
+		return err
+	}
+
 	err = schema.Create(ctx, "project_columns", func(table *schema.Blueprint) {
 		table.ID()
 		table.ForeignID("workspace_id")
@@ -72,7 +87,7 @@ func createProjectsTables(ctx context.Context) error {
 		table.Check("tasks_title_check", "char_length(title) > 0")
 		table.Check("tasks_dates_check", "ends_on >= starts_on")
 		table.Unique("workspace_id", "project_id", "id")
-		table.Index("project_id", "position")
+		table.Index("workspace_id", "project_id", "position")
 		// What each person has to do, and what loses its person when they leave.
 		table.Index("workspace_id", "member_id", "ends_on")
 	})

@@ -329,26 +329,6 @@
     }
 }
 
-/* ---- the field to talk to the maestro, painted in ask.css ---- */
-.board-foot {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    padding: 1rem 0 1.25rem;
-    pointer-events: none;
-}
-
-.board-foot .ask {
-    pointer-events: auto;
-}
-
-.board-foot .ask-field {
-    background: var(--color-panel-raised);
-}
-
 @media (max-width: 1365px) {
     .board {
         --side: 2rem;

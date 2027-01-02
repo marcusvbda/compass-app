@@ -321,38 +321,26 @@ func (s *Service) Retry(ctx context.Context, by workspaces.Membership, meetingID
 	})
 }
 
-// Summary is a meeting to take up again.
-type Summary struct {
-	ID    int64  `json:"id"`
-	Title string `json:"title"`
-	// Waiting is whether the maestro has asked something.
-	Waiting bool `json:"waiting"`
-	// Planned is whether there is a plan to approve.
-	Planned   bool      `json:"planned"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// maxOpen is how many open meetings the projects show.
-const maxOpen = 20
-
-// Open returns the person's meetings that did not end, the last one first.
-func Open(ctx context.Context, workspaceID, userID int64) ([]Summary, error) {
-	meetings, err := model.Query[models.Meeting]().
-		Where("workspace_id", "=", workspaceID).Where("user_id", "=", userID).WhereIn("status", models.OpenMeetings).
-		OrderByDesc("updated_at").OrderByDesc("id").Limit(maxOpen).Get(ctx)
+// Questions returns what each of the meetings is waiting to hear, by meeting. One
+// that waits for no answer is not there.
+func Questions(ctx context.Context, workspaceID int64, meetingIDs []int64) (map[int64]string, error) {
+	type row struct {
+		MeetingID int64
+		Question  string
+	}
+	rows, err := db.Table("meeting_turns").Join("meetings", "meetings.id", "=", "meeting_turns.meeting_id").
+		Select("meeting_turns.meeting_id").SelectRaw("meeting_turns.content->>'question' as question").
+		Where("meetings.workspace_id", "=", workspaceID).Where("meetings.status", "=", models.MeetingAsking).
+		WhereIn("meeting_turns.meeting_id", meetingIDs).WhereNull("meeting_turns.superseded_at").
+		OrderBy("meeting_turns.position").Get[row](ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list open meetings: %w", err)
+		return nil, fmt.Errorf("list open questions: %w", err)
 	}
-	list := make([]Summary, len(meetings))
-	for i, meeting := range meetings {
-		list[i] = Summary{
-			ID: meeting.ID, Title: meeting.Title, Waiting: meeting.Status != models.MeetingThinking,
-			Planned: meeting.Status == models.MeetingPlanned, UpdatedAt: meeting.UpdatedAt,
-		}
-		if meeting.Title == "" {
-			list[i].Title = meeting.Goal
-		}
+	// The last one is what they stopped at.
+	questions := make(map[int64]string, len(meetingIDs))
+	for _, row := range rows {
+		questions[row.MeetingID] = row.Question
 	}
 
-	return list, nil
+	return questions, nil
 }

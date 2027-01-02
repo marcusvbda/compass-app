@@ -838,20 +838,95 @@
             "photoHint": "Enquanto isso, coloque sua foto. A equipe te acha mais rápido.",
             "completeProfile": "Completar perfil"
         },
-        "open": {
-            "title": "Reuniões que você deixou abertas",
-            "waiting": "Esperando sua resposta",
-            "thinking": "{{maestro}} está pensando",
+        "next": {
+            "field": "Qual é o próximo objetivo?"
+        },
+        "yours": "Seus projetos",
+        "openProject": "Abrir projeto",
+        "group": {
+            "yours": "Precisam de você",
+            "coming": "A caminho",
+            "planning": "Em planejamento",
+            "all_one": "Ver o único",
+            "all_many": "Ver todos os {{count}}",
+            "all_other": "Ver todos os {{count}}"
+        },
+        "ruler": {
+            "today": "Hoje"
+        },
+        "day": {
+            "today": "hoje",
+            "number": "dia {{day}}"
+        },
+        "now": {
+            "until": {
+                "yours": "<who>Sua vez: </who><task>{{task}}</task><rest> até {{day}}</rest>",
+                "found": "<who>{{name}}</who><rest>, </rest><task>{{task}}</task><rest> até {{day}}</rest>",
+                "someone": "<task>{{task}}</task><rest> até {{day}}</rest>",
+                "nobody": "<rest>Sem responsável, </rest><task>{{task}}</task><rest> até {{day}}</rest>"
+            },
+            "next": {
+                "found": "<who>{{name}}</who><rest>, </rest><task>{{task}}</task><rest> a partir de {{day}}</rest>",
+                "someone": "<rest>Começa em {{day}}</rest>",
+                "nobody": "<rest>Sem responsável, começa em {{day}}</rest>"
+            }
+        },
+        "end": {
+            "label": "Entrega:",
+            "said": "Entrega em {{day}}",
+            "was": "era {{day}}",
+            "wasSaid": "A entrega era {{day}}",
+            "none": "sem data",
+            "today": "termina hoje",
+            "left_one": "falta {{count}} dia",
+            "left_many": "faltam {{count}} dias",
+            "left_other": "faltam {{count}} dias"
+        },
+        "meeting": {
+            "question": "“{{question}}”",
+            "asking": "Esperando você",
+            "thinking": "O maestro está pensando",
+            "failed": "A reunião parou no meio",
+            "planned": "O plano espera por você",
             "resume": "Continuar"
         },
-        "list": {
-            "title": "Em andamento",
-            "end": "{{label}} em {{day}}",
-            "more": "Mostrar mais"
+        "filter": {
+            "label": "O que mostrar",
+            "all": "Todos",
+            "yours": "Precisam de você",
+            "planning": "Em planejamento",
+            "short": {
+                "all": "Todos",
+                "yours": "Com você",
+                "planning": "Planejando"
+            },
+            "person": "Pessoa",
+            "personHint": "Projetos com tarefas de",
+            "everyone": "Todas as pessoas",
+            "chosen": "Pessoa: {{name}}"
         },
-        "next": {
-            "description": "Conte o próximo objetivo, e o {{maestro}} planeja com você.",
-            "field": "Qual é o próximo objetivo?"
+        "search": {
+            "label": "Buscar projeto ou pessoa",
+            "clear": "Limpar busca",
+            "found_one": "{{number}} de {{total}} projetos tem “{{text}}”.",
+            "found_many": "{{number}} de {{total}} projetos têm “{{text}}”.",
+            "found_other": "{{number}} de {{total}} projetos têm “{{text}}”.",
+            "none_zero": "Nada encontrado para “{{text}}”.",
+            "none_one": "Nada encontrado para “{{text}}”.",
+            "none_many": "Nada encontrado para “{{text}}”.",
+            "none_other": "Nada encontrado para “{{text}}”.",
+            "failed": "Não foi possível atualizar a lista. Verifique sua conexão."
+        },
+        "none": {
+            "yours": "Nada precisa de você agora.",
+            "planning": "Você não tem reuniões abertas.",
+            "person": "Nenhum projeto com esse filtro.",
+            "showAll": "Ver todos"
+        },
+        "more": {
+            "loading": "Carregando mais projetos",
+            "failed": "Não foi possível carregar o resto da lista.",
+            "retry": "Tentar de novo"
         }
     },
     "conversation": {

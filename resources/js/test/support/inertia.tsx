@@ -10,7 +10,25 @@ export const visit = vi.fn((_url: string, options?: { onSuccess: () => void; onF
 
 export const setLayoutProps = vi.fn();
 
-export const reload = vi.fn((options?: { only?: string[]; onFinish?: () => void }) => options?.onFinish?.());
+export const reload = vi.fn((options?: Asked) => options?.onFinish?.({ cancelled: false, interrupted: false }));
+
+/** What a page asks of its own address, and how it is told of the end. */
+export interface Asked {
+    only?: string[];
+    reset?: string[];
+    data?: Record<string, unknown>;
+    replace?: boolean;
+    onStart?: () => void;
+    onSuccess?: () => void;
+    onCancel?: () => void;
+    onHttpException?: () => boolean;
+    onNetworkError?: () => boolean;
+    onFinish?: (visit: { cancelled: boolean; interrupted: boolean }) => void;
+}
+
+export const get = vi.fn((_url: string, _query: Record<string, unknown>, _options: Asked) => undefined);
+
+export const cancelAll = vi.fn();
 
 /** What a visit is about to do, as the `before` listeners receive it. */
 type Before = (event: { detail: { visit: { url: URL; method: string } } }) => boolean | undefined;
@@ -71,7 +89,7 @@ export const signedIn: User = {
 
 /** Stands in for `@inertiajs/react`, which needs a running app. */
 export const inertia = {
-    router: { visit, replace, reload, on },
+    router: { visit, get, replace, reload, cancelAll, on },
     setLayoutProps,
     Head,
     usePage: () => ({ props: shared, url: window.location.pathname + window.location.search }),

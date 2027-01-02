@@ -205,12 +205,3 @@ export interface Revision {
     line: Line | null;
     short: boolean;
 }
-
-/** A meeting left open, in the list of who started it. */
-export interface OpenMeeting {
-    id: number;
-    title: string;
-    /** It waits for the person, and not for the maestro. */
-    waiting: boolean;
-    updatedAt: string;
-}

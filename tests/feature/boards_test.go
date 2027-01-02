@@ -132,7 +132,7 @@ func TestAnOperatorSeesTheirProjectsAndTheTasksTheWorkspaceLets(t *testing.T) {
 	operator := s.client.ActingAs(&s.rui)
 
 	operator.Get("/projects").AssertOK().AssertInertia("Projects").AssertSee("Inverno").AssertDontSee("Reforma da loja").
-		AssertPropMissing("meetings").AssertPropMissing("maestroName")
+		AssertPropMissing("maestroName")
 	operator.Get(fmt.Sprintf("/projects/%d", s.store)).AssertNotFound()
 
 	s.let(t, models.VisibilityOwn)
@@ -190,22 +190,6 @@ func TestRemovingSomeoneLeavesTheirTasksWithoutAPerson(t *testing.T) {
 	}
 	if loads, err = projects.Workload(s.client.Context(), s.workspace.ID); err != nil || len(loads) != 1 {
 		t.Errorf("loads = %+v, %v", loads, err)
-	}
-}
-
-func TestTheProjectsComeAPageAtATime(t *testing.T) {
-	client := tests.New(t)
-	owner, workspace := member(t, client, models.RoleOwner)
-	for i := range projects.PageSize + 1 {
-		agreed(t, client, workspace, owner, fmt.Sprintf("Projeto %0*d", i+1, i))
-	}
-	by := workspaces.Membership{WorkspaceID: workspace.ID, UserID: owner.ID, Role: models.RoleOwner}
-
-	first := client.ActingAs(&owner).Get("/projects").AssertOK()
-	first.AssertProp("projects.data.0.endLabel", "No ar").AssertProp(fmt.Sprintf("projects.data.%d.endLabel", projects.PageSize-1), "No ar").
-		AssertPropMissing(fmt.Sprintf("projects.data.%d", projects.PageSize))
-	if _, err := projects.Show(client.Context(), by, 0); !errors.Is(err, projects.ErrNotFound) {
-		t.Errorf("error = %v", err)
 	}
 }
 

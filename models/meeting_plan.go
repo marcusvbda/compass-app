@@ -71,6 +71,9 @@ type PlanTask struct {
 	// ReducedTitle what it is called there, when that changes.
 	Reduced      *int   `json:"reduced"`
 	ReducedTitle string `json:"reduced_title"`
+	// Milestone is the key of the stage of the meeting whose milestone it leads to,
+	// or empty.
+	Milestone string `json:"milestone"`
 	// Fixed is a duration a person decided.
 	Fixed bool `json:"fixed"`
 }

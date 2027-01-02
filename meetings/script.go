@@ -323,7 +323,7 @@ func scriptedPlan(request ai.TextRequest) (any, bool) {
 	for i, stage := range given.known.Stages {
 		task := DraftTask{
 			Key: stage.Key, Title: stage.Name, Details: "Acaba em: " + stage.Milestone + ".", Days: stage.Days, After: stage.After,
-			Person: stage.Person, ReducedDays: stage.Reduced,
+			Person: stage.Person, ReducedDays: stage.Reduced, Milestone: stage.Key,
 		}
 		if len(given.team) > 0 && task.Person == 0 {
 			task.Person = given.team[i%len(given.team)].Member
@@ -354,7 +354,7 @@ func (b briefing) changed() Draft {
 	for i, task := range b.plan.Tasks {
 		draft.Tasks = append(draft.Tasks, DraftTask{
 			Key: task.Key, Title: task.Title, Details: task.Details, Days: task.Days, After: task.After, Person: task.Person,
-			ReducedDays: task.Reduced, ReducedTitle: task.ReducedTitle,
+			ReducedDays: task.Reduced, ReducedTitle: task.ReducedTitle, Milestone: task.Milestone,
 		})
 		if task.Slack > b.plan.Tasks[loosest].Slack {
 			loosest = i

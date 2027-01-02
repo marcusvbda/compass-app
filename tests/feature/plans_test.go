@@ -21,7 +21,7 @@ import (
 )
 
 // crew is who does the work of the reference pages.
-type crew struct{ owner, rafael, bia, marina int64 }
+type crew struct{ owner, renato, bia, marina int64 }
 
 // team puts three people in the workspace, besides who runs it.
 func (s *scene) team() crew {
@@ -40,11 +40,11 @@ func collection(by crew, changes ...func(*meetings.Draft)) meetings.Draft {
 	draft := meetings.Draft{
 		Speech: "Cada um ficou com o que já faz.",
 		Tasks: []meetings.DraftTask{
-			{Key: "list", Title: "Fechar a lista", Details: "As fotos e os textos esperam por ela.", Days: 5, Person: by.owner},
-			{Key: "shoot", Title: "Fotografar 10 peças", Days: 10, After: []string{"list"}, Person: by.rafael, ReducedDays: new(0)},
-			{Key: "retouch", Title: "Tratar as fotos", Days: 5, After: []string{"shoot"}, Person: by.rafael, ReducedDays: new(2), ReducedTitle: "Tratar o que já existe"},
+			{Key: "list", Title: "Fechar a lista", Details: "As fotos e os textos esperam por ela.", Days: 5, Person: by.owner, Milestone: "list"},
+			{Key: "shoot", Title: "Fotografar 10 peças", Days: 10, After: []string{"list"}, Person: by.renato, ReducedDays: new(0), Milestone: "retouch"},
+			{Key: "retouch", Title: "Tratar as fotos", Days: 5, After: []string{"shoot"}, Person: by.renato, ReducedDays: new(2), ReducedTitle: "Tratar o que já existe", Milestone: "retouch"},
 			{Key: "approve", Title: "Aprovar fotos", Days: 2, After: []string{"retouch"}, Person: by.owner},
-			{Key: "page", Title: "Montar a página", Days: 14, After: []string{"approve"}, Person: by.rafael},
+			{Key: "page", Title: "Montar a página", Days: 14, After: []string{"approve"}, Person: by.renato},
 			{Key: "live", Title: "Liberar", Days: 1, After: []string{"page"}, Person: by.owner},
 			{Key: "texts", Title: "Textos das 24 peças", Days: 10, After: []string{"list"}, Person: by.bia},
 			{Key: "script", Title: "Roteiro da campanha", Days: 5, After: []string{"texts"}, Person: by.bia},
@@ -163,7 +163,7 @@ func TestThePlanHasTheServersDates(t *testing.T) {
 	if s.count("projects") != 0 || s.count("tasks") != 0 {
 		t.Error("the plan made something")
 	}
-	s.client.Get("/projects").AssertProp("meetings.0.planned", true)
+	s.client.Get("/projects").AssertProp("projects.data.0.meeting.status", "planned")
 	s.client.Get(s.path()).AssertOK().AssertProp("meeting.plan.tasks.0.title", "Fechar a lista")
 
 	request := s.fake.Requests()[1]
@@ -204,7 +204,8 @@ func TestAWrongPlanIsAskedAgainOnce(t *testing.T) {
 			draft.Tasks = draft.Tasks[:1]
 			draft.Tasks[0].ReducedDays = new(0)
 		},
-		"more than it takes": func(_ *scene, draft *meetings.Draft) { draft.Tasks[0].ReducedDays = new(6) },
+		"an unknown milestone": func(_ *scene, draft *meetings.Draft) { draft.Tasks[0].Milestone = "party" },
+		"more than it takes":   func(_ *scene, draft *meetings.Draft) { draft.Tasks[0].ReducedDays = new(6) },
 	} {
 		t.Run(name, func(t *testing.T) {
 			s, by := planning(t, "2027-02-26")
@@ -346,16 +347,16 @@ func TestAChangeThatTakesTheDayAwayCanBeGivenUp(t *testing.T) {
 	s, by := ready(t)
 	first := s.plan()
 	away := func(draft *meetings.Draft) {
-		draft.Absences = []meetings.DraftAbsence{{Person: by.rafael, From: "2027-01-11", To: "2027-01-22", Reason: "Férias do Rafael"}}
+		draft.Absences = []meetings.DraftAbsence{{Person: by.renato, From: "2027-01-11", To: "2027-01-22", Reason: "Férias do Renato"}}
 	}
 	s.draft(collection(by, away))
-	s.adjust("O Rafael sai de férias por duas semanas.")
+	s.adjust("O Renato sai de férias por duas semanas.")
 
 	plan := s.plan()
 	if plan.Late == nil || !plan.Kept || plan.Late.Shortage.Missing != 9 {
 		t.Fatalf("plan = %+v", plan)
 	}
-	if wait := plan.Late.Shortage.Queue[1]; !wait.Wait || wait.Days != 10 || wait.Name != "Férias do Rafael" {
+	if wait := plan.Late.Shortage.Queue[1]; !wait.Wait || wait.Days != 10 || wait.Name != "Férias do Renato" {
 		t.Errorf("queue = %+v", plan.Late.Shortage.Queue)
 	}
 	// The way out is a change to the plan too, and waits for the person.
@@ -441,6 +442,16 @@ func TestApprovingMakesTheProjectOnce(t *testing.T) {
 		t.Errorf("the first task = %+v", first)
 	}
 
+	// The names come from the meeting, and each day is the end of the last task that leads there.
+	milestones, err := model.Query[models.ProjectMilestone]().Where("project_id", "=", id).OrderBy("reached_on").Get(s.client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(milestones) != 2 || milestones[0].Name != "Peças definidas" || milestones[0].ReachedOn != day(2027, 1, 8) ||
+		milestones[1].Name != "Fotos prontas" || milestones[1].ReachedOn != day(2027, 1, 29) {
+		t.Errorf("milestones = %+v", milestones)
+	}
+
 	event, err := model.Query[models.AuditEvent]().Where("action", "=", audit.ProjectApproved).Sole(s.client.Context())
 	if err != nil || *event.RecordID != id || *event.ActorUserID != s.person.ID || *event.WorkspaceID != s.workspace.ID {
 		t.Errorf("audit = %+v, %v", event, err)
@@ -465,7 +476,7 @@ func TestRejectingMakesNothingAndKeepsTheHistory(t *testing.T) {
 	}
 	s.client.PostJSON(s.path("approval"), seen(plan)).AssertConflict()
 	s.client.WithoutRedirects().Get(s.path()).AssertRedirectToRoute("projects")
-	s.client.Get("/projects").AssertPropCount("meetings", 0)
+	s.client.Get("/projects").AssertProp("counts.planning", 0)
 }
 
 func TestAnOldPlanIsSeenAgainBeforeItIsApproved(t *testing.T) {

@@ -342,7 +342,7 @@ func TestOnlyWhoRunsTheWorkspaceMeetsTheMaestro(t *testing.T) {
 	}
 	s.client.ActingAs(&operator).PostJSON("/meetings", meetingOf(goal, anotherKey)).AssertForbidden()
 	s.client.ActingAs(&operator).PostJSON("/maestro/messages", map[string]any{"message": goal, "creation_key": anotherKey}).AssertForbidden()
-	s.client.ActingAs(&operator).Get("/projects").AssertPropMissing("meetings")
+	s.client.ActingAs(&operator).Get("/projects").AssertPropCount("projects.data", 0)
 
 	// The same person, in another workspace of theirs.
 	join(t, s.client, s.person, models.RoleAdmin, foreign)
@@ -752,9 +752,9 @@ func TestTheProjectsListTheMeetingsLeftOpen(t *testing.T) {
 	s := open(t, said("yes_no", "A", "Tem?"))
 	admin, _ := member(t, s.client, models.RoleAdmin, s.workspace)
 
-	s.client.Get("/projects").AssertPropCount("meetings", 1).AssertProp("meetings.0.id", s.id).
-		AssertProp("meetings.0.title", "Coleção de inverno").AssertProp("meetings.0.waiting", true)
-	s.client.ActingAs(&admin).Get("/projects").AssertPropCount("meetings", 0)
+	s.client.Get("/projects").AssertPropCount("projects.data", 1).AssertProp("projects.data.0.id", s.id).
+		AssertProp("projects.data.0.name", "Coleção de inverno").AssertProp("projects.data.0.meeting.question", "Tem?")
+	s.client.ActingAs(&admin).Get("/projects").AssertPropCount("projects.data", 0)
 	// Out and back in, everything is where it was.
 	s.asks(models.TurnYesNo, "Tem?")
 }

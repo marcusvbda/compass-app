@@ -15,6 +15,7 @@
 @import './proposal.css';
 @import './home.css';
 @import './projects.css';
+@import './overview.css';
 @import './board.css';
 
 @source '../js';
