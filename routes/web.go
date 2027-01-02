@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	dictating "app/dictation"
 	"app/handlers/auth/continuation"
 	"app/handlers/auth/notice"
 	"app/handlers/auth/notification"
@@ -23,10 +24,18 @@ import (
 	"app/handlers/auth/verification"
 	"app/handlers/avatar"
 	"app/handlers/currentworkspace"
+	"app/handlers/dictation"
 	"app/handlers/home"
 	"app/handlers/invitation"
 	"app/handlers/invitationacceptance"
 	"app/handlers/maestrodrawing"
+	"app/handlers/maestromessage"
+	"app/handlers/meetings/answer"
+	"app/handlers/meetings/attempt"
+	"app/handlers/meetings/meeting"
+	"app/handlers/meetings/revision"
+	"app/handlers/meetings/revisionattempt"
+	"app/handlers/meetings/stage"
 	"app/handlers/onboarding"
 	"app/handlers/onboardingready"
 	"app/handlers/projects"
@@ -65,7 +74,12 @@ func Web(route *routing.Router, _ *config.Config) {
 			route.Get("/", home.Show).Name(workspaces.HomeRoute)
 			route.Get("/projects", projects.Index).Name("projects")
 			route.Get("/maestro/drawing", maestrodrawing.Show).Name("maestro.drawing")
+			route.Post("/dictations", dictation.Store).Name("dictations.store").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("dictation")).
+				// A recording, and what the form around it takes.
+				Limits(web.Limits{Body: dictating.MaxBytes + 64<<10})
 
+			route.Middleware(workspaces.RequireRole{Roles: models.ManagerRoles}).Group(planning)
 			settings(route)
 		})
 		route.Middleware(workspaces.BelowOwnedLimit{}).Group(func(route *routing.Router) {
@@ -123,6 +137,28 @@ func Web(route *routing.Router, _ *config.Config) {
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
+	})
+}
+
+// planning declares the meeting in which a goal becomes a plan. Each one is only
+// for who started it.
+func planning(route *routing.Router) {
+	route.Post("/maestro/messages", maestromessage.Store).Name("maestro.messages.store").
+		Middleware(middleware.ThrottlePerMinute(20).WithBucket("maestro-message"))
+	route.Post("/meetings", meeting.Store).Name("meetings.store").
+		Middleware(middleware.ThrottlePerMinute(10).WithBucket("meeting"))
+	route.Get("/meetings/{meeting}", meeting.Show).Name("meetings.show")
+
+	// Each of these may make the maestro think.
+	route.Middleware(middleware.ThrottlePerMinute(60).WithBucket("meeting-answer")).Group(func(route *routing.Router) {
+		route.Post("/meetings/{meeting}/turns/{turn}/answer", answer.Store).Name("meetings.answer")
+		route.Post("/meetings/{meeting}/attempts", attempt.Store).Name("meetings.attempt")
+		route.Put("/meetings/{meeting}/stages/{stage}", stage.Update).Name("meetings.stages.update")
+		route.Post("/meetings/{meeting}/revisions", revision.Store).Name("meetings.revisions.store")
+		route.Put("/meetings/{meeting}/revisions/{revision}", revision.Update).Name("meetings.revisions.update")
+		route.Delete("/meetings/{meeting}/revisions", revision.Destroy).Name("meetings.revisions.destroy")
+		route.Post("/meetings/{meeting}/revisions/{revision}/attempts", revisionattempt.Store).
+			Name("meetings.revisions.attempt")
 	})
 }
 

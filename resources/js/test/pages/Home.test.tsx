@@ -36,7 +36,7 @@ describe('Home', () => {
         ['operator', 'Você tem três tarefas hoje.'],
     ])('takes the role of an %s from the server', (role, summary) => {
         shared.workspace = { id: 7, name: 'Acme', role };
-        renderPage(<Home maestro={maestro} />);
+        renderPage(<Home maestro={maestro} dictation={false} />);
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(summary);
         expect(screen.getByRole('textbox')).toHaveAccessibleName(/^Conte ao Nina /);
@@ -46,7 +46,7 @@ describe('Home', () => {
         vi.useFakeTimers({ now: new Date(2027, 0, 5, 11, 58, 30) });
         const fetch = stubFetch();
         shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
-        const { unmount } = renderPage(<Home maestro={maestro} />);
+        const { unmount } = renderPage(<Home maestro={maestro} dictation={false} />);
         const clock = () => screen.getByText('Agora').parentElement!;
         const light = () => parseFloat(clock().style.getPropertyValue('--at'));
         const before = light();

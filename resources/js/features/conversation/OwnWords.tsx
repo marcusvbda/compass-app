@@ -1,43 +1,19 @@
-import { Mic, Square } from 'lucide-react';
+import { Mic } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
-import { Spinner } from '@/components/ui/Spinner';
+import { maxAnswer } from '@/features/conversation/words';
 import type { Dictation } from '@/features/dictation/dictation';
-
-/** The same limit as the server's. */
-export const maxAnswer = 2000;
-
-function clock(seconds: number) {
-    return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-}
+import { Recorder } from '@/features/dictation/Recorder';
 
 function Listening({ dictation }: { dictation: Dictation }) {
     const { t } = useTranslation();
-    const waiting = dictation.status !== 'recording';
 
     return (
         <div className="talk-listening">
             <p role="status">
                 {t(dictation.status === 'transcribing' ? 'dictation.transcribing' : 'dictation.listening')}
             </p>
-            <div className="talk-recorder">
-                <div aria-hidden className="talk-wave">
-                    {dictation.levels.map((level, index) => (
-                        // A place in the wave, and not a value that moves along it.
-                        <i key={index} style={{ transform: `scaleY(${Math.max(0.08, level)})` }} />
-                    ))}
-                </div>
-                <span className="talk-clock">{clock(dictation.seconds)}</span>
-                <Button
-                    size="icon"
-                    className="talk-stop"
-                    aria-label={t('dictation.stop')}
-                    disabled={waiting}
-                    onClick={dictation.stop}
-                >
-                    {waiting ? <Spinner /> : <Square aria-hidden fill="currentColor" />}
-                </Button>
-            </div>
+            <Recorder dictation={dictation} />
         </div>
     );
 }

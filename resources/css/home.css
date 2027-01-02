@@ -303,7 +303,7 @@
 }
 
 /* ---- the field to talk to the maestro, painted in ask.css ---- */
-.home .ask-field {
+.home .ask {
     grid-area: ask;
     z-index: 2;
     justify-self: center;
@@ -405,7 +405,7 @@
         box-shadow: 0 0 1.25rem 0 color-mix(in srgb, var(--color-brand) 55%, transparent);
     }
 
-    .home .ask-field {
+    .home .ask {
         width: 100%;
     }
 }

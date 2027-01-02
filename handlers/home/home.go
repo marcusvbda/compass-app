@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/aiwork"
 	"app/maestros"
 	"app/workspaces"
 )
@@ -17,5 +18,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Home", inertia.Props{"maestro": maestros.AppearanceOf(maestro)})
+	return inertia.Render("Home", inertia.Props{
+		"maestro": maestros.AppearanceOf(maestro), "dictation": aiwork.Hears(r),
+	})
 }

@@ -1,11 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AskField } from '@/components/ui/AskField';
+import { RequestError } from '@/components/form/RequestError';
+import { AskField } from '@/features/conversation/AskField';
+import { useDictation } from '@/features/dictation/useDictation';
 import type { Briefing, HomeRole } from '@/features/home/briefing';
 import { DayLine } from '@/features/home/DayLine';
 import { greetingAt } from '@/features/home/greeting';
 import { PendingList } from '@/features/home/PendingList';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
+import { useTellMaestro } from '@/features/meeting/requests';
 import { firstName } from '@/lib/personName';
 import { useUnfinished } from '@/lib/useUnfinished';
 
@@ -41,12 +44,16 @@ interface HomeScreenProps {
     briefing: Briefing;
     /** The device's clock, in milliseconds. */
     now: number;
+    /** Whether the server can turn speech into text. */
+    dictation: boolean;
 }
 
 /** The home, the same for both roles but for its words: what waits for the person, their day, and the maestro. */
-export function HomeScreen({ role, person, maestro, accent, briefing, now }: HomeScreenProps) {
+export function HomeScreen({ role, person, maestro, accent, briefing, now, dictation }: HomeScreenProps) {
     const { t } = useTranslation();
     const unfinished = useUnfinished();
+    const voice = useDictation(dictation);
+    const tell = useTellMaestro();
     const { pending, day } = briefing;
     const summary = useSummary(role, pending.length);
 
@@ -74,9 +81,25 @@ export function HomeScreen({ role, person, maestro, accent, briefing, now }: Hom
                 label={t(`home.ask.${role}.label`, { maestro: maestro.name })}
                 placeholder={t(`home.ask.${role}.label`, { maestro: maestro.name })}
                 shortPlaceholder={t(`home.ask.${role}.short`)}
-                // What they typed stays, since it is not sent yet.
-                onSend={() => unfinished('home-send-message')}
-                onVoice={() => unfinished('home-voice-message')}
+                // What they typed stays, unless it opens a meeting.
+                onSend={(message) => {
+                    // Only who runs the workspace starts a project.
+                    if (role === 'operator') {
+                        unfinished('home-send-message');
+
+                        return;
+                    }
+                    tell.mutate(message, {
+                        onSuccess: ({ meeting }) => {
+                            if (!meeting) {
+                                unfinished('home-send-message');
+                            }
+                        },
+                    });
+                }}
+                sending={tell.isPending}
+                dictation={voice}
+                error={<RequestError error={tell.error} />}
             />
         </main>
     );

@@ -107,7 +107,7 @@ A frame of the signed-in application calls `useWorkspaceAccess`, which names the
 
 ## The frame
 
-Every screen of the signed-in application stands in the frame: the bar above, and a sidebar where the page has places of its own. Onboarding, authentication, and the error page frame themselves.
+Every screen of the signed-in application stands in the frame: the bar above, and a sidebar where the page has places of its own. Onboarding, authentication, the meeting, and the error page frame themselves.
 
 On a screen wider than `--container-app` (`tokens.css`), what is read or clicked stays within it, and bars, backgrounds, and artwork fill the screen. A frame or a page leaves `--gutter` free at each side.
 

@@ -1,6 +1,6 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { configureRealtime, usePrivateEvent, useReloadOnSubscribe } from '@/lib/realtime';
+import { configureRealtime, useConnected, usePrivateEvent, useReloadOnSubscribe } from '@/lib/realtime';
 import { socketId } from '@/lib/socket';
 import { reload } from '../support/inertia';
 
@@ -84,8 +84,10 @@ describe('realtime', () => {
                 expect.any(Function),
             ),
         );
-        (library.subscribe.mock.calls as unknown as [unknown, unknown, () => void][])[0]?.[2]();
-        expect(handler).toHaveBeenCalledTimes(1);
+        (library.subscribe.mock.calls as unknown as [unknown, unknown, (payload: unknown) => void][])[0]?.[2]({
+            id: 2,
+        });
+        expect(handler).toHaveBeenCalledExactlyOnceWith({ id: 2 });
         unmount();
         expect(stop).toHaveBeenCalled();
     });
@@ -96,5 +98,20 @@ describe('realtime', () => {
         renderHook(() => usePrivateEvent(null, 'MembershipEnded', vi.fn()));
 
         expect(library.subscribe).not.toHaveBeenCalled();
+    });
+
+    it('follows the connection of the browser', () => {
+        const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+        const { result } = renderHook(() => useConnected());
+        expect(result.current).toBe(true);
+
+        online.mockReturnValue(false);
+        act(() => void window.dispatchEvent(new Event('offline')));
+        expect(result.current).toBe(false);
+
+        online.mockReturnValue(true);
+        act(() => void window.dispatchEvent(new Event('online')));
+        expect(result.current).toBe(true);
+        online.mockRestore();
     });
 });

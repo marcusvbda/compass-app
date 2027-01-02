@@ -15,4 +15,5 @@ var All = []db.Migration{
 	{Name: "2026_12_31_000001_create_workspace_invitations_table", Run: createWorkspaceInvitationsTable},
 	{Name: "2026_12_31_000002_create_kanban_default_columns_table", Run: createKanbanDefaultColumnsTable},
 	{Name: "2027_01_02_000000_create_ai_usage_table", Run: createAIUsageTable},
+	{Name: "2027_01_02_000001_create_meetings_tables", Run: createMeetingsTables},
 }

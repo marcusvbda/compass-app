@@ -1,10 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { notify } from '@/lib/notify';
+import type { OpenMeeting } from '@/features/meeting/meeting';
 import Projects from '@/pages/Projects';
-import { dismissToasts, findToast, renderPage, stubFetch } from '../support/app';
+import { dismissToasts, findAlert, findToast, pendingFetch, renderPage, sentBody, stubFetch } from '../support/app';
 import { stubBrowser } from '../support/dom';
 import { shared, signedIn, visit } from '../support/inertia';
 
@@ -13,11 +13,15 @@ vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).ine
 const example = 'Ex.: lançar a coleção de verão até fevereiro';
 const field = () => screen.getByRole('textbox', { name: 'Seu primeiro objetivo' });
 
-function renderProjects(role: 'owner' | 'operator', avatarUrl: string | null = null) {
+function renderProjects(
+    role: 'owner' | 'operator',
+    { avatarUrl = null, meetings }: { avatarUrl?: string | null; meetings?: OpenMeeting[] } = {},
+) {
     shared.auth = { user: { ...signedIn, avatarUrl } };
     shared.workspace = { id: 7, name: 'Acme', role };
+    const sent = role === 'owner' ? { maestroName: 'Nina', dictation: true, meetings } : {};
 
-    return renderPage(<Projects maestroName={role === 'owner' ? 'Nina' : undefined} />);
+    return renderPage(<Projects {...sent} />);
 }
 
 beforeEach(() => stubBrowser());
@@ -55,36 +59,51 @@ describe('the projects of an owner who has none', () => {
         expect(field()).toHaveAttribute('placeholder', 'Ex.: lançar a coleção de verão');
     });
 
-    it.each(['Enviar', 'Falar em vez de digitar', 'Montar do meu jeito'])(
-        'keeps what was typed after %s says it is not there yet',
-        async (name) => {
-            const fetch = stubFetch();
-            const user = userEvent.setup();
-            renderProjects('owner');
-            await user.type(field(), 'Dobrar as vendas');
+    it('keeps what was typed after the manual way says it is not there yet', async () => {
+        const fetch = stubFetch();
+        const user = userEvent.setup();
+        renderProjects('owner');
+        await user.type(field(), 'Dobrar as vendas');
 
-            await user.click(screen.getByRole('button', { name }));
+        await user.click(screen.getByRole('button', { name: 'Montar do meu jeito' }));
 
-            expect(await findToast('Ainda não implementado')).toBeVisible();
-            expect(field()).toHaveValue('Dobrar as vendas');
-            expect(fetch).not.toHaveBeenCalled();
-            expect(visit).not.toHaveBeenCalled();
-        },
-    );
+        expect(await findToast('Ainda não implementado')).toBeVisible();
+        expect(field()).toHaveValue('Dobrar as vendas');
+        expect(fetch).not.toHaveBeenCalled();
+        expect(visit).not.toHaveBeenCalled();
+    });
 
-    it('sends with Enter', async () => {
+    it('opens the meeting about what was typed, once', async () => {
+        const { fetch, finish } = pendingFetch();
+        const user = userEvent.setup();
+        renderProjects('owner');
+
+        await user.type(field(), '  Dobrar as vendas {Enter}{Enter}');
+        expect(screen.getByRole('button', { name: 'Enviar' })).toHaveAttribute('aria-busy', 'true');
+        finish({ status: 200, body: { meeting: 12 } });
+
+        await waitFor(() => expect(visit).toHaveBeenCalledWith('/meetings/12', expect.anything()));
+        expect(fetch).toHaveBeenCalledOnce();
+        expect(fetch.mock.calls[0]?.[0]).toBe('/meetings');
+        expect(sentBody(fetch)).toEqual({ goal: 'Dobrar as vendas', creation_key: expect.any(String) });
+    });
+
+    it('keeps the text and its key when the meeting does not open', async () => {
+        const fetch = stubFetch({ status: 500 }, { status: 200, body: { meeting: 12 } });
         const user = userEvent.setup();
         renderProjects('owner');
 
         await user.type(field(), 'Dobrar as vendas{Enter}');
-
-        expect(await findToast('Ainda não implementado')).toBeVisible();
+        expect(await findAlert()).toBeVisible();
         expect(field()).toHaveValue('Dobrar as vendas');
+        await user.type(field(), '{Enter}');
+
+        await waitFor(() => expect(visit).toHaveBeenCalled());
+        expect(sentBody(fetch, 1)).toEqual(sentBody(fetch, 0));
     });
 
     it.each(['', '   '])('does nothing when %j is sent', async (text) => {
-        // The toasts keep what they announced, so what is asked of them is watched instead.
-        const toast = vi.spyOn(notify, 'info');
+        const fetch = stubFetch();
         const user = userEvent.setup();
         renderProjects('owner');
         if (text) {
@@ -94,7 +113,33 @@ describe('the projects of an owner who has none', () => {
         await user.click(screen.getByRole('button', { name: 'Enviar' }));
         await user.type(field(), '{Enter}');
 
-        expect(toast).not.toHaveBeenCalled();
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('lists the meetings left open, and whose turn it is', () => {
+        const updatedAt = '2027-01-04T12:00:00Z';
+        renderProjects('owner', {
+            meetings: [
+                { id: 3, title: 'Linha nova', waiting: true, updatedAt },
+                { id: 4, title: 'Loja da praia', waiting: false, updatedAt },
+            ],
+        });
+
+        expect(screen.getByRole('heading', { name: 'Reuniões que você deixou abertas' })).toBeVisible();
+        expect(screen.getByRole('link', { name: /Linha nova.*Esperando sua resposta/ })).toHaveAttribute(
+            'href',
+            '/meetings/3',
+        );
+        expect(screen.getByRole('link', { name: /Loja da praia.*Nina está pensando/ })).toHaveAttribute(
+            'href',
+            '/meetings/4',
+        );
+    });
+
+    it('says nothing of meetings when there are none', () => {
+        renderProjects('owner', { meetings: [] });
+
+        expect(screen.queryByText(/deixou abertas/)).not.toBeInTheDocument();
     });
 
     it('starts over with the text in another workspace', async () => {
@@ -136,7 +181,7 @@ describe('the projects of an operator who is in none', () => {
     });
 
     it('asks nothing of who has one', () => {
-        renderProjects('operator', '/avatars/1');
+        renderProjects('operator', { avatarUrl: '/avatars/1' });
 
         expect(screen.queryByText(/coloque sua foto/)).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();

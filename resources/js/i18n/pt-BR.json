@@ -841,6 +841,12 @@
             "description": "Por enquanto, você não está em nenhum. Quando te chamarem, você vê o objetivo do time e a sua parte nele.",
             "photoHint": "Enquanto isso, coloque sua foto. A equipe te acha mais rápido.",
             "completeProfile": "Completar perfil"
+        },
+        "open": {
+            "title": "Reuniões que você deixou abertas",
+            "waiting": "Esperando sua resposta",
+            "thinking": "{{maestro}} está pensando",
+            "resume": "Continuar"
         }
     },
     "conversation": {
@@ -865,6 +871,201 @@
             "too-many": "Muitas gravações seguidas. Aguarde um minuto e tente de novo.",
             "over-budget": "O workspace chegou ao limite de uso da IA neste mês. Escreva sua resposta.",
             "failed": "Não consegui passar sua fala para texto. Tente de novo ou escreva."
+        }
+    },
+    "amount": {
+        "less": "Diminuir: {{label}}",
+        "more": "Aumentar: {{label}}"
+    },
+    "maestro": {
+        "unavailable": {
+            "too_many": "Foram muitas mensagens seguidas. Espere um minuto e tente de novo.",
+            "over_budget": "O workspace chegou ao limite de uso da IA neste mês.",
+            "invalid": "Não consegui chegar a uma boa resposta. Tente de novo.",
+            "timed_out": "Demorei demais para responder. Tente de novo.",
+            "unavailable": "Não consegui responder agora. Tente de novo em instantes."
+        }
+    },
+    "meeting": {
+        "new": "Novo projeto",
+        "topics": "Assuntos da reunião",
+        "change": "Mudar: {{topic}}",
+        "leave": "Sair e continuar depois",
+        "saved": "O que você respondeu está salvo.",
+        "movedOn": "A reunião já tinha andado em outra aba. Agora a tela mostra onde ela está.",
+        "offline": "Sem conexão. O que você respondeu está salvo, e a reunião continua assim que a conexão voltar.",
+        "yes": "Sim",
+        "no": "Não",
+        "number": {
+            "hint": "Pode ser uma estimativa. Dá para mudar depois."
+        },
+        "options": {
+            "from": "hoje",
+            "to": "quero",
+            "fromLabel": "{{measure}}: hoje",
+            "toLabel": "{{measure}}: quero chegar a",
+            "unknown": "Não sei os números",
+            "routine": "Montar como rotina"
+        },
+        "person": {
+            "you": "você",
+            "submit": "Fica com {{name}}",
+            "openTasks_one": "{{count}} tarefa aberta",
+            "openTasks_many": "{{count}} tarefas abertas",
+            "openTasks_other": "{{count}} tarefas abertas",
+            "openTasks_zero": "Nenhuma tarefa aberta"
+        },
+        "split": {
+            "slider": "Divisão entre {{left}} e {{right}}"
+        },
+        "date": {
+            "previous": "Mês anterior",
+            "next": "Próximo mês",
+            "weekday": {
+                "0": {
+                    "short": "seg",
+                    "long": "segunda-feira"
+                },
+                "1": {
+                    "short": "ter",
+                    "long": "terça-feira"
+                },
+                "2": {
+                    "short": "qua",
+                    "long": "quarta-feira"
+                },
+                "3": {
+                    "short": "qui",
+                    "long": "quinta-feira"
+                },
+                "4": {
+                    "short": "sex",
+                    "long": "sexta-feira"
+                },
+                "5": {
+                    "short": "sáb",
+                    "long": "sábado"
+                },
+                "6": {
+                    "short": "dom",
+                    "long": "domingo"
+                }
+            },
+            "day": {
+                "fits": "{{day}}, cabe",
+                "cut": "{{day}}, só cortando algo",
+                "no": "{{day}}, não dá tempo",
+                "off": "{{day}}, não é dia útil"
+            },
+            "legend": {
+                "fits": "Cabe",
+                "cut": "Só cortando algo",
+                "no": "Não dá tempo"
+            },
+            "submit": "Fechar no dia {{day}}",
+            "try": "Quero o dia {{day}}",
+            "tight": "“{{stage}}” não pode atrasar.",
+            "short": {
+                "cut_one": "dia útil a menos do que preciso. Só cabe cortando uma parte.",
+                "cut_many": "dias úteis a menos do que preciso. Só cabe cortando uma parte.",
+                "cut_other": "dias úteis a menos do que preciso. Só cabe cortando uma parte.",
+                "no_one": "dia útil a menos do que preciso. Se for esse o dia, vemos juntos o que fazer.",
+                "no_many": "dias úteis a menos do que preciso. Se for esse o dia, vemos juntos o que fazer.",
+                "no_other": "dias úteis a menos do que preciso. Se for esse o dia, vemos juntos o que fazer."
+            },
+            "workdays_one": "dia útil, já sem os feriados",
+            "workdays_many": "dias úteis, já sem os feriados",
+            "workdays_other": "dias úteis, já sem os feriados",
+            "slack_one": "dia de folga.",
+            "slack_many": "dias de folga.",
+            "slack_other": "dias de folga.",
+            "slack_zero": "dias de folga."
+        },
+        "deadline": {
+            "moveTitle": "Tudo, em {{day}}",
+            "moveSubmit": "Mudar para o dia {{day}}",
+            "noSpare": "não sobra nenhum",
+            "available_one": "<0>{{count}}</0> dia útil até {{day}}",
+            "available_many": "<0>{{count}}</0> dias úteis até {{day}}",
+            "available_other": "<0>{{count}}</0> dias úteis até {{day}}",
+            "missing_one": "falta <0>{{count}}</0>",
+            "missing_many": "faltam <0>{{count}}</0>",
+            "missing_other": "faltam <0>{{count}}</0>",
+            "queue_one": "<0>{{count}}</0> dia útil em fila.",
+            "queue_many": "<0>{{count}}</0> dias úteis em fila.",
+            "queue_other": "<0>{{count}}</0> dias úteis em fila.",
+            "parallel_one": "{{stages}} corre ao mesmo tempo e não entra na conta.",
+            "parallel_many": "{{stages}} correm ao mesmo tempo e não entram na conta.",
+            "parallel_other": "{{stages}} correm ao mesmo tempo e não entram na conta.",
+            "needed_one": "<0>{{count}}</0> dia útil,",
+            "needed_many": "<0>{{count}}</0> dias úteis,",
+            "needed_other": "<0>{{count}}</0> dias úteis,",
+            "spare_one": "sobra {{count}}",
+            "spare_many": "sobram {{count}}",
+            "spare_other": "sobram {{count}}"
+        },
+        "close": {
+            "submit": "Montar o plano",
+            "more": "Falta contar uma coisa"
+        },
+        "stages": {
+            "estimated": "Conta feita com a minha estimativa de cada etapa.",
+            "correct": "Ver e corrigir",
+            "title": "Quanto tempo leva cada etapa",
+            "description": "São estimativas. Corrija o que souber, e eu refaço a conta.",
+            "guess": "Minha estimativa",
+            "yours": "Você corrigiu",
+            "unit": "dias úteis",
+            "save": "Refazer a conta",
+            "cancel": "Deixar como está",
+            "close": "Fechar"
+        },
+        "revision": {
+            "speech": "Claro, dá para trocar.",
+            "goalSpeech": "Você me disse: “{{goal}}”",
+            "goalQuestion": "O que muda no objetivo?",
+            "see": "Ver o que muda",
+            "leave": "Deixar como estava",
+            "submit": "Trocar e continuar",
+            "again": "Escolher outra",
+            "said": "Você tinha dito: {{answer}}",
+            "before": "Antes",
+            "now": "Agora",
+            "later": "O que vinha depois",
+            "keeps": "Continua.",
+            "falls": "Não vale mais.",
+            "current": "A pergunta em que estávamos",
+            "currentKeeps": "Seguimos dela.",
+            "currentFalls": "Não precisa mais. Sigo para a próxima.",
+            "short": "Com essa troca, {{day}} não cabe mais. Vemos isso juntos em seguida.",
+            "slack_one": "Agora sobra {{count}} dia útil.",
+            "slack_many": "Agora sobram {{count}} dias úteis.",
+            "slack_other": "Agora sobram {{count}} dias úteis.",
+            "slack_zero": "Agora não sobra nenhum dia."
+        },
+        "plan": {
+            "title": "O plano até aqui",
+            "today": "Hoje",
+            "noEnd": "Sem data ainda",
+            "willAsk": "Ainda vou perguntar",
+            "end": "Entrega",
+            "asked": "O dia que você pediu",
+            "deciding": "decidindo agora",
+            "next": "confiro em seguida",
+            "ready": "Pronto para montar",
+            "heaviest": "É o que mais pesa no prazo",
+            "later": "Ainda vamos falar disso",
+            "close": "Fechar o plano",
+            "back": "Voltar à pergunta",
+            "late_one": "{{count}} dia útil depois",
+            "late_many": "{{count}} dias úteis depois",
+            "late_other": "{{count}} dias úteis depois",
+            "spare_one": "{{count}} dia de folga",
+            "spare_many": "{{count}} dias de folga",
+            "spare_other": "{{count}} dias de folga",
+            "confirmed_one": "{{count}} confirmado",
+            "confirmed_many": "{{count}} confirmados",
+            "confirmed_other": "{{count}} confirmados"
         }
     }
 }

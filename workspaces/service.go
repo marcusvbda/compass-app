@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
@@ -107,4 +108,18 @@ func Belongs(ctx context.Context, userID, workspaceID int64) (bool, error) {
 	}
 
 	return belongs, nil
+}
+
+// MemberOf returns the id of the person's place in the workspace, which is how
+// the team knows them, or zero when they left it.
+func MemberOf(ctx context.Context, membership Membership) (int64, error) {
+	member, err := membersOf(membership.WorkspaceID).Where("user_id", "=", membership.UserID).First(ctx)
+	if db.IsNotFound(err) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, fmt.Errorf("find member: %w", err)
+	}
+
+	return member.ID, nil
 }
