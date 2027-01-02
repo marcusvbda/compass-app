@@ -6,6 +6,7 @@ import Usage from '@/pages/Settings/Usage';
 import { stubBrowser } from '../../support/dom';
 import { renderSettings } from '../../support/frame';
 import { shared, signedIn } from '../../support/inertia';
+import { monthUsage } from '../../support/usage';
 
 vi.mock('@inertiajs/react', async () => (await import('../../support/inertia')).inertia);
 
@@ -20,21 +21,19 @@ const maestro: SavedMaestro = {
     hasDrawing: false,
 };
 
-const calm: MonthUsage = {
-    state: 'within',
-    start: '2027-01-01',
-    renews: '2027-02-01',
-    percent: 31,
-};
+/** The page and its frame read the same month. */
+function show(changes: Partial<MonthUsage> = {}) {
+    const usage = monthUsage(changes);
+    shared.usage = usage;
 
-const show = (changes: Partial<MonthUsage> = {}) =>
-    renderSettings(<Usage maestro={maestro} usage={{ ...calm, ...changes }} />);
+    return renderSettings(<Usage maestro={maestro} usage={usage} />);
+}
 const panel = () => screen.getByRole('heading', { level: 1, name: 'Consumo de IA' }).closest('main') as HTMLElement;
 
 beforeEach(() => {
     stubBrowser();
     shared.auth = { user: signedIn };
-    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 2, usagePercent: 31 };
+    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 2 };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
     window.history.replaceState(null, '', '/settings/usage');
 });
@@ -43,19 +42,25 @@ afterEach(() => {
     vi.unstubAllGlobals();
     shared.workspace = null;
     shared.summary = undefined;
+    shared.usage = undefined;
 });
 
 describe('the usage of the month', () => {
     it('says how much of the limit was used and when it renews, with no amount of money', () => {
         show();
 
-        expect(screen.getByText('do limite do mês').parentElement).toHaveTextContent('31%do limite do mês');
+        expect(screen.getByText('do limite do mês').parentElement).toHaveTextContent('42%do limite do mês');
         expect(panel()).not.toHaveTextContent(/\$|dólar|custo|preço/i);
-        expect(screen.getByText('Resta').parentElement).toHaveTextContent('Resta69%');
+        expect(screen.getByText('Resta').parentElement).toHaveTextContent('Resta58%');
         expect(screen.getByText('Renova em').parentElement).toHaveTextContent(/fevereiro$/);
         expect(within(panel()).getByText('Dentro do limite')).toBeVisible();
-        expect(screen.getByRole('meter', { name: 'Consumo do mês' })).toHaveAttribute('aria-valuenow', '31');
-        expect(screen.getByRole('link', { name: /^Consumo/ })).toHaveTextContent('31%');
+        expect(screen.getByRole('meter', { name: 'Consumo do mês' })).toHaveAttribute('aria-valuenow', '42');
+        expect(screen.getByRole('link', { name: /^Consumo/ })).toHaveTextContent('42%');
+        expect(
+            within(screen.getByRole('list', { name: 'Para que foi usado' }))
+                .getAllByRole('listitem')
+                .map((item) => item.textContent),
+        ).toEqual(['Reuniões23%', 'Planos14%', 'Ditado5%']);
     });
 
     it('warns near the cap, and says what happens there', () => {
@@ -76,7 +81,6 @@ describe('the usage of the month', () => {
     });
 
     it('says that there is no limit, and shows no share of it', () => {
-        shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 2, usagePercent: null };
         show({ state: 'uncapped', percent: 0 });
 
         expect(within(panel()).getAllByText('Sem limite')[0]).toBeVisible();

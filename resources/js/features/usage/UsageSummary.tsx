@@ -52,6 +52,16 @@ export function UsageSummary({ usage, name }: UsageSummaryProps) {
                     <i aria-hidden className="usage-mark" style={{ left: `${nearPercent}%` }} />
                 </div>
             )}
+            {capped && (
+                <ul aria-label={t('settings.usage.for')} className="usage-kinds">
+                    {usage.kinds.map((part) => (
+                        <li key={part.kind}>
+                            {t(`settings.usage.kinds.${part.kind}`)}
+                            <b>{t('settings.usage.percent', { value: part.percent })}</b>
+                        </li>
+                    ))}
+                </ul>
+            )}
             {(state === 'near' || state === 'reached') && (
                 <div role="status" className="usage-notice">
                     <Icon aria-hidden />

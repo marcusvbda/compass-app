@@ -631,6 +631,16 @@
             "percent": "{{value}}%",
             "month": "Usado em {{month}}",
             "ofLimit": "do limite do mês",
+            "ofLimitShort": "do limite",
+            "for": "Para que foi usado",
+            "kinds": {
+                "meetings": "Reuniões",
+                "plans": "Planos",
+                "dictations": "Ditado",
+                "others": "Outros"
+            },
+            "see": "Ver consumo",
+            "renewsOn": "Renova em <0>{{day}}</0>",
             "noLimit": "Sem limite",
             "meter": "Consumo do mês",
             "meterText": "{{percent}}% do limite do mês",
@@ -806,7 +816,8 @@
         "person": "Menu de {{name}}",
         "projects": "Projetos",
         "routines": "Rotinas",
-        "toggle": "Abrir as páginas"
+        "toggle": "Abrir as páginas",
+        "usage": "{{percent}}% do limite de IA do mês. {{state}}."
     },
     "home": {
         "greeting": {
@@ -846,6 +857,12 @@
                 "label": "Conte ao {{maestro}} como está indo",
                 "short": "Como está indo?"
             }
+        },
+        "usage": {
+            "label": "Aviso do {{name}}",
+            "close": "Fechar o aviso",
+            "near": "Já usei <0>{{percent}}% do limite</0> deste mês. Se chegar a 100%, paro até {{day}}.",
+            "reached": "Usei <0>todo o limite</0> deste mês e parei. Volto em {{day}}."
         }
     },
     "unfinished": {
