@@ -31,6 +31,9 @@ services:
         <<: *app
         command: ['migrate', '--force']
         restart: 'no'
+        # It runs first and alone, so Docker fills the new volume once. The web process
+        # and the worker, created together, would both try, and one would fail.
+        volumes: ['storage:/srv/trakt/storage/app']
 
     web:
         <<: *app

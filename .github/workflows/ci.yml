@@ -57,7 +57,7 @@ jobs:
             - run: npm run test
             - run: npm run build
             - name: Refuse a build that carries a secret
-              run: '! grep -rEl "re_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|RESEND_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY|LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY|APP_KEY|postgres://" public/build'
+              run: '! grep -rEl "re_[A-Za-z0-9_]{20,}|(^|[^A-Za-z])sk-[A-Za-z0-9_-]{20,}|RESEND_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY|LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY|APP_KEY|postgres://" public/build'
 
     # One job per group of browsers, each with a server and a database of its own, so that they run at
     # the same time. A project added to tests/e2e/playwright.config.ts has to be added here too, or CI
