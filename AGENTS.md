@@ -71,6 +71,7 @@ Laravel for Go's guides, and the skills its application skeleton ships in `.agen
 | Shared operations in one flat `actions/` package | Operations live in their domain package |
 | Inertia `<Form>`, `useForm`, or `router.post` for writes | React Query mutations |
 | `usePoll` to keep a page fresh | WebSocket through live props or Echo |
+| A migration may be edited until it runs in a shared environment | One that reached `main` is never edited: [add another](docs/ai/engineering.md#schema) |
 | English sentences as translation keys | Semantic English keys, except for messages the framework itself owns |
 
 ## How to work

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { Bot, Building2, CircleUserRound, Gauge, type LucideIcon, SquareKanban, Users } from 'lucide-react';
+import { Activity, Bot, Building2, CircleUserRound, Gauge, type LucideIcon, SquareKanban, Users } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sidebar, type SidebarItem } from '@/components/ui/Sidebar';
@@ -35,6 +35,14 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
                     Gauge,
                     t('settings.sections.autonomy'),
                     summary && t(`onboarding.autonomy.levels.${summary.autonomy}.label`),
+                ),
+                item(
+                    'usage',
+                    Activity,
+                    t('settings.sections.usage'),
+                    typeof summary?.usagePercent === 'number'
+                        ? t('settings.usage.percent', { value: summary.usagePercent })
+                        : undefined,
                 ),
                 item('kanban', SquareKanban, t('settings.sections.kanban'), summary && String(summary.columns)),
                 item('team', Users, t('settings.sections.team'), summary && String(summary.people)),

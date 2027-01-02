@@ -6,6 +6,8 @@ const tones = {
     neutral: 'border-control-border/70 text-text',
     success: 'border-success/50 text-success',
     danger: 'border-danger/50 text-danger',
+    warning: 'border-warning/50 bg-warning/5 text-warning',
+    stopped: 'border-stopped/60 bg-remove/15 text-stopped',
 };
 
 export type BadgeTone = keyof typeof tones;

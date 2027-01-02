@@ -1,6 +1,7 @@
 import { Mic } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MaestroFailure } from '@/components/maestro/MaestroFailure';
 import { RequestError } from '@/components/form/RequestError';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -140,10 +141,9 @@ export function ProposalScreen({
                         </h1>
                         {status === 'failed' ? (
                             <Alert variant="error" className="mt-4">
-                                <p>
-                                    {t(`maestro.unavailable.${maestroReason(change?.failure)}`)}{' '}
+                                <MaestroFailure reason={maestroReason(change?.failure)}>
                                     {t('proposal.change.saved')}
-                                </p>
+                                </MaestroFailure>
                                 <Button
                                     variant="secondary"
                                     className="mt-3"

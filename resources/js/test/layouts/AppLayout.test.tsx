@@ -19,7 +19,7 @@ beforeEach(() => {
     stubBrowser();
     shared.auth = { user: signedIn };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
-    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 4, people: 2 };
+    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 4, people: 2, usagePercent: 62 };
     window.history.replaceState(null, '', '/settings/account');
 });
 
@@ -126,6 +126,7 @@ describe('the frame', () => {
             'Workspace',
             'MaestroNina',
             'AutonomiaMédia',
+            'Consumo62%',
             'Kanban4',
             'Equipe2',
             'Conta',

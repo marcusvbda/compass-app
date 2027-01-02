@@ -1,5 +1,6 @@
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MaestroFailure } from '@/components/maestro/MaestroFailure';
 import { RequestError } from '@/components/form/RequestError';
 import { Alert } from '@/components/ui/Alert';
 import { Conversation } from '@/features/conversation/Conversation';
@@ -184,7 +185,7 @@ export function MeetingScreen({ meeting, maestro, accent, appName, workspaceId, 
         retrying: boolean,
     ): Extract<ConversationState, { status: 'failed' }> => ({
         status: 'failed',
-        message: `${t(`maestro.unavailable.${maestroReason(reason)}`)} ${t('meeting.saved')}`,
+        message: <MaestroFailure reason={maestroReason(reason)}>{t('meeting.saved')}</MaestroFailure>,
         onRetry: retry,
         retrying,
     });

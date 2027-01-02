@@ -55,6 +55,7 @@ import (
 	settingspassword "app/handlers/settings/password"
 	"app/handlers/settings/summary"
 	"app/handlers/settings/team"
+	"app/handlers/settings/usage"
 	"app/handlers/settings/visibility"
 	"app/handlers/settings/workspace"
 	"app/handlers/workspacelogo"
@@ -209,6 +210,8 @@ func settingsScreens(route *routing.Router) {
 
 		route.Get("/settings/kanban", kanban.Edit).Name("settings.kanban")
 		route.Put("/settings/kanban", kanban.Update).Name("settings.kanban.update")
+
+		route.Get("/settings/usage", usage.Show).Name("settings.usage")
 
 		route.Get("/settings/team", team.Show).Name("settings.team")
 		route.Put("/settings/team/visibility", visibility.Update).Name("settings.visibility.update")

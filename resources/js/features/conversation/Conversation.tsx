@@ -208,7 +208,7 @@ export function Conversation({
                         {state.sent && <Sent {...state.sent} />}
                         {state.status === 'failed' ? (
                             <Alert variant="error">
-                                <p>{state.message}</p>
+                                {state.message}
                                 {state.onRetry && (
                                     <Button
                                         variant="secondary"

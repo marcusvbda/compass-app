@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /** One thing the maestro says, and what it asks. */
 export interface ConversationTurn {
     /** Tells one turn from another: what was typed for one does not pass to the next. */
@@ -20,4 +22,4 @@ export type ConversationState =
     | { status: 'asking' }
     /** `speech` is what has arrived so far. */
     | { status: 'thinking'; speech?: string; sent?: SentAnswer }
-    | { status: 'failed'; message: string; sent?: SentAnswer; onRetry?: () => void; retrying?: boolean };
+    | { status: 'failed'; message: ReactNode; sent?: SentAnswer; onRetry?: () => void; retrying?: boolean };

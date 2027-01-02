@@ -108,7 +108,9 @@ The decision and its limits are in [ADR 0002](../adr/0002-resend-for-system-emai
 
 ### Schema
 
-- Migrations are the only way to change the schema. They are forward-only: never edit or rename one that has run in a shared environment. Until there is one, correct the migration that creates the table and rebuild with `migrate:fresh`, instead of adding one that alters it.
+- Migrations are the only way to change the schema. They are forward-only.
+- **A migration that reached `main` is never edited, renamed, or removed.** Any later change to the schema, however small, is a new migration. An edited one does not run again where it already ran: that database silently stays different, and only recreating it, with the loss of its data, puts it right.
+- A migration that exists only on your branch may still be corrected, before its pull request is merged.
 - Use foreign keys, `NOT NULL`, unique, and check constraints. If the database can guarantee a rule, it must.
 - Index for real queries. Add an index together with the query that needs it.
 - Store timestamps in UTC. Time zone is a presentation and scheduling concern.

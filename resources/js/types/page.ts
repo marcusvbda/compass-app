@@ -25,6 +25,13 @@ export interface SharedProps {
     /** Every one they can enter, the one in use included. */
     workspaces: WorkspaceAccess[];
     /** What the settings' places show of each choice. Sent to who runs the workspace, in the settings alone. */
-    summary?: { maestroName: string; autonomy: Autonomy; columns: number; people: number };
+    summary?: {
+        maestroName: string;
+        autonomy: Autonomy;
+        columns: number;
+        people: number;
+        /** Of the month's cap on AI. Null is no cap. */
+        usagePercent: number | null;
+    };
     canCreateWorkspace: boolean;
 }
